@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-12T14:42:50.118Z",
+  "updatedAt": "2026-12-12T14:47:24.390Z",
   "quizzes": [
     {
       "id": "kpy4l1oa3",
       "title": "Math ASAS",
-      "subject": "Math",
+      "subject": "Math 2",
       "level": "SD Kelas 4–6",
       "description": "",
       "emoji": "📊",
@@ -12,20 +12,21 @@
       "active": true,
       "expiresAt": "",
       "createdAt": "2026-12-12T14:10:42.027Z",
-      "updatedAt": "2026-12-12T14:13:52.986Z",
-      "publishedAt": "2026-12-12T14:39:20.312Z",
+      "updatedAt": "2026-12-12T14:47:04.753Z",
+      "publishedAt": "2026-12-12T14:47:22.006Z",
       "spec": {
-        "prompt": "Math : \n✅Chapter 1 (Special Numbers)\n🔹Prime numbers\n🔹Composite numbers\n🔹Tests of Divisibility (Divisible by 4 and 8)\n✅Chapter 3 (Decimals)\n🔹Place value of decimals\n🔹 Value of decimals\n🔹Compose, decompose, and regroup decimals\n🔹Addition and subtraction of decimals\n✅Chapter 4 (Time)\n🔹Matching the activities to their most likely time spans (less than or more than)\n🔹Time interval (Starting time, Ending time, Duration)\n🔹Convert hours to minutes and minutes to hours\n✅Chapter 5 (Angles and triangles)\n🔹Types of angles (Acute angles, obtuse angles, right angle, straight angle, reflex angle)\n🔹Angles on a straight line\n🔹Types of triangles (Equilateral triangle, isosceles triangle, right-angled triangle, scalene triangle)\n🔹Descriptions of triangles\n✅Chapter 6 (Perimeter and Area)\n🔹Perimeter and Area of a Square\n🔹Perimeter and Area of a rectangle\n🔹Perimeter and Area of Compound Shapes\n✅Chapter 11 (Calculation Rules)\n🔹the laws of arithmetic (commutative, associative, and distributive law)\n🔹the order of operations",
-        "count": 15,
+        "prompt": "Matematika (Bab 1 - Bab 5) : \n️💠️ Nilai tempat dan urutan bilangan\n💠️ Operasi hitung bilangan dan operasi hitung campuran (+, -, x, :)\n💠️ soal cerita +, -, x, :\n💠️ Bilangan prima, FPB dan KPK\n💠️ Mencari nilai x\n💠️ Pola bilangan\n💠 Konversi satuan luas\n💠 Keliling dan luas bangun datar (segiempat, segitiga, dan lingkaran)\n💠 Ciri-ciri bangun datar (segiempat dan segitiga)\n💠 Peluang dan kemungkinan suatu peristiwa",
+        "count": 10,
         "types": [
           "pg",
+          "bs",
           "isian"
         ],
-        "optionCount": 4,
-        "difficulty": "campuran",
-        "language": "en",
+        "optionCount": 5,
+        "difficulty": "sulit",
+        "language": "id",
         "explanation": true,
-        "extra": ""
+        "extra": "soal Al Azhar kelas 5 SD"
       },
       "scoring": {
         "pointsCorrect": 10,
@@ -79,193 +80,122 @@
       },
       "questions": [
         {
-          "id": "s9yfwwbyp",
+          "id": "ssfvzig7m",
           "type": "pg",
-          "question": "Which of the following numbers is divisible by both 4 and 8?",
-          "explanation": "A number is divisible by 8 if its last three digits form a multiple of 8 (216 ÷ 8 = 27). Any number divisible by 8 is automatically divisible by 4.",
-          "difficulty": "sedang",
+          "question": "Jika diketahui persamaan 3 × (x + 14) - 25 = 80, dan y adalah faktor persekutuan terbesar (FPB) dari 36 dan 48, maka hasil dari x + y adalah ....",
+          "explanation": "Dari persamaan: 3 × (x + 14) = 105, sehingga x + 14 = 35 dan x = 21. FPB dari 36 dan 48 adalah 12 (y = 12). Maka nilai x + y = 21 + 12 = 33.",
+          "difficulty": "sulit",
           "options": [
-            "4,124",
-            "5,216",
-            "3,118",
-            "2,332"
-          ],
-          "answer": 1
-        },
-        {
-          "id": "seoe2cbyp",
-          "type": "pg",
-          "question": "What is the sum of 14.75 and 6.8?",
-          "explanation": "Aligning the decimal points and adding 14.75 and 6.80 gives 21.55.",
-          "difficulty": "mudah",
-          "options": [
-            "20.55",
-            "21.45",
-            "21.55",
-            "21.83"
+            "27",
+            "31",
+            "33",
+            "35",
+            "37"
           ],
           "answer": 2
         },
         {
-          "id": "swu2i5byp",
+          "id": "sjoving7m",
           "type": "pg",
-          "question": "Which arithmetic law is shown by the equation: 18 × (20 + 5) = (18 × 20) + (18 × 5)?",
-          "explanation": "The distributive law states that multiplying a sum by a number gives the same result as multiplying each addend by the number and adding the products together.",
-          "difficulty": "sedang",
+          "question": "Sebuah taman berbentuk persegi memiliki panjang sisi 28 meter. Di bagian tengah taman dibuat kolam ikan berbentuk lingkaran dengan garis tengah lingkaran menyentuh tepat keempat sisi taman. Bagian taman di luar kolam akan ditanami rumput hias. Luas lahan yang ditanami rumput hias tersebut adalah .... (gunakan π = 22/7)",
+          "explanation": "Luas persegi = 28 × 28 = 784 m². Diameter kolam = 28 m (jari-jari = 14 m), luas kolam = 22/7 × 14 × 14 = 616 m². Luas lahan rumput = 784 - 616 = 168 m².",
+          "difficulty": "sulit",
           "options": [
-            "Distributive law",
-            "Commutative law of addition",
-            "Associative law of multiplication",
-            "Identity law of multiplication"
+            "144 m²",
+            "168 m²",
+            "182 m²",
+            "196 m²",
+            "216 m²"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sdj7m7g7m",
+          "type": "pg",
+          "question": "Perhatikan pola barisan bilangan berikut:\n3, 7, 15, 31, 63, n\nBila bilangan n diuraikan menurut nilai tempatnya, maka angka pada nilai tempat ratusan dan puluhan berturut-turut adalah ....",
+          "explanation": "Aturan pola adalah dikali 2 lalu ditambah 1, sehingga n = (63 × 2) + 1 = 127. Angka ratusan pada 127 adalah 1 dan angka puluhannya adalah 2.",
+          "difficulty": "sulit",
+          "options": [
+            "1 dan 2",
+            "2 dan 7",
+            "1 dan 7",
+            "2 dan 1",
+            "1 dan 5"
           ],
           "answer": 0
         },
         {
-          "id": "sdudi0byp",
+          "id": "sab3x4g7m",
           "type": "pg",
-          "question": "A triangle has one interior angle measuring 90° and two sides of equal length. What type of triangle is it?",
-          "explanation": "A triangle with two equal sides is isosceles, and having a 90° angle makes it a right-angled triangle.",
-          "difficulty": "sedang",
-          "options": [
-            "Equilateral triangle",
-            "Scalene right-angled triangle",
-            "Obtuse isosceles triangle",
-            "Isosceles right-angled triangle"
-          ],
-          "answer": 3
-        },
-        {
-          "id": "s0iifwbyp",
-          "type": "pg",
-          "question": "An L-shaped room is created by removing a 3 m by 4 m rectangular section from a corner of an 8 m by 10 m rectangular hall. What is the area of the remaining L-shaped room?",
-          "explanation": "The total area of the original rectangle is 8 × 10 = 80 m². Subtracting the removed corner area of 3 × 4 = 12 m² gives 80 − 12 = 68 m².",
+          "question": "Panitia bakti sosial mengumpulkan 72 kantong beras, 108 liter minyak goreng, dan 144 kaleng susu. Semua bahan pokok tersebut akan dibagikan ke sejumlah keluarga dhuafa dengan jumlah dan jenis barang yang sama banyak untuk setiap keluarga. Selisih antara jumlah kaleng susu dan kantong beras yang diterima oleh masing-masing keluarga dhuafa adalah ....",
+          "explanation": "Banyak keluarga dihitung dengan FPB(72, 108, 144) = 36 keluarga. Tiap keluarga menerima 144 : 36 = 4 kaleng susu dan 72 : 36 = 2 kantong beras. Selisihnya adalah 4 - 2 = 2.",
           "difficulty": "sulit",
           "options": [
-            "56 m²",
-            "68 m²",
-            "72 m²",
-            "80 m²"
+            "1 kaleng",
+            "2 kaleng",
+            "3 kaleng",
+            "4 kaleng",
+            "6 kaleng"
           ],
           "answer": 1
         },
         {
-          "id": "s234fybyp",
-          "type": "isian",
-          "question": "What is the only even prime number?",
-          "explanation": "2 is the smallest prime number and the only even prime number because every other even number has at least three factors.",
-          "difficulty": "mudah",
-          "answer": [
-            "2",
-            "two"
-          ]
+          "id": "s48jd8g7m",
+          "type": "bs",
+          "question": "Sebuah bangun datar segiempat yang kedua pasang sisi berhadapannya sejajar, kedua diagonalnya sama panjang, dan saling berpotongan tegak lurus pastilah merupakan bangun persegi.",
+          "explanation": "Diagonal yang sama panjang dan membagi dua sama panjang dimiliki persegi panjang, sedangkan diagonal yang tegak lurus dimiliki belah ketupat; bangun yang memenuhi kedua sifat tersebut sekaligus adalah persegi.",
+          "difficulty": "sulit",
+          "answer": true
         },
         {
-          "id": "str5hubyp",
-          "type": "isian",
-          "question": "In the decimal number 47.385, which digit is in the hundredths place?",
-          "explanation": "In 47.385, 3 is in the tenths place, 8 is in the hundredths place, and 5 is in the thousandths place.",
-          "difficulty": "mudah",
-          "answer": [
-            "8",
-            "eight"
-          ]
+          "id": "s0zsz1g7m",
+          "type": "bs",
+          "question": "Pak Ahmad memiliki sebidang tanah seluas 0,35 hektare. Jika tanah seluas 15 are dibangun gedung pertemuan, maka sisa luas tanah yang belum terbangun adalah 2.500 m².",
+          "explanation": "0,35 ha = 3.500 m² dan 15 are = 1.500 m². Sisa luas tanah adalah 3.500 m² - 1.500 m² = 2.000 m², bukan 2.500 m².",
+          "difficulty": "sulit",
+          "answer": false
         },
         {
-          "id": "s7xzujbyp",
-          "type": "isian",
-          "question": "A movie started at 02:45 p.m. and ended at 05:10 p.m. What was the duration of the movie in minutes?",
-          "explanation": "From 02:45 p.m. to 05:10 p.m. is 2 hours and 25 minutes. Converting this to minutes gives (2 × 60) + 25 = 145 minutes.",
-          "difficulty": "sedang",
-          "answer": [
-            "145",
-            "145 minutes",
-            "145 mins"
-          ]
+          "id": "s53d1ng7m",
+          "type": "bs",
+          "question": "Dalam sebuah kotak terdapat 4 bola merah, 6 bola biru, dan 5 bola kuning. Peluang terambilnya satu bola secara acak yang bukan berwarna biru adalah 3/5.",
+          "explanation": "Total bola = 4 + 6 + 5 = 15. Banyak bola bukan biru (merah + kuning) = 4 + 5 = 9. Peluangnya adalah 9/15 disederhanakan menjadi 3/5.",
+          "difficulty": "sulit",
+          "answer": true
         },
         {
-          "id": "sxquw2byp",
+          "id": "sl2vs2g7m",
           "type": "isian",
-          "question": "Two angles form a straight line. If one angle measures 128°, what is the measure of the other angle in degrees?",
-          "explanation": "Angles on a straight line add up to 180°, so the other angle is 180° − 128° = 52°.",
-          "difficulty": "sedang",
-          "answer": [
-            "52",
-            "52°",
-            "52 degrees"
-          ]
-        },
-        {
-          "id": "s8vc59byp",
-          "type": "isian",
-          "question": "Evaluate the following expression using the order of operations: 40 - 4 × (18 - 3 × 5) + 12 ÷ 3",
-          "explanation": "Solve inside parentheses first: 18 − 15 = 3. Next, do multiplication and division: 4 × 3 = 12 and 12 ÷ 3 = 4. Finally, calculate left to right: 40 − 12 + 4 = 32.",
+          "question": "Tentukan nilai x yang memenuhi persamaan matematika berikut:\n4 × (2x - 7) = 68",
+          "explanation": "2x - 7 = 68 : 4 = 17, maka 2x = 17 + 7 = 24, sehingga diperoleh x = 12.",
           "difficulty": "sulit",
           "answer": [
-            "32",
-            "thirty-two"
+            "12",
+            "x = 12"
           ]
         },
         {
-          "id": "s3t8zia25",
-          "type": "pg",
-          "question": "A school bus trip took 3 hours and 25 minutes. How many minutes did the trip take in total?",
-          "explanation": "Since 1 hour equals 60 minutes, 3 hours is 180 minutes (3 × 60). Adding the remaining 25 minutes gives 180 + 25 = 205 minutes.",
-          "difficulty": "mudah",
-          "options": [
-            "185 minutes",
-            "205 minutes",
-            "325 minutes",
-            "145 minutes"
-          ],
-          "answer": 1
-        },
-        {
-          "id": "sp213fa25",
-          "type": "pg",
-          "question": "An angle measures 235°. What type of angle is it?",
-          "explanation": "A reflex angle is an angle that is greater than 180° and less than 360°.",
-          "difficulty": "sedang",
-          "options": [
-            "Obtuse angle",
-            "Acute angle",
-            "Reflex angle",
-            "Straight angle"
-          ],
-          "answer": 2
-        },
-        {
-          "id": "s8r85va25",
-          "type": "pg",
-          "question": "A square garden has the same perimeter as a rectangle with a length of 14 m and a width of 6 m. What is the area of the square garden?",
-          "explanation": "The perimeter of the rectangle is 2 × (14 + 6) = 40 m. Thus, each side of the square is 40 ÷ 4 = 10 m, giving an area of 10 × 10 = 100 m².",
+          "id": "s0594jg7m",
+          "type": "isian",
+          "question": "Sebuah segitiga siku-siku memiliki panjang sisi siku-siku 15 cm dan 20 cm, serta sisi miring 25 cm. Jika sebuah bangun persegi memiliki keliling yang sama persis dengan keliling segitiga siku-siku tersebut, maka panjang sisi persegi tersebut adalah ... cm.",
+          "explanation": "Keliling segitiga = 15 + 20 + 25 = 60 cm. Keliling persegi = 4 × sisi = 60 cm, maka panjang sisi persegi = 60 : 4 = 15 cm.",
           "difficulty": "sulit",
-          "options": [
-            "84 m²",
-            "40 m²",
-            "120 m²",
-            "100 m²"
-          ],
-          "answer": 3
-        },
-        {
-          "id": "szwppia25",
-          "type": "isian",
-          "question": "What is the smallest odd composite number?",
-          "explanation": "The odd numbers smaller than 9 are 1 (neither prime nor composite), 3 (prime), 5 (prime), and 7 (prime), making 9 (3 × 3) the first odd composite number.",
-          "difficulty": "sedang",
           "answer": [
-            "9",
-            "nine"
+            "15",
+            "15 cm"
           ]
         },
         {
-          "id": "s97svja25",
+          "id": "sj0ihmg7m",
           "type": "isian",
-          "question": "Subtract 8.46 from 15.2. What is the result?",
-          "explanation": "Aligning decimal places gives 15.20 - 8.46 = 6.74.",
-          "difficulty": "sedang",
+          "question": "Keluarga Pak Burhan mewakafkan sebagian tanahnya yang memiliki luas 1,2 hektare. Tanah seluas 45 are diwakafkan untuk pembangunan masjid, dan 3.200 m² digunakan untuk sarana madrasah. Sisa luas tanah milik Pak Burhan sekarang adalah ... m².",
+          "explanation": "1,2 ha = 12.000 m², 45 are = 4.500 m². Sisa tanah = 12.000 - (4.500 + 3.200) = 12.000 - 7.700 = 4.300 m².",
+          "difficulty": "sulit",
           "answer": [
-            "6.74"
+            "4.300",
+            "4300",
+            "4.300 m²",
+            "4300 m²"
           ]
         }
       ]
