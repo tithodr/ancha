@@ -1,6 +1,339 @@
 {
-  "updatedAt": "2026-12-12T14:48:19.295Z",
+  "updatedAt": "2026-12-12T15:01:01.363Z",
   "quizzes": [
+    {
+      "id": "kq4j0jc1v",
+      "title": "Bahasa Indonesia ASAS",
+      "subject": "Bahasa Indonesia",
+      "level": "SD Kelas 4–6",
+      "description": "",
+      "emoji": "📘",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-12T14:50:52.291Z",
+      "updatedAt": "2026-12-12T14:56:13.417Z",
+      "publishedAt": "2026-12-12T15:00:58.810Z",
+      "spec": {
+        "prompt": "Bahasa Indonesia (Bab 1 - Bab 4) :\n💠 Ide pokok paragraf\n💠 Fakta dan Opini\n💠 Informasi dari teks\n💠 Pantun (jenis pantun, sampiran, isi, dan amanat) \n💠 Denotasi dan konotasi\n💠 Cerita imajinasi\n💠 Huruf Kapital\n💠 Tanda baca\n💠 Kata hubung\n💠 Kalimat dan kata tanya\n💠 Kata hubung\n💠 Kalimat majemuk setara\n💠 Teks eksplanasi",
+        "count": 20,
+        "types": [
+          "pg",
+          "isian"
+        ],
+        "optionCount": 4,
+        "difficulty": "sulit",
+        "language": "id",
+        "explanation": true,
+        "extra": ""
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "sffqshxve",
+          "type": "pg",
+          "question": "Bacalah paragraf berikut!\n\nPerubahan iklim global memicu pemutihan karang di berbagai belahan dunia, termasuk Indonesia. Suhu laut yang meningkat membuat alga simbiotik keluar dari jaringan karang sehingga karang kehilangan warna dan nutrisinya. Jika pemanasan ini terus berlanjut, ekosistem laut terancam runtuh dan populasi ikan akan menyusut drastis. Oleh karena itu, penurunan laju emisi karbon menjadi kunci utama untuk menyelamatkan kelestarian terumbu karang dunia.\n\nIde pokok paragraf tersebut adalah ....",
+          "explanation": "Ide pokok paragraf terletak pada kalimat simpulan di akhir paragraf (paragraf induktif/campuran yang memfokuskan solusi), yaitu pentingnya menekan emisi karbon demi menyelamatkan terumbu karang.",
+          "difficulty": "sulit",
+          "options": [
+            "Penyebab alga simbiotik meninggalkan jaringan karang",
+            "Penurunan laju emisi karbon sebagai kunci penyelamatan terumbu karang",
+            "Ancaman kepunahan populasi ikan di perairan Indonesia",
+            "Proses hilangnya pigmen warna pada terumbu karang"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "spzbfixve",
+          "type": "pg",
+          "question": "Perhatikan kalimat-kalimat berikut!\n(1) Candi Borobudur dibangun sekitar abad ke-8 pada masa pemerintahan Dinasti Syailendra.\n(2) Monumen megah tersebut tersusun atas 504 arca Buddha dan 72 stupa terawang.\n(3) Keindahan relief Borobudur jauh lebih menakjubkan daripada peninggalan sejarah mana pun di Asia.\n(4) Pemerintah membatasi kuota harian pengunjung yang menaiki struktur candi demi menjaga kelestariannya.\n\nKalimat yang menyatakan opini ditunjukkan oleh nomor ....",
+          "explanation": "Kalimat (3) mengandung kata penilaian subjektif 'jauh lebih menakjubkan' yang bergantung pada sudut pandang pribadi, bukan fakta terukur.",
+          "difficulty": "sulit",
+          "options": [
+            "(1)",
+            "(2)",
+            "(3)",
+            "(4)"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s4nhh0xve",
+          "type": "pg",
+          "question": "Perhatikan kalimat-kalimat berikut!\n(1) Kursi goyang berbahan kayu jati di teras kakek sudah mulai rapuh.\n(2) Para politisi berebut kursi parlemen dalam pemilihan umum tahun ini.\n(3) Kakak mencuci kemeja putihnya yang terkena noda tinta hingga bersih.\n(4) Informasi bohong di media sosial itu berhasil mencuci otak masyarakat awam.\n\nPasangan kalimat yang menggunakan kata bermakna konotasi ditunjukkan oleh nomor ....",
+          "explanation": "Kata 'kursi' pada nomor (2) bermakna jabatan/kedudukan, dan 'mencuci otak' pada nomor (4) bermakna memengaruhi pikiran, keduanya merupakan makna konotatif.",
+          "difficulty": "sulit",
+          "options": [
+            "(1) dan (3)",
+            "(1) dan (4)",
+            "(2) dan (3)",
+            "(2) dan (4)"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sin0wbxve",
+          "type": "pg",
+          "question": "Perhatikan pantun berikut!\n\nPohon jati tumbuh di lereng,\nDitiup angin daun berderai.\nBila hati congkak dan sombong,\nTanda kawan akan bercerai.\n\nAmanat yang terkandung dalam pantun tersebut adalah ....",
+          "explanation": "Isi pantun pada baris 3 dan 4 mengingatkan bahwa sifat sombong (congkak) akan mengakibatkan renggangnya atau putusnya tali pertemanan (kawan bercerai).",
+          "difficulty": "sulit",
+          "options": [
+            "Sifat angkuh dan sombong dapat merusak hubungan pertemanan",
+            "Kita harus tetap tegar seperti pohon jati saat menghadapi masalah",
+            "Mencari kawan hendaknya memilih yang sederhana dan rendah hati",
+            "Perpisahan antarteman adalah takdir yang tidak dapat dihindari"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sb9fssxve",
+          "type": "pg",
+          "question": "Bacalah kutipan teks eksplanasi berikut!\n\nPelangi terbentuk karena adanya pembiasan cahaya matahari oleh butir-butir air hujan di atmosfer. Cahaya putih matahari dibelokkan dengan sudut berbeda sesuai panjang gelombangnya, sehingga terurai menjadi spektrum warna yang tampak melengkung di langit.\n\nBerdasarkan struktur teks eksplanasi, kutipan tersebut termasuk bagian ....",
+          "explanation": "Kutipan tersebut menjelaskan proses sebab-akibat terjadinya penguraian cahaya, yang merupakan ciri khas bagian deretan penjelas (deret penjelas).",
+          "difficulty": "sulit",
+          "options": [
+            "Pernyataan umum",
+            "Deretan penjelas",
+            "Interpretasi",
+            "Ulasan simpulan"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sleaxixve",
+          "type": "isian",
+          "question": "Pada kalimat perincian \"Ibu membeli apel, jeruk, ... melon di pasar induk.\", tanda baca yang tepat untuk diletakkan tepat setelah kata 'jeruk' sebelum kata hubung adalah tanda ....",
+          "explanation": "Sesuai kaidah PUEBI/EYD, tanda koma wajib digunakan di antara unsur-unsur dalam perincian atau pembilangan, termasuk sebelum kata hubung terakhir.",
+          "difficulty": "sulit",
+          "answer": [
+            "koma",
+            "tanda koma",
+            ","
+          ]
+        },
+        {
+          "id": "su6dbaxve",
+          "type": "isian",
+          "question": "Perhatikan kalimat berikut:\n\"Rombongan wisatawan itu berlayar melintasi selat sunda menuju pulau Sumatra.\"\n\nPerbaikan penulisan unsur geografis 'selat sunda' yang tepat sesuai aturan huruf kapital adalah ....",
+          "explanation": "Huruf kapital dipakai sebagai huruf pertama nama geografi yang diikuti nama diri geografi, sehingga ditulis 'Selat Sunda'.",
+          "difficulty": "sulit",
+          "answer": [
+            "Selat Sunda"
+          ]
+        },
+        {
+          "id": "sgt1t7xve",
+          "type": "isian",
+          "question": "Lengkapilah kalimat majemuk setara perlawanan berikut!\n\"Dina sangat menguasai materi berhitung, ... adiknya lebih terampil dalam bidang seni rupa.\"\n\nKata hubung koordinatif yang tepat untuk mengisi titik-titik tersebut adalah ....",
+          "explanation": "Konjungsi 'sedangkan' menyatakan pertentangan atau perbedaan antara dua hal yang setara secara gramatikal.",
+          "difficulty": "sulit",
+          "answer": [
+            "sedangkan",
+            "sementara itu"
+          ]
+        },
+        {
+          "id": "s04vygxve",
+          "type": "isian",
+          "question": "Dalam menggali informasi dari teks eksplanasi, kata tanya yang berfungsi untuk menanyakan sebab atau alasan terjadinya suatu peristiwa alam adalah kata tanya ....",
+          "explanation": "Kata tanya 'mengapa' digunakan untuk meminta penjelasan mengenai alasan atau penyebab terjadinya suatu fenomena.",
+          "difficulty": "sulit",
+          "answer": [
+            "mengapa",
+            "kenapa"
+          ]
+        },
+        {
+          "id": "sk87pixve",
+          "type": "isian",
+          "question": "Latar tempat dalam cerita imajinasi yang tidak ada di dunia nyata, seperti kerajaan di atas awan atau negeri peri, dikategorikan sebagai latar ....",
+          "explanation": "Latar yang bersumber murni dari daya khayal pengarang dan tidak ditemukan dalam kenyataan disebut latar fantasi atau imajiner.",
+          "difficulty": "sulit",
+          "answer": [
+            "fantasi",
+            "imajiner",
+            "khayalan"
+          ]
+        },
+        {
+          "id": "shfjl07k8",
+          "type": "pg",
+          "question": "Bacalah paragraf berikut!\n\nMembiasakan diri memilah sampah organik dan anorganik di sekolah memberikan dampak positif berkelanjutan. Selain mengurangi timbulan sampah yang diangkut ke tempat pembuangan akhir, kebiasaan ini melatih kepekaan ekologis para siswa sejak dini. Tidak hanya itu, sampah organik yang diolah menjadi pupuk kompos dapat menyuburkan tanaman di lingkungan sekolah.\n\nIde pokok paragraf tersebut adalah ...",
+          "explanation": "Kalimat utama terletak di awal paragraf (deduktif) yang membahas manfaat berkelanjutan dari kebiasaan memilah sampah di sekolah, sedangkan kalimat-kalimat berikutnya adalah penjelas.",
+          "difficulty": "sulit",
+          "options": [
+            "Manfaat pembiasaan pemilahan sampah bagi warga sekolah",
+            "Pengurangan timbulan sampah di tempat pembuangan akhir",
+            "Langkah-langkah pembuatan pupuk kompos di sekolah",
+            "Pentingnya menanam tanaman penghijauan di taman sekolah"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sg7jxq7k8",
+          "type": "pg",
+          "question": "Perhatikan kutipan teks berikut!\n(1) Taman Nasional Ujung Kulon terletak di ujung paling barat Pulau Jawa.\n(2) Berdasarkan data sensus tahun 2023, jumlah populasi badak jawa diperkirakan tersisa sekitar 80 ekor.\n(3) Menurunnya populasi satwa langka tersebut merupakan pemandangan yang sangat menyedihkan bagi siapa saja.\n(4) Pemerintah sebaiknya menambah jumlah petugas patroli hutan agar perburuan liar dapat dihentikan sepenuhnya.\n\nKalimat yang tergolong opini ditunjukkan oleh nomor ...",
+          "explanation": "Kalimat (3) memuat kata emotif subjektif 'sangat menyedihkan', sedangkan kalimat (4) memuat saran/anjuran 'sebaiknya', sehingga keduanya merupakan opini.",
+          "difficulty": "sulit",
+          "options": [
+            "(1) dan (2)",
+            "(1) dan (3)",
+            "(2) dan (4)",
+            "(3) dan (4)"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sb9g617k8",
+          "type": "pg",
+          "question": "Perhatikan pantun berikut!\n\nBunga melati harum semerbak,\nTumbuh subur di dekat perigi.\nMeski ilmu setinggi tegak,\nRendahkan hati jangan meninggi.\n\nAmanat yang terkandung di dalam pantun tersebut adalah ...",
+          "explanation": "Amanat pantun terdapat pada baris ketiga dan keempat (isi), yaitu pesan agar orang yang berilmu tinggi tetap rendah hati dan menjauhi sifat sombong.",
+          "difficulty": "sulit",
+          "options": [
+            "Menanam bunga melati di dekat perigi dapat menyegarkan suasana sekitar",
+            "Kecerdasan seseorang dapat dinilai dari tutur kata dan sikap sehari-hari",
+            "Orang yang berilmu tinggi hendaknya tetap rendah hati dan tidak bersikap sombong",
+            "Seseorang wajib menuntut ilmu setinggi mungkin tanpa batas usia"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sjsm927k8",
+          "type": "pg",
+          "question": "Perhatikan kutipan teks berikut!\n\"Dengan mengibaskan jubah peraknya tiga kali, Pangeran Elian seketika berubah wujud menjadi elang bermata biru. Ia melesat menembus awan gelap menuju puncak Gunung Kristal untuk merebut kembali jam pasir pemutar waktu dari cengkeraman Raksasa Bayangan.\"\n\nCiri cerita imajinasi yang paling menonjol pada kutipan tersebut adalah ...",
+          "explanation": "Ciri khas cerita imajinasi dalam kutipan tersebut adalah adanya unsur keajaiban/kemustahilan, seperti berubah wujud menggunakan jubah ajaib dan adanya benda magis pengatur waktu.",
+          "difficulty": "sulit",
+          "options": [
+            "memuat peristiwa ilmiah yang dapat dibuktikan secara nyata",
+            "memiliki unsur keajaiban atau kemustahilan yang dialami tokoh",
+            "menggunakan latar sejarah kerajaan masa lalu yang akurat",
+            "menceritakan permasalahan kehidupan sehari-hari anak di pedesaan"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s8uhw97k8",
+          "type": "pg",
+          "question": "Bacalah kutipan teks eksplanasi berikut!\nHujan asam terjadi akibat tingginya konsentrasi gas sulfur dioksida dan nitrogen oksida di udara yang dihasilkan oleh asap pabrik serta kendaraan bermotor. Gas-gas tersebut bereaksi dengan uap air di atmosfer membentuk asam sulfat dan asam nitrat. Saat awan mengalami presipitasi, titik-titik air yang jatuh ke bumi memiliki keasaman tinggi sehingga merusak bangunan dan mematikan tanaman.\n\nDalam struktur teks eksplanasi, kutipan di atas menempati bagian ...",
+          "explanation": "Kutipan tersebut memaparkan urutan sebab-akibat dan mekanisme terjadinya fenomena hujan asam secara ilmiah, yang merupakan bagian dari deretan penjelas.",
+          "difficulty": "sulit",
+          "options": [
+            "deretan penjelas mengenai proses terjadinya suatu fenomena",
+            "pernyataan umum yang mendefinisikan keindahan alam",
+            "kesimpulan penulis tentang penutupan pabrik pencemar udara",
+            "interpretasi berupa ajakan moral menampung air hujan"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sppne87k8",
+          "type": "isian",
+          "question": "Perhatikan kalimat berikut!\n\"Setelah musyawarah warga tidak membuahkan kesepakatan, sengketa batas lahan antardesa itu akhirnya diselesaikan di meja hijau.\"\n\nMakna konotatif dari frasa \"meja hijau\" pada kalimat tersebut adalah ....",
+          "explanation": "Frasa 'meja hijau' merupakan bentuk konotasi (kiasan) yang bermakna pengadilan atau lembaga peradilan hukum.",
+          "difficulty": "sulit",
+          "answer": [
+            "pengadilan",
+            "lembaga pengadilan",
+            "ruang pengadilan",
+            "jalur hukum"
+          ]
+        },
+        {
+          "id": "svi3ld7k8",
+          "type": "isian",
+          "question": "Perhatikan kalimat berikut!\n\"Upacara peringatan detik-detik proklamasi dihadiri langsung oleh presiden Prabowo Subianto di halaman istana negara.\"\n\nKata yang penulisannya salah karena seharusnya diawali huruf kapital sebagai nama jabatan yang diikuti nama diri adalah kata ....",
+          "explanation": "Kata 'presiden' wajib ditulis dengan huruf kapital awal ('Presiden') karena langsung diikuti oleh nama diri orang yang menjabatnya.",
+          "difficulty": "sulit",
+          "answer": [
+            "presiden",
+            "kata presiden"
+          ]
+        },
+        {
+          "id": "s75num7k8",
+          "type": "isian",
+          "question": "Perhatikan kalimat langsung berikut!\n\"Di mana kamu meletakkan kamus bahasa Indonesia milikku[...]\" tanya Fani dengan cemas.\n\nTanda baca yang tepat untuk mengisi tanda kurung siku [...] adalah tanda ....",
+          "explanation": "Kalimat langsung tersebut merupakan kalimat tanya, sehingga harus diakhiri dengan tanda tanya (?) sebelum tanda petik penutup.",
+          "difficulty": "sulit",
+          "answer": [
+            "tanya",
+            "tanda tanya",
+            "?"
+          ]
+        },
+        {
+          "id": "snkxrt7k8",
+          "type": "isian",
+          "question": "Lengkapilah kalimat majemuk setara pemilihan berikut!\n\"Untuk tugas proyek akhir semester, setiap kelompok diperbolehkan membuat poster digital [...] menampilkan drama pendek.\"\n\nKata hubung yang tepat untuk mengisi bagian rumpang tersebut adalah ....",
+          "explanation": "Konjungsi 'atau' digunakan untuk menyatakan hubungan pemilihan di antara dua opsi pada kalimat majemuk setara.",
+          "difficulty": "sulit",
+          "answer": [
+            "atau",
+            "ataupun"
+          ]
+        },
+        {
+          "id": "scxsmp7k8",
+          "type": "isian",
+          "question": "Dalam menggali informasi dari teks eksplanasi atau teks prosedur, kata tanya yang berfungsi untuk menanyakan urutan cara, mekanisme, atau proses terjadinya suatu peristiwa adalah kata tanya ....",
+          "explanation": "Kata tanya 'bagaimana' digunakan untuk menggali kejelasan mengenai proses, cara, tahapan, atau mekanisme terjadinya suatu hal.",
+          "difficulty": "sulit",
+          "answer": [
+            "bagaimana",
+            "Bagaimana"
+          ]
+        }
+      ]
+    },
     {
       "id": "kpy4l1oa3",
       "title": "Matematika 2 ASAS",
