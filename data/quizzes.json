@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-12T14:47:24.390Z",
+  "updatedAt": "2026-12-12T14:48:19.295Z",
   "quizzes": [
     {
       "id": "kpy4l1oa3",
-      "title": "Math ASAS",
-      "subject": "Math 2",
+      "title": "Matematika 2 ASAS",
+      "subject": "Matematika 2",
       "level": "SD Kelas 4–6",
       "description": "",
       "emoji": "📊",
@@ -12,8 +12,8 @@
       "active": true,
       "expiresAt": "",
       "createdAt": "2026-12-12T14:10:42.027Z",
-      "updatedAt": "2026-12-12T14:47:04.753Z",
-      "publishedAt": "2026-12-12T14:47:22.006Z",
+      "updatedAt": "2026-12-12T14:48:11.943Z",
+      "publishedAt": "2026-12-12T14:48:16.925Z",
       "spec": {
         "prompt": "Matematika (Bab 1 - Bab 5) : \n️💠️ Nilai tempat dan urutan bilangan\n💠️ Operasi hitung bilangan dan operasi hitung campuran (+, -, x, :)\n💠️ soal cerita +, -, x, :\n💠️ Bilangan prima, FPB dan KPK\n💠️ Mencari nilai x\n💠️ Pola bilangan\n💠 Konversi satuan luas\n💠 Keliling dan luas bangun datar (segiempat, segitiga, dan lingkaran)\n💠 Ciri-ciri bangun datar (segiempat dan segitiga)\n💠 Peluang dan kemungkinan suatu peristiwa",
         "count": 10,
