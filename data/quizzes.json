@@ -1,6 +1,275 @@
 {
-  "updatedAt": "2026-12-12T13:00:00.000Z",
+  "updatedAt": "2026-12-12T14:42:17.674Z",
   "quizzes": [
+    {
+      "id": "kpy4l1oa3",
+      "title": "Math ASAS",
+      "subject": "Math",
+      "level": "SD Kelas 4–6",
+      "description": "",
+      "emoji": "📊",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-12T14:10:42.027Z",
+      "updatedAt": "2026-12-12T14:13:52.986Z",
+      "publishedAt": "2026-12-12T14:39:20.312Z",
+      "spec": {
+        "prompt": "Math : \n✅Chapter 1 (Special Numbers)\n🔹Prime numbers\n🔹Composite numbers\n🔹Tests of Divisibility (Divisible by 4 and 8)\n✅Chapter 3 (Decimals)\n🔹Place value of decimals\n🔹 Value of decimals\n🔹Compose, decompose, and regroup decimals\n🔹Addition and subtraction of decimals\n✅Chapter 4 (Time)\n🔹Matching the activities to their most likely time spans (less than or more than)\n🔹Time interval (Starting time, Ending time, Duration)\n🔹Convert hours to minutes and minutes to hours\n✅Chapter 5 (Angles and triangles)\n🔹Types of angles (Acute angles, obtuse angles, right angle, straight angle, reflex angle)\n🔹Angles on a straight line\n🔹Types of triangles (Equilateral triangle, isosceles triangle, right-angled triangle, scalene triangle)\n🔹Descriptions of triangles\n✅Chapter 6 (Perimeter and Area)\n🔹Perimeter and Area of a Square\n🔹Perimeter and Area of a rectangle\n🔹Perimeter and Area of Compound Shapes\n✅Chapter 11 (Calculation Rules)\n🔹the laws of arithmetic (commutative, associative, and distributive law)\n🔹the order of operations",
+        "count": 15,
+        "types": [
+          "pg",
+          "isian"
+        ],
+        "optionCount": 4,
+        "difficulty": "campuran",
+        "language": "en",
+        "explanation": true,
+        "extra": ""
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "s9yfwwbyp",
+          "type": "pg",
+          "question": "Which of the following numbers is divisible by both 4 and 8?",
+          "explanation": "A number is divisible by 8 if its last three digits form a multiple of 8 (216 ÷ 8 = 27). Any number divisible by 8 is automatically divisible by 4.",
+          "difficulty": "sedang",
+          "options": [
+            "4,124",
+            "5,216",
+            "3,118",
+            "2,332"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "seoe2cbyp",
+          "type": "pg",
+          "question": "What is the sum of 14.75 and 6.8?",
+          "explanation": "Aligning the decimal points and adding 14.75 and 6.80 gives 21.55.",
+          "difficulty": "mudah",
+          "options": [
+            "20.55",
+            "21.45",
+            "21.55",
+            "21.83"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "swu2i5byp",
+          "type": "pg",
+          "question": "Which arithmetic law is shown by the equation: 18 × (20 + 5) = (18 × 20) + (18 × 5)?",
+          "explanation": "The distributive law states that multiplying a sum by a number gives the same result as multiplying each addend by the number and adding the products together.",
+          "difficulty": "sedang",
+          "options": [
+            "Distributive law",
+            "Commutative law of addition",
+            "Associative law of multiplication",
+            "Identity law of multiplication"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sdudi0byp",
+          "type": "pg",
+          "question": "A triangle has one interior angle measuring 90° and two sides of equal length. What type of triangle is it?",
+          "explanation": "A triangle with two equal sides is isosceles, and having a 90° angle makes it a right-angled triangle.",
+          "difficulty": "sedang",
+          "options": [
+            "Equilateral triangle",
+            "Scalene right-angled triangle",
+            "Obtuse isosceles triangle",
+            "Isosceles right-angled triangle"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "s0iifwbyp",
+          "type": "pg",
+          "question": "An L-shaped room is created by removing a 3 m by 4 m rectangular section from a corner of an 8 m by 10 m rectangular hall. What is the area of the remaining L-shaped room?",
+          "explanation": "The total area of the original rectangle is 8 × 10 = 80 m². Subtracting the removed corner area of 3 × 4 = 12 m² gives 80 − 12 = 68 m².",
+          "difficulty": "sulit",
+          "options": [
+            "56 m²",
+            "68 m²",
+            "72 m²",
+            "80 m²"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s234fybyp",
+          "type": "isian",
+          "question": "What is the only even prime number?",
+          "explanation": "2 is the smallest prime number and the only even prime number because every other even number has at least three factors.",
+          "difficulty": "mudah",
+          "answer": [
+            "2",
+            "two"
+          ]
+        },
+        {
+          "id": "str5hubyp",
+          "type": "isian",
+          "question": "In the decimal number 47.385, which digit is in the hundredths place?",
+          "explanation": "In 47.385, 3 is in the tenths place, 8 is in the hundredths place, and 5 is in the thousandths place.",
+          "difficulty": "mudah",
+          "answer": [
+            "8",
+            "eight"
+          ]
+        },
+        {
+          "id": "s7xzujbyp",
+          "type": "isian",
+          "question": "A movie started at 02:45 p.m. and ended at 05:10 p.m. What was the duration of the movie in minutes?",
+          "explanation": "From 02:45 p.m. to 05:10 p.m. is 2 hours and 25 minutes. Converting this to minutes gives (2 × 60) + 25 = 145 minutes.",
+          "difficulty": "sedang",
+          "answer": [
+            "145",
+            "145 minutes",
+            "145 mins"
+          ]
+        },
+        {
+          "id": "sxquw2byp",
+          "type": "isian",
+          "question": "Two angles form a straight line. If one angle measures 128°, what is the measure of the other angle in degrees?",
+          "explanation": "Angles on a straight line add up to 180°, so the other angle is 180° − 128° = 52°.",
+          "difficulty": "sedang",
+          "answer": [
+            "52",
+            "52°",
+            "52 degrees"
+          ]
+        },
+        {
+          "id": "s8vc59byp",
+          "type": "isian",
+          "question": "Evaluate the following expression using the order of operations: 40 - 4 × (18 - 3 × 5) + 12 ÷ 3",
+          "explanation": "Solve inside parentheses first: 18 − 15 = 3. Next, do multiplication and division: 4 × 3 = 12 and 12 ÷ 3 = 4. Finally, calculate left to right: 40 − 12 + 4 = 32.",
+          "difficulty": "sulit",
+          "answer": [
+            "32",
+            "thirty-two"
+          ]
+        },
+        {
+          "id": "s3t8zia25",
+          "type": "pg",
+          "question": "A school bus trip took 3 hours and 25 minutes. How many minutes did the trip take in total?",
+          "explanation": "Since 1 hour equals 60 minutes, 3 hours is 180 minutes (3 × 60). Adding the remaining 25 minutes gives 180 + 25 = 205 minutes.",
+          "difficulty": "mudah",
+          "options": [
+            "185 minutes",
+            "205 minutes",
+            "325 minutes",
+            "145 minutes"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sp213fa25",
+          "type": "pg",
+          "question": "An angle measures 235°. What type of angle is it?",
+          "explanation": "A reflex angle is an angle that is greater than 180° and less than 360°.",
+          "difficulty": "sedang",
+          "options": [
+            "Obtuse angle",
+            "Acute angle",
+            "Reflex angle",
+            "Straight angle"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s8r85va25",
+          "type": "pg",
+          "question": "A square garden has the same perimeter as a rectangle with a length of 14 m and a width of 6 m. What is the area of the square garden?",
+          "explanation": "The perimeter of the rectangle is 2 × (14 + 6) = 40 m. Thus, each side of the square is 40 ÷ 4 = 10 m, giving an area of 10 × 10 = 100 m².",
+          "difficulty": "sulit",
+          "options": [
+            "84 m²",
+            "40 m²",
+            "120 m²",
+            "100 m²"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "szwppia25",
+          "type": "isian",
+          "question": "What is the smallest odd composite number?",
+          "explanation": "The odd numbers smaller than 9 are 1 (neither prime nor composite), 3 (prime), 5 (prime), and 7 (prime), making 9 (3 × 3) the first odd composite number.",
+          "difficulty": "sedang",
+          "answer": [
+            "9",
+            "nine"
+          ]
+        },
+        {
+          "id": "s97svja25",
+          "type": "isian",
+          "question": "Subtract 8.46 from 15.2. What is the result?",
+          "explanation": "Aligning decimal places gives 15.20 - 8.46 = 6.74.",
+          "difficulty": "sedang",
+          "answer": [
+            "6.74"
+          ]
+        }
+      ]
+    },
     {
       "id": "contoh01",
       "title": "Contoh: Pengetahuan Umum",
@@ -12,27 +281,139 @@
       "active": true,
       "expiresAt": "",
       "scoring": {
-        "pointsCorrect": 10, "pointsWrong": 0, "timerMode": "none", "timerPerQuestion": 30, "timerTotal": 10,
-        "speedBonus": false, "speedBonusMax": 5, "streakBonus": true, "streakBonusPoints": 2,
-        "passingScore": 70, "feedback": "instant", "shuffleQuestions": true, "shuffleOptions": true, "showExplanation": true
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": true,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
       },
       "reward": {
-        "enabled": true, "confetti": true,
+        "enabled": true,
+        "confetti": true,
         "tiers": [
-          { "min": 90, "emoji": "🏆", "title": "Luar biasa!", "message": "Kamu benar-benar menguasai materi ini.", "code": "" },
-          { "min": 75, "emoji": "🌟", "title": "Hebat!", "message": "Sedikit lagi menuju sempurna.", "code": "" },
-          { "min": 50, "emoji": "🌱", "title": "Terus tumbuh", "message": "Pelajari lagi soal yang masih salah, ya.", "code": "" },
-          { "min": 0, "emoji": "💪", "title": "Ayo coba lagi", "message": "Setiap latihan bikin kamu makin kuat.", "code": "" }
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
         ]
       },
       "questions": [
-        { "id": "c1", "type": "pg", "question": "Ibu kota Provinsi Jawa Barat adalah …", "options": ["Bandung", "Semarang", "Surabaya", "Serang"], "answer": 0, "explanation": "Bandung adalah ibu kota Jawa Barat. Semarang ibu kota Jawa Tengah, Surabaya ibu kota Jawa Timur, dan Serang ibu kota Banten.", "difficulty": "mudah" },
-        { "id": "c2", "type": "bs", "question": "Pancasila terdiri dari lima sila.", "answer": true, "explanation": "Pancasila berarti lima dasar, sehingga terdiri dari lima sila.", "difficulty": "mudah" },
-        { "id": "c3", "type": "pgk", "question": "Manakah yang termasuk planet dalam tata surya? (pilih semua yang benar)", "options": ["Mars", "Bulan", "Venus", "Matahari"], "answer": [0, 2], "explanation": "Mars dan Venus adalah planet. Bulan adalah satelit Bumi, sedangkan Matahari adalah bintang.", "difficulty": "sedang" },
-        { "id": "c4", "type": "isian", "question": "Hasil dari 12 × 8 adalah …", "answer": ["96"], "explanation": "12 × 8 = 96.", "difficulty": "mudah" },
-        { "id": "c5", "type": "pg", "question": "Proklamasi kemerdekaan Indonesia dibacakan pada tanggal …", "options": ["17 Agustus 1945", "1 Juni 1945", "28 Oktober 1928", "20 Mei 1908"], "answer": 0, "explanation": "Proklamasi dibacakan oleh Soekarno–Hatta pada 17 Agustus 1945 di Jakarta.", "difficulty": "mudah" },
-        { "id": "c6", "type": "bs", "question": "Di permukaan laut, air murni mendidih pada suhu 50°C.", "answer": false, "explanation": "Di permukaan laut, air murni mendidih pada suhu 100°C.", "difficulty": "sedang" },
-        { "id": "c7", "type": "isian", "question": "Ulat akan berubah menjadi kepompong, lalu menjadi …", "answer": ["kupu-kupu", "kupu kupu", "kupu"], "explanation": "Kupu-kupu mengalami metamorfosis sempurna: telur → ulat → kepompong → kupu-kupu.", "difficulty": "mudah" }
+        {
+          "id": "c1",
+          "type": "pg",
+          "question": "Ibu kota Provinsi Jawa Barat adalah …",
+          "options": [
+            "Bandung",
+            "Semarang",
+            "Surabaya",
+            "Serang"
+          ],
+          "answer": 0,
+          "explanation": "Bandung adalah ibu kota Jawa Barat. Semarang ibu kota Jawa Tengah, Surabaya ibu kota Jawa Timur, dan Serang ibu kota Banten.",
+          "difficulty": "mudah"
+        },
+        {
+          "id": "c2",
+          "type": "bs",
+          "question": "Pancasila terdiri dari lima sila.",
+          "answer": true,
+          "explanation": "Pancasila berarti lima dasar, sehingga terdiri dari lima sila.",
+          "difficulty": "mudah"
+        },
+        {
+          "id": "c3",
+          "type": "pgk",
+          "question": "Manakah yang termasuk planet dalam tata surya? (pilih semua yang benar)",
+          "options": [
+            "Mars",
+            "Bulan",
+            "Venus",
+            "Matahari"
+          ],
+          "answer": [
+            0,
+            2
+          ],
+          "explanation": "Mars dan Venus adalah planet. Bulan adalah satelit Bumi, sedangkan Matahari adalah bintang.",
+          "difficulty": "sedang"
+        },
+        {
+          "id": "c4",
+          "type": "isian",
+          "question": "Hasil dari 12 × 8 adalah …",
+          "answer": [
+            "96"
+          ],
+          "explanation": "12 × 8 = 96.",
+          "difficulty": "mudah"
+        },
+        {
+          "id": "c5",
+          "type": "pg",
+          "question": "Proklamasi kemerdekaan Indonesia dibacakan pada tanggal …",
+          "options": [
+            "17 Agustus 1945",
+            "1 Juni 1945",
+            "28 Oktober 1928",
+            "20 Mei 1908"
+          ],
+          "answer": 0,
+          "explanation": "Proklamasi dibacakan oleh Soekarno–Hatta pada 17 Agustus 1945 di Jakarta.",
+          "difficulty": "mudah"
+        },
+        {
+          "id": "c6",
+          "type": "bs",
+          "question": "Di permukaan laut, air murni mendidih pada suhu 50°C.",
+          "answer": false,
+          "explanation": "Di permukaan laut, air murni mendidih pada suhu 100°C.",
+          "difficulty": "sedang"
+        },
+        {
+          "id": "c7",
+          "type": "isian",
+          "question": "Ulat akan berubah menjadi kepompong, lalu menjadi …",
+          "answer": [
+            "kupu-kupu",
+            "kupu kupu",
+            "kupu"
+          ],
+          "explanation": "Kupu-kupu mengalami metamorfosis sempurna: telur → ulat → kepompong → kupu-kupu.",
+          "difficulty": "mudah"
+        }
       ]
     }
   ]
