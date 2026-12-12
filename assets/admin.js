@@ -1,0 +1,907 @@
+/* Ancha — CMS pembuat latihan soal */
+(function () {
+  'use strict';
+  const A = window.Ancha;
+  const { $, $$, esc, nl2br, LS, icon, mascot, toast, LETTERS, TYPES, DIFFS, LEVELS, THEMES } = A;
+  const root = document.getElementById('admin');
+  const BATCH = 10;
+
+  /* ================= pengaturan ================= */
+  const PROVIDERS = {
+    claude: { name: 'Claude', by: 'Anthropic', model: 'claude-sonnet-5-5', models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'], keyUrl: 'https://console.anthropic.com/settings/keys', keyHint: 'sk-ant-…' },
+    gemini: { name: 'Gemini', by: 'Google', model: 'gemini-flash-latest', models: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-pro'], keyUrl: 'https://aistudio.google.com/apikey', keyHint: 'AIza…' },
+    openai: { name: 'ChatGPT', by: 'OpenAI', model: 'gpt-5-mini', models: ['gpt-5-mini', 'gpt-5', 'gpt-4.1-mini'], keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'sk-…' }
+  };
+  function guessRepo() {
+    const h = location.hostname;
+    if (h.endsWith('.github.io')) {
+      const owner = h.split('.')[0];
+      const seg = location.pathname.split('/').filter(Boolean)[0];
+      return { owner, repo: seg && !seg.includes('.') ? seg : `${owner}.github.io` };
+    }
+    return { owner: 'tithodr', repo: 'ancha' };
+  }
+  function loadSettings() {
+    const g = guessRepo(), s = LS.get('ancha.settings', {});
+    const models = {}; Object.keys(PROVIDERS).forEach(k => models[k] = PROVIDERS[k].model);
+    return {
+      provider: PROVIDERS[s.provider] ? s.provider : 'claude',
+      models: { ...models, ...(s.models || {}) },
+      keys: { claude: '', gemini: '', openai: '', ...(s.keys || {}) },
+      gh: { owner: g.owner, repo: g.repo, branch: 'main', path: 'data/quizzes.json', token: '', ...(s.gh || {}) }
+    };
+  }
+  let ST = loadSettings();
+  const saveSettings = () => LS.set('ancha.settings', ST);
+
+  /* ================= data editor ================= */
+  const blankSpec = () => ({ prompt: '', count: 10, types: ['pg'], optionCount: 4, difficulty: 'campuran', language: 'id', explanation: true, extra: '' });
+  function blankQuiz() {
+    return {
+      id: A.uid('k'), title: '', subject: '', level: 'SMP', description: '', emoji: '📘', theme: 'lavender',
+      active: true, expiresAt: '', createdAt: new Date().toISOString(), updatedAt: null, publishedAt: null,
+      spec: blankSpec(), scoring: { ...A.DEFAULT_SCORING }, reward: A.clone(A.DEFAULT_REWARD), questions: []
+    };
+  }
+  function hydrate(q) {
+    const b = blankQuiz();
+    return {
+      ...b, ...q,
+      spec: { ...blankSpec(), ...(q.spec || {}) },
+      scoring: { ...A.DEFAULT_SCORING, ...(q.scoring || {}) },
+      reward: A.normalizeReward(q.reward),
+      questions: (q.questions || []).map(x => ({ ...A.clone(x), id: x.id || A.uid('s') }))
+    };
+  }
+  const drafts = () => LS.get('ancha.drafts', {});
+  const hasContent = q => q.questions.length > 0 || (q.spec.prompt || '').trim() || (q.subject || '').trim() || (q.title || '').trim();
+  let E = (() => { const id = LS.get('ancha.cur', null); const d = drafts(); return id && d[id] ? hydrate(d[id]) : blankQuiz(); })();
+  let saveT;
+  function persist() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      if (!hasContent(E)) return;
+      E.updatedAt = new Date().toISOString();
+      const d = drafts(); d[E.id] = E; LS.set('ancha.drafts', d); LS.set('ancha.cur', E.id);
+      const s = $('#saveState'); if (s) s.textContent = 'Tersimpan otomatis ✓';
+    }, 350);
+  }
+  function setEditor(q) { E = hydrate(q); U.editQ = null; LS.set('ancha.cur', E.id); }
+
+  /* ================= state UI ================= */
+  const U = { tab: 'create', editQ: null, open: { score: false, reward: false, look: false, extra: false }, list: null, listSrc: '', listErr: '', listLoading: false, ctrl: null, busyQ: null };
+
+  const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+  const setP = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => (a[k] = a[k] ?? {}), o); t[last] = v; };
+
+  /* ================= shell ================= */
+  function shell() {
+    root.innerHTML = `
+    <header class="topbar wide-bar"><div class="topbar-inner">
+      <a class="brand" href="./" target="_blank" rel="noopener">${mascot('happy', 38)}<div><b>Ancha <span class="badge-cms">CMS</span></b><small>Pembuat latihan soal</small></div></a>
+      <div class="spacer"></div>
+      <a class="btn btn-soft btn-sm" href="./" target="_blank" rel="noopener">${icon('eye', 'sm')}<span>Lihat portal</span></a>
+    </div>
+    <div class="admin-tabs"><div class="tabs" role="tablist">
+      <button data-tab="create">${icon('sparkle', 'sm')}Buat</button>
+      <button data-tab="list">${icon('list', 'sm')}Kuis saya</button>
+      <button data-tab="settings">${icon('settings', 'sm')}Pengaturan</button>
+    </div></div></header>
+    <main class="wrap wide" id="view"></main>`;
+  }
+  function render() {
+    $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === U.tab));
+    const v = $('#view');
+    v.innerHTML = U.tab === 'create' ? viewEditor() : U.tab === 'list' ? viewList() : viewSettings();
+  }
+  function goTab(t) {
+    U.tab = t; render(); window.scrollTo({ top: 0 });
+    if (t === 'list') loadList();
+  }
+
+  /* ================= editor ================= */
+  const TEMPLATES = [
+    { label: 'Poin kisi-kisi', text: 'Kisi-kisi:\n1. Peserta dapat menjelaskan pengertian …\n2. Peserta dapat membedakan … dan …\n3. Peserta dapat menghitung …\n4. Peserta dapat menerapkan … dalam kehidupan sehari-hari' },
+    { label: 'Dari materi', text: 'Buat soal hanya berdasarkan materi berikut:\n\n(tempel ringkasan materi di sini)' },
+    { label: 'Soal cerita / HOTS', text: 'Topik: …\nGunakan soal cerita dengan konteks kehidupan sehari-hari di Indonesia. Utamakan soal penalaran (HOTS), bukan hafalan.' }
+  ];
+  const EMOJIS = ['📘', '🧮', '🔬', '🧪', '🌏', '🏛️', '🗣️', '📖', '🎨', '🎵', '⚽', '💡', '🧠', '💼', '📊', '🏍️'];
+
+  function seg(path, opts, cur) {
+    return `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" data-set="${path}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`;
+  }
+  function sw(path, title, sub, on) {
+    return `<label class="switch"><span class="txt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span><input type="checkbox" data-k="${path}" data-type="bool" ${on ? 'checked' : ''}><span class="tg"></span></label>`;
+  }
+  function details(key, num, title, sub, body) {
+    return `<details class="card sec" data-det="${key}" ${U.open[key] ? 'open' : ''}><summary><div class="sec-head"><span class="sec-num">${num}</span><div><h2>${title}</h2><p>${sub}</p></div><span class="chev">${icon('down')}</span></div></summary>${body}</details>`;
+  }
+
+  function viewEditor() {
+    const sp = E.spec, sc = E.scoring, rw = E.reward;
+    const pv = PROVIDERS[ST.provider];
+    const hasKey = !!ST.keys[ST.provider];
+    const needOpts = sp.types.includes('pg') || sp.types.includes('pgk');
+    const n = E.questions.length;
+    return `
+    <section class="card sec rise">
+      <div class="sec-head"><span class="sec-num">1</span><div><h2>Topik & kisi-kisi</h2><p>Tulis poin kisi-kisi atau perintah bebas — soal dibuat otomatis.</p></div></div>
+      <div class="stack">
+        <div class="grid2">
+          <label class="field"><span class="lbl">Mata pelajaran / topik</span><input class="input" data-k="subject" value="${esc(E.subject)}" placeholder="mis. IPA – Sistem Pencernaan"></label>
+          <label class="field"><span class="lbl">Jenjang / peserta</span><select class="select" data-k="level">${LEVELS.map(l => `<option ${l === E.level ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        </div>
+        <label class="field"><span class="lbl">Kisi-kisi / prompt</span>
+          <textarea class="textarea" data-k="spec.prompt" rows="6" placeholder="Contoh:&#10;1. Organ pencernaan manusia dan fungsinya&#10;2. Enzim pencernaan&#10;3. Gangguan pada sistem pencernaan&#10;Fokus pada pemahaman, bukan hafalan.">${esc(sp.prompt)}</textarea>
+        </label>
+        <div class="prompt-tpl"><span class="tiny muted" style="align-self:center">Template:</span>${TEMPLATES.map((t, i) => `<button class="chip" style="padding:5px 11px;font-size:13px" data-act="tpl" data-i="${i}">${t.label}</button>`).join('')}</div>
+        <label class="field"><span class="lbl">Judul latihan <span class="lbl-opt">(opsional — otomatis dari topik)</span></span><input class="input" data-k="title" value="${esc(E.title)}" placeholder="${esc(autoTitle() || 'mis. Latihan Harian Bab 3')}"></label>
+      </div>
+    </section>
+
+    <section class="card sec rise" style="animation-delay:40ms">
+      <div class="sec-head"><span class="sec-num">2</span><div><h2>Format soal</h2><p>Jumlah soal, jenis jawaban, dan tingkat kesulitan.</p></div></div>
+      <div class="stack">
+        <div class="grid2">
+          <div class="field"><span class="lbl">Jumlah soal</span>
+            <div class="stepper"><button type="button" data-act="step" data-d="-1" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="1" max="50" data-k="spec.count" data-type="int" value="${esc(sp.count)}" aria-label="Jumlah soal"><button type="button" data-act="step" data-d="1" aria-label="Tambah">+</button></div>
+            <p class="help">Maksimal 50 soal sekali buat.</p></div>
+          <div class="field"><span class="lbl">Tingkat kesulitan</span>${seg('spec.difficulty', Object.entries(DIFFS), sp.difficulty)}</div>
+        </div>
+        <div class="field"><span class="lbl">Jenis jawaban <span class="lbl-opt">— pilih satu atau lebih (campuran)</span></span>
+          <div class="type-chips">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="type-chip ${sp.types.includes(k) ? 'on' : ''}" data-act="type" data-v="${k}"><b>${t.label}</b><span>${{ pg: 'A/B/C/D, 1 jawaban', pgk: 'Lebih dari 1 jawaban', bs: 'Pernyataan B/S', isian: 'Jawaban singkat' }[k]}</span></button>`).join('')}</div></div>
+        <div class="grid2">
+          ${needOpts ? `<div class="field"><span class="lbl">Jumlah pilihan jawaban</span>${seg('spec.optionCount', [[3, '3 (A–C)'], [4, '4 (A–D)'], [5, '5 (A–E)']], sp.optionCount)}</div>` : ''}
+          <div class="field"><span class="lbl">Bahasa soal</span>${seg('spec.language', [['id', 'Indonesia'], ['en', 'English']], sp.language)}</div>
+        </div>
+        <div>${sw('spec.explanation', 'Sertakan pembahasan', 'Penjelasan singkat muncul setelah menjawab', sp.explanation)}</div>
+        <details data-det="extra" ${U.open.extra ? 'open' : ''}><summary class="link-btn" style="cursor:pointer;list-style:none">+ Instruksi tambahan untuk AI (opsional)</summary>
+          <textarea class="textarea" style="margin-top:10px;min-height:80px" data-k="spec.extra" placeholder="mis. Gunakan nama tokoh Indonesia, hindari soal hitungan, sertakan satuan.">${esc(sp.extra)}</textarea></details>
+        <div class="gen-bar">
+          <button class="btn btn-primary btn-lg" data-act="generate" ${hasKey ? '' : 'disabled'}>${icon('sparkle')}<span id="genLabel">${n ? 'Buat soal lagi' : `Buat ${A.clamp(+sp.count || 10, 1, 50)} soal otomatis`}</span></button>
+          <div class="small muted">${hasKey ? `Mesin: <b style="color:var(--ink)">${pv.name}</b> · ${esc(ST.models[ST.provider])} · <button class="link-btn small" data-act="tab" data-v="settings">ganti</button>` : ''}</div>
+        </div>
+        ${hasKey ? '' : `<div class="notice warn">🔑 <div>Masukkan API key AI dulu supaya soal bisa dibuat otomatis. <button class="link-btn" data-act="tab" data-v="settings">Buka Pengaturan →</button></div></div>`}
+      </div>
+    </section>
+
+    <section class="card sec rise" id="qsec" style="animation-delay:80ms">
+      <div class="sec-head"><span class="sec-num">3</span><div class="grow"><h2>Daftar soal ${n ? `<span class="pill brand" style="vertical-align:middle">${n}</span>` : ''}</h2><p>Periksa, edit, atau buat ulang soal satu per satu.</p></div></div>
+      ${n ? `<div class="qlist">${E.questions.map(qItemHTML).join('')}</div>` : `<div class="empty" style="padding:18px">${mascot('think', 70)}<p class="muted small">Soal hasil AI akan muncul di sini. Kamu juga bisa menulis soal sendiri.</p></div>`}
+      <div class="row gap flexwrap" style="margin-top:14px">
+        <button class="btn btn-soft btn-sm" data-act="q-add">${icon('plus', 'sm')} Tambah soal manual</button>
+        ${n ? `<button class="btn btn-ghost btn-sm" data-act="q-clear">${icon('trash', 'sm')} Kosongkan</button>` : ''}
+      </div>
+    </section>
+
+    ${details('score', '4', 'Skor & waktu', 'Opsional — atur poin, timer, bonus, dan nilai lulus', `
+      <div class="stack">
+        <div class="grid3">
+          <label class="field"><span class="lbl">Poin per benar</span><input class="input" type="number" inputmode="numeric" min="0" data-k="scoring.pointsCorrect" data-type="num" value="${sc.pointsCorrect}"></label>
+          <label class="field"><span class="lbl">Pengurangan per salah</span><input class="input" type="number" inputmode="numeric" min="0" data-k="scoring.pointsWrong" data-type="num" value="${sc.pointsWrong}"></label>
+          <label class="field"><span class="lbl">Nilai lulus (KKM)</span><input class="input" type="number" inputmode="numeric" min="0" max="100" data-k="scoring.passingScore" data-type="num" value="${sc.passingScore}"></label>
+        </div>
+        <div class="field"><span class="lbl">Batas waktu</span>${seg('scoring.timerMode', [['none', 'Tanpa'], ['perQuestion', 'Per soal'], ['total', 'Total']], sc.timerMode)}</div>
+        ${sc.timerMode === 'perQuestion' ? `<label class="field"><span class="lbl">Detik per soal</span><input class="input" type="number" min="5" data-k="scoring.timerPerQuestion" data-type="num" value="${sc.timerPerQuestion}"></label>` : ''}
+        ${sc.timerMode === 'total' ? `<label class="field"><span class="lbl">Total menit</span><input class="input" type="number" min="1" data-k="scoring.timerTotal" data-type="num" value="${sc.timerTotal}"></label>` : ''}
+        <div class="field"><span class="lbl">Kapan jawaban dicek?</span>${seg('scoring.feedback', [['instant', 'Langsung tiap soal'], ['end', 'Di akhir saja']], sc.feedback)}</div>
+        <div>
+          ${sc.timerMode === 'perQuestion' ? sw('scoring.speedBonus', '⚡ Bonus menjawab cepat', `Sampai +${sc.speedBonusMax} poin makin cepat menjawab`, sc.speedBonus) : ''}
+          ${sc.speedBonus && sc.timerMode === 'perQuestion' ? `<label class="field" style="padding-bottom:10px"><span class="lbl">Bonus cepat maksimal</span><input class="input" type="number" min="1" data-k="scoring.speedBonusMax" data-type="num" value="${sc.speedBonusMax}"></label>` : ''}
+          ${sw('scoring.streakBonus', '🔥 Bonus streak', 'Bonus tiap benar 3× berturut-turut atau lebih', sc.streakBonus)}
+          ${sc.streakBonus ? `<label class="field" style="padding-bottom:10px"><span class="lbl">Poin bonus streak</span><input class="input" type="number" min="1" data-k="scoring.streakBonusPoints" data-type="num" value="${sc.streakBonusPoints}"></label>` : ''}
+          ${sw('scoring.shuffleQuestions', 'Acak urutan soal', 'Tiap siswa dapat urutan berbeda', sc.shuffleQuestions)}
+          ${sw('scoring.shuffleOptions', 'Acak urutan pilihan', 'Posisi A/B/C/D diacak', sc.shuffleOptions)}
+          ${sw('scoring.showExplanation', 'Tampilkan pembahasan', 'Di umpan balik & halaman hasil', sc.showExplanation)}
+        </div>
+      </div>`)}
+
+    ${details('reward', '5', 'Reward', 'Opsional — lencana, pesan, dan kode hadiah sesuai nilai', `
+      <div class="stack">
+        <div>${sw('reward.enabled', 'Aktifkan reward', 'Lencana muncul di halaman hasil', rw.enabled)}${rw.enabled ? sw('reward.confetti', 'Efek konfeti 🎉', 'Saat siswa lulus KKM', rw.confetti) : ''}</div>
+        ${rw.enabled ? `<p class="help" style="margin:0">Siswa mendapat tingkat tertinggi yang nilainya terpenuhi. Kode hadiah (opsional) bisa ditukar ke guru/panitia.</p>
+        <div class="stack">${rw.tiers.map((t, i) => `
+          <div class="tier-edit">
+            <label><span class="tiny muted">Nilai ≥</span><input class="input" type="number" min="0" max="100" data-tier="${i}" data-tf="min" value="${t.min}"></label>
+            <label><span class="tiny muted">Ikon</span><input class="input" maxlength="4" data-tier="${i}" data-tf="emoji" value="${esc(t.emoji)}" style="text-align:center"></label>
+            <label><span class="tiny muted">Judul</span><input class="input" data-tier="${i}" data-tf="title" value="${esc(t.title)}"></label>
+            <div class="full">
+              <input class="input msg" data-tier="${i}" data-tf="message" value="${esc(t.message)}" placeholder="Pesan untuk siswa">
+              <input class="input" data-tier="${i}" data-tf="code" value="${esc(t.code)}" placeholder="Kode hadiah (opsional)">
+              <button class="btn btn-ghost btn-icon sm" data-act="tier-del" data-i="${i}" aria-label="Hapus tingkat">${icon('trash', 'sm')}</button>
+            </div>
+          </div>`).join('')}</div>
+        <button class="btn btn-soft btn-sm" data-act="tier-add">${icon('plus', 'sm')} Tambah tingkat</button>` : ''}
+      </div>`)}
+
+    ${details('look', '6', 'Tampilan & masa aktif', 'Ikon, warna kartu, deskripsi, dan tanggal berakhir', `
+      <div class="stack">
+        <div class="field"><span class="lbl">Ikon</span><div class="emoji-row">${EMOJIS.map(e => `<button class="emoji-btn ${E.emoji === e ? 'on' : ''}" data-act="emoji" data-v="${e}">${e}</button>`).join('')}
+          <input class="input" style="width:64px;text-align:center;padding:9px" maxlength="4" data-k="emoji" value="${esc(E.emoji)}" aria-label="Ikon kustom"></div></div>
+        <div class="field"><span class="lbl">Warna kartu</span><div class="swatches">${THEMES.map(t => `<button class="sw t-${t} ${E.theme === t ? 'on' : ''}" data-act="theme" data-v="${t}" aria-label="${t}"></button>`).join('')}</div></div>
+        <label class="field"><span class="lbl">Deskripsi singkat <span class="lbl-opt">(opsional)</span></span><textarea class="textarea" style="min-height:70px" data-k="description" placeholder="mis. Latihan persiapan ulangan harian Bab 3.">${esc(E.description)}</textarea></label>
+        <div class="grid2">
+          <label class="field"><span class="lbl">Aktif sampai <span class="lbl-opt">(kosong = tanpa batas)</span></span><input class="input" type="date" data-k="expiresAt" value="${esc(E.expiresAt)}"></label>
+          <div>${sw('active', 'Latihan aktif', 'Matikan untuk menyembunyikan dari siswa', E.active)}</div>
+        </div>
+      </div>`)}
+
+    <div class="action-bar"><div class="inner">
+      <div class="info grow"><b>${n} soal${E.publishedAt ? ' · sudah terbit' : ''}</b><span id="saveState">${hasContent(E) ? 'Tersimpan otomatis di perangkat ini' : 'Draf baru'}</span></div>
+      <button class="btn btn-soft" data-act="new" title="Latihan baru">${icon('plus', 'sm')}<span class="hide-sm">Baru</span></button>
+      <button class="btn btn-primary" data-act="publish" ${n ? '' : 'disabled'}>${icon('globe', 'sm')} Terbitkan</button>
+    </div></div>`;
+  }
+
+  function autoTitle() {
+    if (E.subject.trim()) return E.subject.trim();
+    const first = (E.spec.prompt || '').split('\n').map(s => s.replace(/^[\s\d.\-•*]+/, '').trim()).find(Boolean);
+    return first ? first.slice(0, 48) : '';
+  }
+
+  /* ---------- item soal ---------- */
+  function qValid(q) { return !!cleanQ(q); }
+  function cleanQ(q) {
+    const c = A.clone(q);
+    if (c.type === 'pg' || c.type === 'pgk') {
+      const map = []; const opts = [];
+      (c.options || []).forEach((o, i) => { if (String(o).trim()) { map[i] = opts.length; opts.push(String(o).trim()); } });
+      c.options = opts;
+      if (c.type === 'pg') c.answer = map[c.answer] ?? -1;
+      else c.answer = (c.answer || []).map(a => map[a]).filter(a => a != null);
+    }
+    return A.normalizeQuestion(c);
+  }
+  function qItemHTML(q, i) {
+    const ed = U.editQ === q.id, busy = U.busyQ === q.id;
+    const dc = { mudah: 'mint', sedang: 'sky', sulit: 'rose' }[q.difficulty] || '';
+    return `<div class="qi ${ed ? 'editing' : ''}" data-qid="${q.id}">
+      <div class="qi-head"><span class="qi-n">${i + 1}</span>
+        <div class="qi-q">${q.question ? nl2br(q.question) : '<span class="muted">(pertanyaan kosong)</span>'}</div>
+        </div>
+      <div class="qi-meta"><span class="pill brand">${TYPES[q.type].short}</span><span class="pill ${dc}">${esc(q.difficulty)}</span>${qValid(q) ? '' : '<span class="pill rose">⚠ belum lengkap</span>'}<span class="spacer"></span>
+<div class="qi-actions">
+          ${busy ? '<span class="btn btn-icon sm" style="color:var(--brand)"><span class="spinner"></span></span>' : `
+          <button class="btn btn-ghost btn-icon sm" data-act="q-edit" title="${ed ? 'Tutup' : 'Edit'}" aria-label="Edit soal">${icon(ed ? 'close' : 'edit', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" data-act="q-regen" title="Buat ulang soal ini" aria-label="Buat ulang">${icon('refresh', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" data-act="q-up" title="Naikkan" aria-label="Naikkan" ${i === 0 ? 'disabled' : ''}>${icon('up', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" data-act="q-del" title="Hapus" aria-label="Hapus soal">${icon('trash', 'sm')}</button>`}
+        </div></div>
+      ${ed ? editFormHTML(q) : previewHTML(q)}
+    </div>`;
+  }
+  function previewHTML(q) {
+    let body = '';
+    if (q.type === 'pg' || q.type === 'pgk') {
+      const right = i => q.type === 'pg' ? q.answer === i : (q.answer || []).includes(i);
+      body = `<div class="qi-opts">${(q.options || []).map((o, i) => `<div class="${right(i) ? 'ok' : ''}">${LETTERS[i]}. ${esc(o)}${right(i) ? ' ✓' : ''}</div>`).join('')}</div>`;
+    } else if (q.type === 'bs') body = `<div class="qi-opts"><div class="ok">Kunci: ${q.answer ? 'Benar' : 'Salah'}</div></div>`;
+    else body = `<div class="qi-opts"><div class="ok">Kunci: ${esc((q.answer || []).join(' / '))}</div></div>`;
+    return body + (q.explanation ? `<div class="qi-exp">💡 ${esc(q.explanation)}</div>` : '');
+  }
+  function editFormHTML(q) {
+    let ans = '';
+    if (q.type === 'pg' || q.type === 'pgk') {
+      const right = i => q.type === 'pg' ? q.answer === i : (q.answer || []).includes(i);
+      ans = `<div class="field"><span class="lbl">Pilihan jawaban <span class="lbl-opt">— ketuk huruf untuk menandai kunci${q.type === 'pgk' ? ' (boleh lebih dari satu)' : ''}</span></span>
+        <div style="display:grid;gap:8px">${(q.options || []).map((o, i) => `<div class="opt-edit"><button type="button" class="mark ${right(i) ? 'on' : ''}" data-act="opt-mark" data-i="${i}" aria-label="Tandai ${LETTERS[i]} sebagai kunci">${LETTERS[i]}</button><input class="input" data-opt="${i}" value="${esc(o)}" placeholder="Pilihan ${LETTERS[i]}"><button type="button" class="btn btn-ghost btn-icon sm" data-act="opt-del" data-i="${i}" aria-label="Hapus pilihan" ${(q.options || []).length <= 2 ? 'disabled' : ''}>${icon('trash', 'sm')}</button></div>`).join('')}</div>
+        ${(q.options || []).length < 6 ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:8px" data-act="opt-add">${icon('plus', 'sm')} Tambah pilihan</button>` : ''}</div>`;
+    } else if (q.type === 'bs') {
+      ans = `<div class="field"><span class="lbl">Kunci jawaban</span><div class="seg"><button type="button" class="${q.answer === true ? 'on' : ''}" data-act="bs-set" data-v="1">👍 Benar</button><button type="button" class="${q.answer === false ? 'on' : ''}" data-act="bs-set" data-v="0">👎 Salah</button></div></div>`;
+    } else {
+      ans = `<label class="field"><span class="lbl">Jawaban yang diterima</span><input class="input" data-qf="answerText" value="${esc((q.answer || []).join('; '))}" placeholder="mis. fotosintesis; foto sintesis"><p class="help">Pisahkan variasi jawaban dengan titik koma (;). Huruf besar/kecil & salah ketik kecil tetap diterima.</p></label>`;
+    }
+    return `<div class="qi-edit">
+      <div class="grid2">
+        <label class="field"><span class="lbl">Jenis</span><select class="select" data-qf="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${q.type === k ? 'selected' : ''}>${t.label}</option>`).join('')}</select></label>
+        <label class="field"><span class="lbl">Kesulitan</span><select class="select" data-qf="difficulty">${['mudah', 'sedang', 'sulit'].map(d => `<option ${q.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+      </div>
+      <label class="field"><span class="lbl">Pertanyaan</span><textarea class="textarea" style="min-height:90px" data-qf="question">${esc(q.question)}</textarea></label>
+      ${ans}
+      <label class="field"><span class="lbl">Pembahasan <span class="lbl-opt">(opsional)</span></span><textarea class="textarea" style="min-height:64px" data-qf="explanation">${esc(q.explanation)}</textarea></label>
+      <div class="row"><button type="button" class="btn btn-dark btn-sm" data-act="q-edit">Selesai</button></div>
+    </div>`;
+  }
+  function convertType(q, t) {
+    if (q.type === t) return;
+    const old = A.clone(q);
+    const choice = old.type === 'pg' || old.type === 'pgk';
+    const baseOpts = choice ? old.options : old.type === 'bs' ? ['Benar', 'Salah'] : [(old.answer || [])[0] || '', '', '', ''];
+    if (t === 'pg') { q.options = baseOpts; q.answer = old.type === 'pgk' ? (old.answer[0] ?? 0) : old.type === 'bs' ? (old.answer ? 0 : 1) : old.type === 'pg' ? old.answer : 0; }
+    if (t === 'pgk') { q.options = baseOpts; q.answer = old.type === 'pg' ? [old.answer] : old.type === 'bs' ? [old.answer ? 0 : 1] : old.type === 'pgk' ? old.answer : [0]; }
+    if (t === 'bs') { delete q.options; q.answer = true; }
+    if (t === 'isian') {
+      q.answer = old.type === 'pg' ? [old.options[old.answer]] : old.type === 'pgk' ? old.answer.map(i => old.options[i]) : old.type === 'bs' ? [old.answer ? 'Benar' : 'Salah'] : old.answer;
+      q.answer = (q.answer || []).filter(Boolean); delete q.options;
+    }
+    q.type = t;
+  }
+  const qById = id => E.questions.find(q => q.id === id);
+
+  function refreshQList() {
+    const sec = $('#qsec'); if (!sec) return render();
+    const tmp = document.createElement('div'); tmp.innerHTML = viewEditor();
+    sec.replaceWith(tmp.querySelector('#qsec'));
+    const bar = $('.action-bar'); const nb = tmp.querySelector('.action-bar'); if (bar && nb) bar.replaceWith(nb);
+    const gl = $('#genLabel'); const ngl = tmp.querySelector('#genLabel'); if (gl && ngl) gl.textContent = ngl.textContent;
+  }
+
+  /* ================= AI ================= */
+  function planTypes(types, n) { const out = []; for (let i = 0; i < n; i++) out.push(types[i % types.length]); return out; }
+  const countTypes = list => list.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
+
+  function buildPrompt(sp, counts, avoid, extraNote = '') {
+    const k = +sp.optionCount || 4;
+    const lang = sp.language === 'en' ? 'English (tulis soal, opsi, dan pembahasan dalam bahasa Inggris)' : 'Bahasa Indonesia yang baku dan mudah dipahami';
+    const diff = { mudah: 'mudah', sedang: 'sedang', sulit: 'sulit (penalaran/analisis, HOTS)', campuran: 'campuran — sekitar 30% mudah, 50% sedang, 20% sulit' }[sp.difficulty] || 'sedang';
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const lines = [], ex = [];
+    const opts = Array.from({ length: k }, (_, i) => `"…${LETTERS[i]}"`).join(',');
+    if (counts.pg) { lines.push(`- ${counts.pg} soal pilihan ganda (type "pg"): tepat ${k} opsi, tepat 1 jawaban benar`); ex.push(`{"type":"pg","question":"…","options":[${opts}],"answer":1,"explanation":"…","difficulty":"sedang"}`); }
+    if (counts.pgk) { lines.push(`- ${counts.pgk} soal pilihan ganda kompleks (type "pgk"): tepat ${k} opsi, 2 atau lebih jawaban benar tetapi tidak semuanya benar`); ex.push(`{"type":"pgk","question":"… (pilih semua yang benar)","options":[${opts}],"answer":[0,2],"explanation":"…","difficulty":"sulit"}`); }
+    if (counts.bs) { lines.push(`- ${counts.bs} soal benar/salah (type "bs"): berupa satu pernyataan yang jelas benar atau jelas salah`); ex.push(`{"type":"bs","question":"(pernyataan)","answer":false,"explanation":"…","difficulty":"mudah"}`); }
+    if (counts.isian) { lines.push(`- ${counts.isian} soal isian singkat (type "isian"): jawabannya pasti dan singkat (1–3 kata atau angka)`); ex.push(`{"type":"isian","question":"…","answer":["jawaban utama","variasi penulisan lain"],"explanation":"…","difficulty":"sedang"}`); }
+
+    const system = 'Kamu adalah penyusun soal latihan profesional dan teliti. Soal buatanmu akurat secara fakta, sesuai jenjang peserta, jelas, tidak ambigu, dan setiap soal hanya punya kunci yang bisa dipertanggungjawabkan. Jawab HANYA dengan satu objek JSON valid, tanpa markdown dan tanpa teks lain.';
+    const user = `Buat tepat ${total} soal latihan.
+
+TOPIK / MATA PELAJARAN: ${E.subject.trim() || '(ikuti kisi-kisi)'}
+JENJANG / PESERTA: ${E.level || 'umum'}
+BAHASA: ${lang}
+TINGKAT KESULITAN: ${diff}
+
+KISI-KISI / INSTRUKSI DARI PEMBUAT:
+"""
+${(sp.prompt || '').trim() || '(tidak ada — gunakan topik di atas)'}
+"""
+${(sp.extra || '').trim() ? `\nINSTRUKSI TAMBAHAN:\n${sp.extra.trim()}\n` : ''}${extraNote ? `\n${extraNote}\n` : ''}
+KOMPOSISI (wajib persis):
+${lines.join('\n')}
+${avoid.length ? `\nSOAL BERIKUT SUDAH ADA — jangan diulang atau diparafrasekan:\n${avoid.slice(-40).map(s => '- ' + String(s).replace(/\s+/g, ' ').slice(0, 140)).join('\n')}\n` : ''}
+ATURAN:
+1. Ikuti kisi-kisi dan sebarkan soal ke semua poinnya.
+2. Tulis opsi tanpa huruf/nomor di depannya (jangan "A." atau "1)").
+3. "answer" untuk pg = indeks opsi benar dimulai dari 0. Acak posisi jawaban benar antarsoal.
+4. "answer" untuk pgk = array indeks opsi yang benar.
+5. "answer" untuk bs = true (Benar) atau false (Salah); seimbangkan jumlah benar dan salah.
+6. "answer" untuk isian = array: jawaban utama lalu variasi penulisan lain yang juga benar (sinonim, singkatan, angka/huruf).
+7. Hindari opsi "semua benar", "semua salah", "A dan B benar", serta kalimat negatif ganda. Pengecoh harus masuk akal.
+8. ${sp.explanation ? '"explanation" = pembahasan singkat 1–2 kalimat mengapa kunci itu benar.' : '"explanation" = string kosong "".'}
+9. "difficulty" bernilai "mudah", "sedang", atau "sulit".
+
+FORMAT OUTPUT:
+{"questions":[
+${ex.join(',\n')}
+]}`;
+    return { system, user };
+  }
+
+  function friendlyErr(status, msg) {
+    const raw = msg ? ` (${String(msg).slice(0, 160)})` : '';
+    if (status === 401 || status === 403) return 'API key ditolak. Periksa kembali key di Pengaturan.' + raw;
+    if (status === 404) return `Model "${ST.models[ST.provider]}" tidak ditemukan. Ganti nama model di Pengaturan.` + raw;
+    if (status === 429) return 'Batas pemakaian/kuota AI tercapai. Tunggu sebentar atau cek saldo akun AI.' + raw;
+    if (status >= 500) return 'Server AI sedang sibuk. Coba lagi sebentar lagi.' + raw;
+    return 'Permintaan ke AI gagal' + raw;
+  }
+
+  async function callAI(system, user, signal) {
+    const p = ST.provider, key = (ST.keys[p] || '').trim(), model = (ST.models[p] || PROVIDERS[p].model).trim();
+    if (!key) throw new Error('API key belum diisi di Pengaturan.');
+    let res;
+    try {
+      if (p === 'claude') {
+        res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST', signal,
+          headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({ model, max_tokens: 8000, system, messages: [{ role: 'user', content: user }] })
+        });
+      } else if (p === 'gemini') {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST', signal, headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9, maxOutputTokens: 16384 } })
+        });
+      } else {
+        res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+          body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], response_format: { type: 'json_object' } })
+        });
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      throw new Error('Tidak bisa terhubung ke layanan AI. Cek koneksi internet dan API key.');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(friendlyErr(res.status, (data.error && (data.error.message || data.error.type)) || data.message));
+    let text = '';
+    if (p === 'claude') text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    else if (p === 'gemini') text = (((data.candidates || [])[0] || {}).content || {}).parts?.map(x => x.text || '').join('') || '';
+    else text = (((data.choices || [])[0] || {}).message || {}).content || '';
+    if (!text) throw new Error('AI tidak mengirim jawaban. Coba lagi.');
+    return text;
+  }
+
+  function parseJSON(t) {
+    t = String(t).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+    try { return JSON.parse(t); } catch (e) { }
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { } }
+    const c = t.indexOf('['), d = t.lastIndexOf(']');
+    if (c >= 0 && d > c) { try { return JSON.parse(t.slice(c, d + 1)); } catch (e) { } }
+    throw new Error('Format jawaban AI tidak terbaca. Coba lagi atau kurangi jumlah soal.');
+  }
+
+  async function generateBatch(sp, counts, avoid, signal, extraNote) {
+    const { system, user } = buildPrompt(sp, counts, avoid, extraNote);
+    const data = parseJSON(await callAI(system, user, signal));
+    const arr = Array.isArray(data) ? data : (data.questions || data.soal || []);
+    const allowed = new Set(Object.keys(counts));
+    return arr.map(A.normalizeQuestion).filter(q => q && allowed.has(q.type)).map(q => ({ ...q, id: A.uid('s') }));
+  }
+
+  /* ---------- loader ---------- */
+  const TIPS = ['Menyusun pengecoh yang masuk akal…', 'Mengecek kunci jawaban…', 'Menulis pembahasan singkat…', 'Menyebar soal ke semua poin kisi-kisi…', 'Mengatur tingkat kesulitan…'];
+  let tipT;
+  function showLoader(done, total) {
+    let el = $('#loader');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'loader'; el.className = 'loader';
+      el.innerHTML = `<div class="loader-box">${mascot('think', 96)}<h3>Ancha sedang menyusun soal…</h3><div class="progress"><i id="ldbar" style="width:4%"></i></div><b id="ldtxt" style="font-family:var(--display);font-weight:600"></b><p class="loader-tip" id="ldtip">${TIPS[0]}</p><button class="btn btn-soft btn-sm" data-act="cancel-gen">Batalkan</button></div>`;
+      document.body.appendChild(el); document.body.classList.add('no-scroll');
+      let i = 0; tipT = setInterval(() => { const t = $('#ldtip'); if (t) t.textContent = TIPS[++i % TIPS.length]; }, 2600);
+      el.addEventListener('click', e => { if (e.target.closest('[data-act="cancel-gen"]') && U.ctrl) U.ctrl.abort(); });
+    }
+    $('#ldbar').style.width = Math.max(4, done / total * 100) + '%';
+    $('#ldtxt').textContent = `${done} / ${total} soal`;
+  }
+  function hideLoader() { clearInterval(tipT); const el = $('#loader'); if (el) el.remove(); document.body.classList.remove('no-scroll'); }
+
+  async function generateAll(mode) {
+    const sp = E.spec;
+    if (!sp.prompt.trim() && !E.subject.trim()) { toast('Isi topik atau kisi-kisi dulu, ya', 'error'); $('[data-k="spec.prompt"]')?.focus(); return; }
+    if (!sp.types.length) { toast('Pilih minimal satu jenis jawaban', 'error'); return; }
+    if (!ST.keys[ST.provider]) { toast('Masukkan API key dulu di Pengaturan', 'error'); return goTab('settings'); }
+    const n = A.clamp(parseInt(sp.count, 10) || 10, 1, 50); sp.count = n;
+    const plan = planTypes(sp.types, n);
+    const existing = mode === 'append' ? E.questions.map(q => q.question) : [];
+    const out = [];
+    U.ctrl = new AbortController();
+    showLoader(0, n);
+    let err = null;
+    try {
+      for (let i = 0; i < n; i += BATCH) {
+        const slice = plan.slice(i, i + BATCH);
+        const got = await generateBatch(sp, countTypes(slice), [...existing, ...out.map(q => q.question)], U.ctrl.signal);
+        out.push(...got.slice(0, slice.length));
+        showLoader(out.length, n);
+      }
+      if (out.length < n) {
+        const missing = plan.slice(out.length);
+        const got = await generateBatch(sp, countTypes(missing), [...existing, ...out.map(q => q.question)], U.ctrl.signal);
+        out.push(...got.slice(0, missing.length));
+      }
+    } catch (e) { err = e; }
+    hideLoader(); U.ctrl = null;
+    if (err && err.name === 'AbortError') { toast(out.length ? `Dibatalkan — ${out.length} soal tetap disimpan` : 'Dibatalkan'); }
+    else if (err) { errorSheet(err.message, out.length); }
+    if (!out.length) return;
+    E.questions = mode === 'append' ? [...E.questions, ...out] : out;
+    if (!E.title.trim()) E.title = autoTitle();
+    persist(); render();
+    setTimeout(() => $('#qsec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    if (!err) toast(`${out.length} soal siap ✨ Silakan diperiksa`, 'ok');
+  }
+  function errorSheet(msg, partial) {
+    A.openSheet(`<div class="sheet-center">${mascot('sad', 72)}<h3>Gagal membuat soal</h3><p class="muted small">${esc(msg)}</p>
+      ${partial ? `<p class="small"><b>${partial} soal</b> yang sudah jadi tetap disimpan.</p>` : ''}
+      <div class="row gap"><button class="btn btn-soft grow" data-close>Tutup</button><button class="btn btn-primary grow" data-close id="toSet">Cek pengaturan</button></div></div>`)
+      .querySelector('#toSet').addEventListener('click', () => goTab('settings'));
+  }
+
+  async function regenOne(id) {
+    const q = qById(id); if (!q) return;
+    if (!ST.keys[ST.provider]) { toast('Masukkan API key dulu di Pengaturan', 'error'); return; }
+    U.busyQ = id; refreshQList();
+    try {
+      const got = await generateBatch(E.spec, { [q.type]: 1 }, E.questions.map(x => x.question), undefined, 'Buat soal pengganti yang benar-benar baru dan berbeda dari soal yang sudah ada.');
+      if (!got.length) throw new Error('AI tidak menghasilkan soal yang valid. Coba lagi.');
+      const i = E.questions.findIndex(x => x.id === id);
+      if (i >= 0) E.questions[i] = { ...got[0], id };
+      persist(); toast('Soal diganti ✓', 'ok');
+    } catch (e) { toast(e.message, 'error'); }
+    U.busyQ = null; refreshQList();
+  }
+
+  /* ================= GitHub ================= */
+  const ghPath = () => ST.gh.path.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+  function ghErr(status, msg) {
+    if (status === 401) return 'Token GitHub tidak valid atau sudah kedaluwarsa.';
+    if (status === 403) return 'Token tidak punya izin menulis. Pastikan izin "Contents: Read and write" untuk repo ini.' + (msg ? ` (${msg})` : '');
+    if (status === 404) return `Repo "${ST.gh.owner}/${ST.gh.repo}" atau branch "${ST.gh.branch}" tidak ditemukan, atau token tidak punya akses ke repo ini.`;
+    if (status === 409) return 'Versi file bentrok. Coba lagi.';
+    return `GitHub menolak permintaan (${status})${msg ? ': ' + msg : ''}`;
+  }
+  async function ghFetch(path, opts = {}) {
+    const g = ST.gh;
+    if (!g.token.trim()) throw new Error('Token GitHub belum diisi di Pengaturan.');
+    try {
+      return await fetch(`https://api.github.com/repos/${encodeURIComponent(g.owner.trim())}/${encodeURIComponent(g.repo.trim())}${path}`, {
+        ...opts, cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + g.token.trim(), 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+      });
+    } catch (e) { throw new Error('Tidak bisa terhubung ke GitHub. Cek koneksi internet.'); }
+  }
+  async function ghRead() {
+    const r = await ghFetch(`/contents/${ghPath()}?ref=${encodeURIComponent(ST.gh.branch)}`);
+    if (r.status === 404) {
+      const rr = await ghFetch('');
+      if (!rr.ok) throw new Error(ghErr(rr.status));
+      return { sha: null, db: { quizzes: [] } };
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(ghErr(r.status, d.message));
+    let db;
+    try { db = JSON.parse(A.b64ToUtf8(d.content || '')); } catch (e) { db = { quizzes: [] }; }
+    if (!db || !Array.isArray(db.quizzes)) db = { quizzes: [] };
+    return { sha: d.sha, db };
+  }
+  async function ghWrite(db, sha, message) {
+    const body = { message, content: A.utf8ToB64(JSON.stringify(db, null, 2) + '\n'), branch: ST.gh.branch };
+    if (sha) body.sha = sha;
+    const r = await ghFetch(`/contents/${ghPath()}`, { method: 'PUT', body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(ghErr(r.status, d.message)); e.status = r.status; throw e; }
+    return d;
+  }
+  async function mutateRemote(fn, message) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { sha, db } = await ghRead();
+      fn(db);
+      db.updatedAt = new Date().toISOString();
+      try { await ghWrite(db, sha, message); return db; }
+      catch (e) { if ((e.status === 409 || e.status === 422) && attempt < 2) continue; throw e; }
+    }
+  }
+
+  /* ================= terbitkan ================= */
+  const portalBase = () => new URL('./', location.href).href;
+  const shortLink = id => portalBase() + '?k=' + encodeURIComponent(id);
+  async function directLink(q) { return portalBase() + '#d=' + await A.packQuiz(q); }
+
+  function exportQuiz() {
+    const questions = E.questions.map(cleanQ).filter(Boolean);
+    const q = {
+      id: E.id, title: (E.title.trim() || autoTitle() || 'Latihan'), subject: E.subject.trim(), level: E.level,
+      description: E.description.trim(), emoji: E.emoji || '📘', theme: E.theme, active: E.active, expiresAt: E.expiresAt,
+      createdAt: E.createdAt, updatedAt: E.updatedAt || new Date().toISOString(), publishedAt: new Date().toISOString(),
+      spec: E.spec, scoring: E.scoring, reward: E.reward, questions
+    };
+    return { quiz: q, skipped: E.questions.length - questions.length };
+  }
+
+  async function openPublish() {
+    const { quiz, skipped } = exportQuiz();
+    if (!quiz.questions.length) { toast('Belum ada soal yang lengkap', 'error'); return; }
+    if (skipped && !(await A.confirmSheet({ title: `${skipped} soal belum lengkap`, text: 'Soal yang belum lengkap akan dilewati saat diterbitkan. Lanjutkan?', ok: 'Lanjutkan' }))) return;
+    const hasTok = !!ST.gh.token.trim();
+    const s = A.openSheet(`<h3 style="margin-bottom:4px">Bagikan ke siswa</h3><p class="muted small" style="margin-bottom:14px">“${esc(quiz.title)}” · ${quiz.questions.length} soal</p>
+      <div style="display:grid;gap:10px">
+        <button class="pub-opt" data-pub="site"><span class="pi">🌐</span><div><b>Terbitkan ke portal</b><span>${hasTok ? `Muncul di daftar latihan · link pendek` : 'Perlu token GitHub di Pengaturan'}</span></div></button>
+        <button class="pub-opt" data-pub="direct"><span class="pi">🔗</span><div><b>Salin link langsung</b><span>Tanpa terbit — soal tersimpan di dalam link (link panjang)</span></div></button>
+        <button class="pub-opt" data-pub="preview"><span class="pi">👀</span><div><b>Coba sebagai siswa</b><span>Buka pratinjau di tab baru</span></div></button>
+        <button class="pub-opt" data-pub="json"><span class="pi">⬇️</span><div><b>Unduh quizzes.json</b><span>Untuk diunggah manual ke folder data/ di repo</span></div></button>
+      </div>`);
+    s.addEventListener('click', async e => {
+      const b = e.target.closest('[data-pub]'); if (!b) return;
+      const k = b.dataset.pub;
+      if (k === 'preview') { const w = window.open('about:blank', '_blank'); const url = await directLink(quiz); if (w) w.location.href = url; else location.href = url; return; }
+      if (k === 'direct') {
+        const url = await directLink(quiz);
+        await A.copyText(url); A.closeSheet();
+        toast(url.length > 6000 ? 'Link tersalin ✓ (cukup panjang — lebih rapi pakai “Terbitkan”)' : 'Link langsung tersalin ✓', 'ok');
+        return;
+      }
+      if (k === 'json') { await downloadMerged(quiz); return; }
+      if (k === 'site') {
+        if (!hasTok) { A.closeSheet(); goTab('settings'); toast('Isi token GitHub dulu, ya'); return; }
+        b.disabled = true; b.querySelector('.pi').innerHTML = '<span class="spinner"></span>';
+        try {
+          await mutateRemote(db => { const i = db.quizzes.findIndex(x => x.id === quiz.id); if (i >= 0) db.quizzes[i] = quiz; else db.quizzes.unshift(quiz); }, `Terbitkan latihan: ${quiz.title}`);
+          E.publishedAt = quiz.publishedAt; E.title = quiz.title;
+          const d = drafts(); d[E.id] = E; LS.set('ancha.drafts', d);
+          A.closeSheet(); render(); successSheet(quiz);
+        } catch (er) { b.disabled = false; b.querySelector('.pi').textContent = '🌐'; toast(er.message, 'error'); }
+      }
+    });
+  }
+  function successSheet(quiz) {
+    const link = shortLink(quiz.id);
+    const s = A.openSheet(`<div class="sheet-center">${mascot('cheer', 84)}<h3>Terbit! 🎉</h3>
+      <p class="muted small">Bagikan link ini ke siswa. GitHub Pages butuh sekitar 1 menit untuk memperbarui portal.</p>
+      <div class="linkbox"><code>${esc(link)}</code><button class="btn btn-dark btn-sm" id="cpl">${icon('copy', 'sm')} Salin</button></div>
+      <div class="row gap"><a class="btn btn-mint grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Yuk kerjakan latihan "${quiz.title}" ✨ ${link}`)}">WhatsApp</a>
+      <a class="btn btn-soft grow" href="${esc(link)}" target="_blank" rel="noopener">Buka</a></div></div>`);
+    $('#cpl', s).onclick = async () => { await A.copyText(link); toast('Link tersalin ✓', 'ok'); };
+  }
+  async function downloadMerged(quiz) {
+    let db = { quizzes: [] };
+    try { const r = await fetch('data/quizzes.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) db = await r.json(); } catch (e) { }
+    if (!Array.isArray(db.quizzes)) db.quizzes = [];
+    const i = db.quizzes.findIndex(x => x.id === quiz.id);
+    if (i >= 0) db.quizzes[i] = quiz; else db.quizzes.unshift(quiz);
+    db.updatedAt = new Date().toISOString();
+    download('quizzes.json', JSON.stringify(db, null, 2));
+    toast('quizzes.json diunduh — unggah ke folder data/ di repo', 'ok');
+  }
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* ================= daftar kuis ================= */
+  async function loadList() {
+    U.listLoading = true; U.listErr = ''; if (U.tab === 'list') render();
+    try {
+      if (ST.gh.token.trim()) { const { db } = await ghRead(); U.list = db.quizzes; U.listSrc = 'github'; }
+      else {
+        const r = await fetch('data/quizzes.json?v=' + Date.now(), { cache: 'no-store' });
+        const db = r.ok ? await r.json() : { quizzes: [] };
+        U.list = db.quizzes || []; U.listSrc = 'site';
+      }
+    } catch (e) { U.list = []; U.listErr = e.message; }
+    U.listLoading = false;
+    if (U.tab === 'list') render();
+  }
+  function listItems() {
+    const d = drafts(), out = [], seen = new Set();
+    (U.list || []).forEach(rq => { seen.add(rq.id); out.push({ q: d[rq.id] || rq, remote: rq, draft: !!d[rq.id] }); });
+    Object.values(d).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).forEach(dq => { if (!seen.has(dq.id)) out.push({ q: dq, remote: null, draft: true }); });
+    return out;
+  }
+  function viewList() {
+    const items = listItems();
+    const head = `<div class="section-title" style="margin-top:14px"><h2>Kuis saya</h2><div class="row gap"><button class="btn btn-ghost btn-sm" data-act="reload-list">${icon('refresh', 'sm')}</button><button class="btn btn-primary btn-sm" data-act="new">${icon('plus', 'sm')} Baru</button></div></div>`;
+    const src = U.listSrc === 'site' && !U.listLoading ? `<div class="notice" style="margin-bottom:12px">ℹ️ <div>Mode baca saja. Isi token GitHub di <button class="link-btn" data-act="tab" data-v="settings">Pengaturan</button> untuk menonaktifkan atau menghapus latihan yang sudah terbit dari sini.</div></div>` : '';
+    if (U.listLoading && !U.list) return head + `<div class="stack">${'<div class="skel" style="height:80px"></div>'.repeat(3)}</div>`;
+    return head + src + (U.listErr ? `<div class="notice warn" style="margin-bottom:12px">⚠️ <div>${esc(U.listErr)}</div></div>` : '') +
+      (items.length ? `<div class="stack">${items.map(rowHTML).join('')}</div>` : `<div class="empty card">${mascot('think', 80)}<h3>Belum ada latihan</h3><p class="muted small">Buat latihan pertamamu dari kisi-kisi.</p><button class="btn btn-primary" data-act="tab" data-v="create">${icon('sparkle', 'sm')} Buat latihan</button></div>`);
+  }
+  function rowHTML(it) {
+    const q = it.q, r = it.remote;
+    const qq = A.normalizeQuiz(r || q);
+    const badges = [];
+    if (r) {
+      if (A.isExpired(qq)) badges.push('<span class="pill sun">Berakhir</span>');
+      else if (r.active === false) badges.push('<span class="pill">Nonaktif</span>');
+      else badges.push('<span class="pill mint">● Terbit</span>');
+      if (it.draft && q.updatedAt && r.publishedAt && q.updatedAt > r.publishedAt) badges.push('<span class="pill brand">Ada perubahan belum terbit</span>');
+    } else badges.push('<span class="pill">Draf</span>');
+    const count = (q.questions || []).length;
+    return `<div class="qz-row t-${esc(q.theme || 'lavender')}" data-id="${esc(q.id)}">
+      <div class="qc-emoji">${esc(q.emoji || '📘')}</div>
+      <div class="grow" style="min-width:0"><h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.title || '(tanpa judul)')}</h3>
+        <div class="row">${badges.join('')}<span class="pill">${count} soal</span>${q.expiresAt ? `<span class="pill">s/d ${esc(A.fmtDate(q.expiresAt))}</span>` : ''}</div></div>
+      <div class="qz-actions">
+        <button class="btn btn-ghost btn-icon sm" data-act="l-edit" title="Edit" aria-label="Edit">${icon('edit', 'sm')}</button>
+        <button class="btn btn-ghost btn-icon sm" data-act="l-link" title="Salin link" aria-label="Salin link">${icon('link', 'sm')}</button>
+        ${r && U.listSrc === 'github' ? `<button class="btn btn-ghost btn-icon sm" data-act="l-toggle" title="${r.active === false ? 'Aktifkan' : 'Nonaktifkan'}" aria-label="Aktif/nonaktif" style="color:${r.active === false ? 'var(--muted)' : 'var(--mint)'}">${icon('power', 'sm')}</button>` : ''}
+        <button class="btn btn-ghost btn-icon sm" data-act="l-dup" title="Duplikat" aria-label="Duplikat">${icon('dup', 'sm')}</button>
+        <button class="btn btn-ghost btn-icon sm" data-act="l-del" title="Hapus" aria-label="Hapus">${icon('trash', 'sm')}</button>
+      </div></div>`;
+  }
+  async function listAction(act, id) {
+    const it = listItems().find(x => x.q.id === id); if (!it) return;
+    if (act === 'l-edit') { setEditor(it.q); goTab('create'); return; }
+    if (act === 'l-dup') {
+      const c = hydrate(A.clone(it.q)); c.id = A.uid('k'); c.title = (c.title || 'Latihan') + ' (salinan)'; c.publishedAt = null; c.createdAt = new Date().toISOString();
+      setEditor(c); persist(); goTab('create'); toast('Salinan dibuat ✓', 'ok'); return;
+    }
+    if (act === 'l-link') {
+      const url = it.remote ? shortLink(id) : await directLink(A.normalizeQuiz(it.q));
+      await A.copyText(url); toast(it.remote ? 'Link tersalin ✓' : 'Link langsung (draf) tersalin ✓', 'ok'); return;
+    }
+    if (act === 'l-toggle') {
+      const to = it.remote.active === false;
+      try {
+        toast(to ? 'Mengaktifkan…' : 'Menonaktifkan…');
+        const db = await mutateRemote(db => { const x = db.quizzes.find(z => z.id === id); if (x) x.active = to; }, `${to ? 'Aktifkan' : 'Nonaktifkan'} latihan: ${it.q.title}`);
+        U.list = db.quizzes;
+        const d = drafts(); if (d[id]) { d[id].active = to; LS.set('ancha.drafts', d); }
+        if (E.id === id) E.active = to;
+        render(); toast(to ? 'Latihan aktif ✓' : 'Latihan disembunyikan ✓', 'ok');
+      } catch (e) { toast(e.message, 'error'); }
+      return;
+    }
+    if (act === 'l-del') {
+      const remote = !!it.remote && U.listSrc === 'github';
+      if (!(await A.confirmSheet({ title: 'Hapus latihan ini?', text: remote ? 'Latihan akan dihapus dari portal dan dari draf di perangkat ini.' : it.remote ? 'Draf lokal dihapus. Untuk menghapus dari portal, isi token GitHub di Pengaturan.' : 'Draf di perangkat ini akan dihapus.', ok: 'Hapus', danger: true, mood: 'sad' }))) return;
+      try {
+        if (remote) { const db = await mutateRemote(db => { db.quizzes = db.quizzes.filter(z => z.id !== id); }, `Hapus latihan: ${it.q.title}`); U.list = db.quizzes; }
+        const d = drafts(); delete d[id]; LS.set('ancha.drafts', d);
+        if (E.id === id) { E = blankQuiz(); LS.del('ancha.cur'); }
+        render(); toast('Dihapus ✓', 'ok');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+  }
+
+  /* ================= pengaturan ================= */
+  function viewSettings() {
+    const p = ST.provider, pv = PROVIDERS[p], g = ST.gh;
+    return `
+    <section class="card sec rise">
+      <div class="sec-head"><span class="sec-num">🤖</span><div><h2>Mesin AI pembuat soal</h2><p>Pilih layanan AI dan masukkan API key milikmu.</p></div></div>
+      <div class="stack">
+        <div class="provider-cards">${Object.entries(PROVIDERS).map(([k, v]) => `<button data-act="provider" data-v="${k}" class="${k === p ? 'on' : ''}"><b>${v.name}</b><span>${v.by}</span></button>`).join('')}</div>
+        <div class="grid2">
+          <label class="field"><span class="lbl">Model</span><input class="input" list="models" data-s="models.${p}" value="${esc(ST.models[p])}"><datalist id="models">${pv.models.map(m => `<option value="${m}">`).join('')}</datalist><p class="help">Bawaan: ${pv.model}. Ganti jika layanan merilis model baru.</p></label>
+          <label class="field"><span class="lbl">API key ${pv.name}</span><div class="row gap"><input class="input" type="password" autocomplete="off" data-s="keys.${p}" id="keyInput" value="${esc(ST.keys[p])}" placeholder="${pv.keyHint}"><button class="btn btn-soft btn-icon" data-act="peek" data-for="keyInput" aria-label="Tampilkan">${icon('eye', 'sm')}</button></div>
+            <p class="help"><a href="${pv.keyUrl}" target="_blank" rel="noopener">Dapatkan API key ${pv.name} ↗</a></p></label>
+        </div>
+        <div class="row gap flexwrap"><button class="btn btn-dark btn-sm" data-act="test-ai">Tes koneksi AI</button><span class="small" id="aiTest"></span></div>
+        <div class="notice">🔒 <div>API key hanya disimpan di browser perangkat ini dan tidak pernah ikut diterbitkan ke portal.</div></div>
+      </div>
+    </section>
+
+    <section class="card sec rise" style="animation-delay:40ms">
+      <div class="sec-head"><span class="sec-num">🌐</span><div><h2>Penerbitan ke GitHub Pages</h2><p>Supaya tombol “Terbitkan” langsung memperbarui portal.</p></div></div>
+      <div class="stack">
+        <div class="grid3">
+          <label class="field"><span class="lbl">Pemilik (owner)</span><input class="input" data-s="gh.owner" value="${esc(g.owner)}" autocapitalize="off"></label>
+          <label class="field"><span class="lbl">Repo</span><input class="input" data-s="gh.repo" value="${esc(g.repo)}" autocapitalize="off"></label>
+          <label class="field"><span class="lbl">Branch</span><input class="input" data-s="gh.branch" value="${esc(g.branch)}" autocapitalize="off"></label>
+        </div>
+        <label class="field"><span class="lbl">Lokasi file data</span><input class="input" data-s="gh.path" value="${esc(g.path)}" autocapitalize="off"></label>
+        <label class="field"><span class="lbl">Token GitHub (fine-grained)</span><div class="row gap"><input class="input" type="password" autocomplete="off" data-s="gh.token" id="ghTok" value="${esc(g.token)}" placeholder="github_pat_…"><button class="btn btn-soft btn-icon" data-act="peek" data-for="ghTok" aria-label="Tampilkan">${icon('eye', 'sm')}</button></div>
+          <p class="help">Buat di <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Fine-grained tokens ↗</a>. Pilih <b>Only select repositories</b> → repo <b>${esc(g.repo)}</b>, lalu izin <b>Contents: Read and write</b>.</p></label>
+        <div class="row gap flexwrap"><button class="btn btn-dark btn-sm" data-act="test-gh">Tes koneksi GitHub</button><span class="small" id="ghTest"></span></div>
+        <div class="notice warn">⚠️ <div>Token disimpan di browser ini saja. Jangan isi token di komputer umum/bersama.</div></div>
+      </div>
+    </section>
+
+    <section class="card sec rise" style="animation-delay:80ms">
+      <div class="sec-head"><span class="sec-num">🧹</span><div><h2>Data di perangkat ini</h2><p>Draf tersimpan otomatis di browser.</p></div></div>
+      <div class="row gap flexwrap">
+        <button class="btn btn-soft btn-sm" data-act="export-drafts">${icon('download', 'sm')} Cadangkan draf</button>
+        <button class="btn btn-ghost btn-sm" data-act="wipe" style="color:var(--rose)">${icon('trash', 'sm')} Hapus semua data lokal</button>
+      </div>
+    </section>`;
+  }
+
+  async function testAI() {
+    const out = $('#aiTest'); out.innerHTML = '<span class="spinner" style="width:14px;height:14px"></span> Menguji…'; out.style.color = '';
+    try {
+      const t = await callAI('Jawab hanya dengan JSON valid.', 'Balas persis: {"ok":true}');
+      parseJSON(t);
+      out.textContent = '✓ Tersambung'; out.style.color = 'var(--mint)';
+    } catch (e) { out.textContent = '✗ ' + e.message; out.style.color = 'var(--rose)'; }
+  }
+  async function testGH() {
+    const out = $('#ghTest'); out.innerHTML = '<span class="spinner" style="width:14px;height:14px"></span> Menguji…'; out.style.color = '';
+    try {
+      const r = await ghFetch('');
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(ghErr(r.status, d.message));
+      if (d.permissions && d.permissions.push === false) throw new Error('Token hanya bisa membaca. Ubah izin Contents menjadi "Read and write".');
+      const { sha } = await ghRead();
+      out.textContent = sha ? '✓ Tersambung — file data ditemukan' : '✓ Tersambung — file data akan dibuat saat terbit pertama';
+      out.style.color = 'var(--mint)';
+    } catch (e) { out.textContent = '✗ ' + e.message; out.style.color = 'var(--rose)'; }
+  }
+
+  /* ================= event ================= */
+  function onInput(e) {
+    const el = e.target;
+    if (el.dataset.s) {
+      setP(ST, el.dataset.s, el.value); saveSettings();
+      if (el.dataset.s.startsWith('gh.')) U.list = null;
+      return;
+    }
+    if (el.dataset.k) {
+      let v = el.value;
+      if (el.dataset.type === 'bool') v = el.checked;
+      else if (el.dataset.type === 'num') v = v === '' ? 0 : Number(v);
+      else if (el.dataset.type === 'int') v = v === '' ? '' : parseInt(v, 10);
+      setP(E, el.dataset.k, v); persist();
+      if (el.dataset.k === 'spec.count') { const gl = $('#genLabel'); if (gl && !E.questions.length) gl.textContent = `Buat ${A.clamp(+v || 10, 1, 50)} soal otomatis`; }
+      if (el.dataset.type === 'bool' && e.type === 'change') render();
+      if (el.dataset.k === 'emoji') $$('.emoji-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      return;
+    }
+    if (el.dataset.tier != null) {
+      const t = E.reward.tiers[+el.dataset.tier]; if (!t) return;
+      t[el.dataset.tf] = el.dataset.tf === 'min' ? A.clamp(Number(el.value) || 0, 0, 100) : el.value;
+      persist(); return;
+    }
+    const qi = el.closest('[data-qid]');
+    if (qi) {
+      const q = qById(qi.dataset.qid); if (!q) return;
+      if (el.dataset.opt != null) { q.options[+el.dataset.opt] = el.value; }
+      else if (el.dataset.qf === 'answerText') { q.answer = el.value.split(';').map(s => s.trim()).filter(Boolean); }
+      else if (el.dataset.qf === 'type') { if (e.type === 'change') { convertType(q, el.value); persist(); refreshQList(); } return; }
+      else if (el.dataset.qf) { q[el.dataset.qf] = el.value; }
+      persist();
+      const p = qi.querySelector('.qi-q'); if (p && el.dataset.qf === 'question') p.innerHTML = el.value ? nl2br(el.value) : '<span class="muted">(pertanyaan kosong)</span>';
+    }
+  }
+
+  async function onClick(e) {
+    const tab = e.target.closest('[data-tab]');
+    if (tab) return goTab(tab.dataset.tab);
+    const setb = e.target.closest('[data-set]');
+    if (setb) {
+      let v = setb.dataset.v; if (/^\d+$/.test(v)) v = +v;
+      setP(E, setb.dataset.set, v); persist(); render(); return;
+    }
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const act = el.dataset.act;
+    const qi = el.closest('[data-qid]'); const q = qi ? qById(qi.dataset.qid) : null;
+    switch (act) {
+      case 'tab': goTab(el.dataset.v); break;
+      case 'tpl': {
+        const t = TEMPLATES[+el.dataset.i];
+        if (E.spec.prompt.trim() && !(await A.confirmSheet({ title: 'Ganti isi kisi-kisi?', text: 'Teks yang sudah ditulis akan diganti template.', ok: 'Ganti' }))) return;
+        E.spec.prompt = t.text; persist(); render(); $('[data-k="spec.prompt"]')?.focus(); break;
+      }
+      case 'step': { const v = A.clamp((parseInt(E.spec.count, 10) || 0) + +el.dataset.d, 1, 50); E.spec.count = v; persist(); const inp = $('[data-k="spec.count"]'); if (inp) inp.value = v; const gl = $('#genLabel'); if (gl && !E.questions.length) gl.textContent = `Buat ${v} soal otomatis`; break; }
+      case 'type': {
+        const t = el.dataset.v, s = new Set(E.spec.types);
+        if (s.has(t)) { if (s.size === 1) { toast('Minimal satu jenis jawaban'); return; } s.delete(t); } else s.add(t);
+        E.spec.types = Object.keys(TYPES).filter(k => s.has(k)); persist(); render(); break;
+      }
+      case 'generate': {
+        if (!E.questions.length) return generateAll('replace');
+        const s = A.openSheet(`<div class="sheet-center">${mascot('think', 72)}<h3>Sudah ada ${E.questions.length} soal</h3><p class="muted small">Soal baru mau ditambahkan atau mengganti semua soal yang ada?</p>
+          <div class="row gap"><button class="btn btn-soft grow" data-m="append">Tambahkan ${A.clamp(+E.spec.count || 10, 1, 50)} soal</button><button class="btn btn-primary grow" data-m="replace">Ganti semua</button></div></div>`);
+        s.addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (b) { A.closeSheet(); generateAll(b.dataset.m); } });
+        break;
+      }
+      case 'q-edit': U.editQ = U.editQ === q.id ? null : q.id; refreshQList(); if (U.editQ) setTimeout(() => $(`[data-qid="${q.id}"] [data-qf="question"]`)?.focus(), 30); break;
+      case 'q-regen': regenOne(q.id); break;
+      case 'q-up': { const i = E.questions.indexOf(q); if (i > 0) { [E.questions[i - 1], E.questions[i]] = [E.questions[i], E.questions[i - 1]]; persist(); refreshQList(); } break; }
+      case 'q-del': E.questions = E.questions.filter(x => x !== q); persist(); refreshQList(); toast('Soal dihapus'); break;
+      case 'q-add': { const nq = { id: A.uid('s'), type: E.spec.types[0] || 'pg', question: '', explanation: '', difficulty: 'sedang' }; convertType(nq, nq.type); nq.type = nq.type; if (nq.type === 'pg' || nq.type === 'pgk') { nq.options = Array(+E.spec.optionCount || 4).fill(''); nq.answer = nq.type === 'pg' ? 0 : [0]; } if (nq.type === 'bs') nq.answer = true; if (nq.type === 'isian') nq.answer = []; E.questions.push(nq); U.editQ = nq.id; persist(); refreshQList(); setTimeout(() => { const t = $(`[data-qid="${nq.id}"] [data-qf="question"]`); t?.scrollIntoView({ block: 'center', behavior: 'smooth' }); t?.focus({ preventScroll: true }); }, 40); break; }
+      case 'q-clear': if (await A.confirmSheet({ title: 'Kosongkan semua soal?', ok: 'Kosongkan', danger: true, mood: 'sad' })) { E.questions = []; persist(); render(); } break;
+      case 'opt-mark': { const i = +el.dataset.i; if (q.type === 'pg') q.answer = i; else { const s = new Set(q.answer || []); s.has(i) ? s.delete(i) : s.add(i); q.answer = [...s].sort((a, b) => a - b); } persist(); refreshQList(); break; }
+      case 'opt-add': q.options.push(''); persist(); refreshQList(); setTimeout(() => $(`[data-qid="${q.id}"] [data-opt="${q.options.length - 1}"]`)?.focus(), 30); break;
+      case 'opt-del': {
+        const i = +el.dataset.i; q.options.splice(i, 1);
+        if (q.type === 'pg') q.answer = q.answer === i ? 0 : q.answer > i ? q.answer - 1 : q.answer;
+        else q.answer = (q.answer || []).filter(a => a !== i).map(a => a > i ? a - 1 : a);
+        persist(); refreshQList(); break;
+      }
+      case 'bs-set': q.answer = el.dataset.v === '1'; persist(); refreshQList(); break;
+      case 'tier-add': E.reward.tiers.push({ min: 0, emoji: '⭐', title: 'Tingkat baru', message: '', code: '' }); persist(); render(); break;
+      case 'tier-del': if (E.reward.tiers.length <= 1) return toast('Minimal satu tingkat'); E.reward.tiers.splice(+el.dataset.i, 1); persist(); render(); break;
+      case 'emoji': E.emoji = el.dataset.v; persist(); render(); break;
+      case 'theme': E.theme = el.dataset.v; persist(); render(); break;
+      case 'new':
+        if (hasContent(E) && !(await A.confirmSheet({ title: 'Buat latihan baru?', text: 'Latihan sekarang tetap tersimpan di “Kuis saya”.', ok: 'Buat baru' }))) return;
+        E = blankQuiz(); U.editQ = null; LS.del('ancha.cur'); U.tab = 'create'; render(); window.scrollTo({ top: 0 }); break;
+      case 'publish': openPublish(); break;
+      case 'reload-list': loadList(); break;
+      case 'l-edit': case 'l-link': case 'l-toggle': case 'l-dup': case 'l-del': listAction(act, el.closest('[data-id]').dataset.id); break;
+      case 'provider': ST.provider = el.dataset.v; saveSettings(); render(); break;
+      case 'peek': { const i = $('#' + el.dataset.for); if (i) i.type = i.type === 'password' ? 'text' : 'password'; break; }
+      case 'test-ai': testAI(); break;
+      case 'test-gh': testGH(); break;
+      case 'export-drafts': download('ancha-draf.json', JSON.stringify(drafts(), null, 2)); break;
+      case 'wipe':
+        if (await A.confirmSheet({ title: 'Hapus semua data lokal?', text: 'Draf, API key, dan token di browser ini akan dihapus. Latihan yang sudah terbit tidak terpengaruh.', ok: 'Hapus semua', danger: true, mood: 'sad' })) {
+          ['ancha.drafts', 'ancha.cur', 'ancha.settings'].forEach(LS.del); ST = loadSettings(); E = blankQuiz(); U.list = null; render(); toast('Data lokal dihapus');
+        }
+        break;
+    }
+  }
+
+  /* ================= mulai ================= */
+  shell();
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', onInput);
+  root.addEventListener('click', onClick);
+  root.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-det]'); if (d && d === e.target) U.open[d.dataset.det] = d.open; }, true);
+  window.addEventListener('scroll', () => { const tb = $('.topbar'); if (tb) tb.classList.toggle('scrolled', scrollY > 4); }, { passive: true });
+  if (!ST.keys[ST.provider] && !Object.values(drafts()).length) U.tab = 'create';
+  render();
+})();
