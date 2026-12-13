@@ -26,6 +26,71 @@
   }
   const history = () => LS.get('ancha.history', []);
   const HIST_MAX = 60, HIST_DETAIL_MAX = 30;
+
+  /* ---------- progres tersimpan (lanjutkan latihan) ---------- */
+  const PROG_KEY = 'ancha.progress', PROG_TTL = 14 * 86400000, PROG_MAX = 6;
+  function hashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  const progKey = q => q._direct ? 'd' + hashStr(q.title + '|' + q.questions.map(x => x.question).join('|')) : q.id;
+  function progAll() {
+    const m = LS.get(PROG_KEY, {}), now = Date.now();
+    Object.keys(m).forEach(k => { if (!m[k] || !m[k].run || now - (m[k].savedAt || 0) > PROG_TTL) delete m[k]; });
+    return m;
+  }
+  function progGet(q) { return q ? progAll()[progKey(q)] || null : null; }
+  function progDel(q, key) { const m = progAll(); delete m[key || progKey(q)]; LS.set(PROG_KEY, m); }
+  function saveProgress() {
+    const R = S.run, q = S.quiz;
+    if (!R || !q || S.view !== 'play' || R.idx >= R.qs.length) return;
+    const now = Date.now();
+    const m = progAll();
+    if (!R.pkey) R.pkey = progKey(q);
+    m[R.pkey] = {
+      savedAt: now, name: S.name,
+      quiz: { ...q, questions: [] },           // soal tidak disalin dua kali; urutan soal ada di run.qs
+      run: {
+        ...R,
+        elapsed: now - R.startedAt,
+        qElapsed: now - R.qStart,
+        remaining: R.deadline ? Math.max(0, R.deadline - now) : null
+      }
+    };
+    const keys = Object.keys(m).sort((a, b) => m[b].savedAt - m[a].savedAt);
+    keys.slice(PROG_MAX).forEach(k => delete m[k]);
+    try { localStorage.setItem(PROG_KEY, JSON.stringify(m)); } catch (e) { /* penyimpanan penuh: lewati */ }
+  }
+  function resumeQuiz(p) {
+    const now = Date.now(), r = p.run;
+    if (!r.pkey && S.quiz) r.pkey = progKey(S.quiz);
+    if (!S.quiz) { S.quiz = A.normalizeQuiz({ ...p.quiz, questions: r.qs }); if (p.quiz._direct) S.quiz._direct = true; }
+    if (p.name) { S.name = p.name; LS.set('ancha.name', p.name); }
+    S.run = {
+      ...r,
+      startedAt: now - (r.elapsed || 0),
+      // timer per soal: lanjut dari sisa waktu soal itu; timer total: waktu berhenti selama ditinggal
+      qStart: now - Math.min(r.qElapsed || 0, S.quiz.scoring.timerMode === 'perQuestion' ? S.quiz.scoring.timerPerQuestion * 1000 - 3000 : Infinity),
+      deadline: r.remaining != null ? now + Math.max(r.remaining, 5000) : null
+    };
+    ['elapsed', 'qElapsed', 'remaining'].forEach(k => delete S.run[k]);
+    // soal terakhir sudah dicek tapi belum ditekan "Lanjut" → langsung ke soal berikutnya
+    if (S.run.revealed || S.run.answers[S.run.idx]) {
+      S.run.idx++; S.run.sel = null; S.run.revealed = false; S.run.qStart = now;
+      if (S.run.idx >= S.run.qs.length) { S.view = 'play'; return finish(); }
+    }
+    go('play', false);
+    startTimer();
+    toast(`Lanjut dari soal ${S.run.idx + 1} 👍`);
+  }
+  // daftar latihan yang belum selesai & masih bisa dilanjutkan
+  function pendingList() {
+    const m = progAll();
+    return Object.entries(m).map(([k, p]) => {
+      const live = !p.quiz._direct && S.quizzes.find(x => x.id === k);
+      if (!p.quiz._direct && S.loaded && (!live || !A.isActive(live))) return null;
+      return { key: k, p };
+    }).filter(Boolean).sort((a, b) => b.p.savedAt - a.p.savedAt);
+  }
+  window.addEventListener('pagehide', saveProgress);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveProgress(); });
   function saveHistory(h) {
     h = h.slice(0, HIST_MAX);
     h.forEach((x, i) => { if (i >= HIST_DETAIL_MAX && x.detail) delete x.detail; });
@@ -62,7 +127,7 @@
   window.addEventListener('popstate', async ev => {
     if (S.view === 'play') {
       history_push('play', location.href);
-      if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Progresmu di sesi ini tidak disimpan.', ok: 'Keluar', danger: true, mood: 'sad' })) { stopTimer(); S.view = 'home'; render(); }
+      if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Tenang, jawabanmu sudah tersimpan. Kamu bisa lanjutkan nanti dari soal ini.', ok: 'Keluar', mood: 'sad' })) { saveProgress(); stopTimer(); S.view = 'home'; render(); }
       return;
     }
     const sv = ev.state && ev.state.view;
@@ -105,11 +170,26 @@
         </div>
         <div class="hero-mascot bob">${mascot('happy', 104)}</div>
       </section>
+      ${pendingHTML()}
       ${active.length > 3 ? `<label class="search"><span class="sr">Cari latihan</span>${icon('search')}<input class="input" id="search" type="search" placeholder="Cari latihan…" value="${esc(S.search)}" autocomplete="off"></label>` : '<div style="height:10px"></div>'}
       ${subjects.length > 2 ? `<div class="scroll-x" role="tablist">${subjects.map(s => `<button class="chip ${s === S.filter ? 'on' : ''}" data-act="filter" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
       <div id="grid">${gridHTML()}</div>
       <footer class="foot">Dibuat dengan 💜 · <a href="admin.html">Masuk CMS</a></footer>
     </main>`;
+  }
+
+  function pendingHTML() {
+    const list = pendingList();
+    if (!list.length) return '';
+    return `<div class="section-title" style="margin-top:14px"><h2>Lanjutkan latihan</h2></div>
+      <div class="stack" style="margin-bottom:6px">${list.map(({ key, p }) => `
+        <button class="hist resume-card t-${esc(p.quiz.theme || 'lavender')}" data-act="resume-key" data-k="${esc(key)}">
+          <div class="qc-emoji" style="width:48px;height:48px;border-radius:15px;font-size:24px">${esc(p.quiz.emoji || '📘')}</div>
+          <div class="grow" style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.quiz.title)}</b>
+            <span class="tiny muted">${esc(p.name || '')} · ${progDone(p)}/${p.run.qs.length} soal · ${esc(ago(p.savedAt))}</span>
+            <div class="progress" style="margin-top:6px"><i style="width:${progDone(p) / p.run.qs.length * 100}%"></i></div></div>
+          <span class="pill brand">▶ Lanjut</span>
+        </button>`).join('')}</div>`;
   }
 
   function gridHTML() {
@@ -135,8 +215,18 @@
       </button>`).join('')}</div>`;
   }
 
+  const progDone = p => p.run.answers.filter(Boolean).length;
+  const progNext = p => Math.min(p.run.qs.length, (p.run.revealed ? p.run.idx + 2 : p.run.idx + 1));
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'baru saja'; if (m < 60) return m + ' menit lalu';
+    const h = Math.round(m / 60); if (h < 24) return h + ' jam lalu';
+    return Math.round(h / 24) + ' hari lalu';
+  }
+
   function viewIntro() {
     const q = S.quiz, sc = q.scoring, rw = q.reward;
+    const prog = progGet(q);
     const expired = A.isExpired(q), inactive = q.active === false;
     const types = [...new Set(q.questions.map(x => x.type))].map(t => TYPES[t].label).join(', ');
     return `${topbar()}
@@ -150,6 +240,12 @@
           ${q.description ? `<p class="muted" style="max-width:480px">${nl2br(q.description)}</p>` : ''}
         </div>
         <div class="intro-body">
+          ${prog && !(expired || inactive) ? `<div class="resume-box">
+            <div class="resume-info">${mascot('happy', 44)}<div><b>Latihanmu belum selesai</b><span class="small muted">${esc(prog.name || '')} · sudah ${progDone(prog)} dari ${prog.run.qs.length} soal · ${esc(ago(prog.savedAt))}</span></div></div>
+            <div class="progress"><i style="width:${progDone(prog) / prog.run.qs.length * 100}%"></i></div>
+            <button class="btn btn-primary btn-lg btn-block" data-act="resume">▶ Lanjutkan dari soal ${progNext(prog)}</button>
+            <button class="btn btn-soft btn-block" data-act="restart">Mulai dari awal</button>
+          </div>` : ''}
           <div class="facts">
             <div class="fact"><b>${q.questions.length}</b><span>soal</span></div>
             <div class="fact"><b>${sc.timerMode === 'none' ? '∞' : sc.timerMode === 'total' ? sc.timerTotal + "'" : sc.timerPerQuestion + '"'}</b><span>${sc.timerMode === 'none' ? 'tanpa batas waktu' : sc.timerMode === 'total' ? 'menit total' : 'detik per soal'}</span></div>
@@ -164,8 +260,9 @@
           </div>
           ${rw.enabled ? `<div><h3 style="margin-bottom:8px">🎁 Hadiah menantimu</h3><div class="tiers">${rw.tiers.map(t => `<div class="tier"><span class="e">${esc(t.emoji)}</span><b>${esc(t.title)}</b>${t.code ? '<span class="pill sun">+ kode hadiah</span>' : ''}<span class="min">≥ ${t.min}</span></div>`).join('')}</div></div>` : ''}
           ${expired || inactive ? `<div class="notice warn">⏰ Latihan ini sudah ${expired ? 'berakhir' : 'ditutup'}.</div>` : `
+          ${prog ? '' : `
           <label class="field"><span class="lbl">Nama kamu</span><input class="input" id="name" maxlength="40" placeholder="Tulis nama panggilan" value="${esc(S.name)}" autocomplete="nickname"></label>
-          <button class="btn btn-primary btn-lg btn-block" data-act="start">Mulai latihan ✨</button>`}
+          <button class="btn btn-primary btn-lg btn-block" data-act="start">Mulai latihan ✨</button>`}`}
         </div>
       </article>
     </main>`;
@@ -192,7 +289,9 @@
       startedAt: Date.now(), qStart: Date.now(), sel: null, revealed: false,
       deadline: sc.timerMode === 'total' ? Date.now() + sc.timerTotal * 60000 : null
     };
+    progDel(q);
     go('play', false);
+    saveProgress();
     startTimer();
   }
 
@@ -325,6 +424,7 @@
       R.revealed = true;
       if (sc.timerMode === 'perQuestion') stopTimer();
       render();
+      saveProgress();
       if (navigator.vibrate) navigator.vibrate(ok ? 18 : [30, 40, 30]);
       setTimeout(() => { const nb = $('#nextBtn'); nb && nb.focus({ preventScroll: true }); }, 50);
     } else next();
@@ -335,6 +435,7 @@
     R.idx++; R.sel = null; R.revealed = false; R.qStart = Date.now();
     if (R.idx >= R.qs.length) return finish();
     render();
+    saveProgress();
     if (S.quiz.scoring.timerMode === 'perQuestion') startTimer();
     window.scrollTo({ top: 0 });
   }
@@ -370,6 +471,7 @@
   function finish() {
     stopTimer();
     const R = S.run, q = S.quiz, n = R.qs.length;
+    progDel(q, R.pkey);
     const percent = Math.round((R.correct / n) * 100);
     const points = Math.max(0, R.points);
     const tier = q.reward.enabled ? q.reward.tiers.find(t => percent >= t.min) : null;
@@ -550,12 +652,22 @@
       case 'reload': S.loaded = false; render(); await loadQuizzes(); render(); break;
       case 'open': S.quiz = S.quizzes.find(x => x.id === el.dataset.id); if (S.quiz) go('intro'); break;
       case 'start': startQuiz(); break;
+      case 'resume': { const p = progGet(S.quiz); if (p) resumeQuiz(p); else startQuiz(); break; }
+      case 'resume-key': {
+        const p = progAll()[el.dataset.k]; if (!p) { render(); break; }
+        S.quiz = p.quiz._direct ? null : (S.quizzes.find(x => x.id === el.dataset.k) || null);
+        p.run.pkey = el.dataset.k;
+        resumeQuiz(p); break;
+      }
+      case 'restart':
+        if (await A.confirmSheet({ title: 'Mulai dari awal?', text: 'Jawaban yang sudah tersimpan akan dihapus.', ok: 'Mulai ulang', danger: true })) { progDel(S.quiz); render(); }
+        break;
       case 'pick': pick(el); break;
       case 'submit': submit(); break;
       case 'next': next(); break;
       case 'retry': go('intro', false); break;
       case 'quit':
-        if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Progresmu di sesi ini tidak disimpan.', ok: 'Keluar', danger: true, mood: 'sad' })) { stopTimer(); go('intro', false); }
+        if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Tenang, jawabanmu sudah tersimpan. Kamu bisa lanjutkan nanti dari soal ini.', ok: 'Keluar', mood: 'sad' })) { saveProgress(); stopTimer(); go('intro', false); }
         break;
       case 'share': share(); break;
       case 'edit-name': editName(); break;

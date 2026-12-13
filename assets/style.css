@@ -442,3 +442,10 @@ summary { list-style: none; }
 .qi-meta { align-items: center; }
 .qi-meta .qi-actions { margin: 0 -6px 0 0; }
 .qi-meta .qi-actions { margin-left: auto; }
+
+/* lanjutkan latihan */
+.resume-box { display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.resume-info { display: flex; gap: 10px; align-items: center; }
+.resume-info b { display: block; }
+.resume-box .progress, .resume-card .progress { height: 7px; }
+.resume-card .pill { flex: none; }
