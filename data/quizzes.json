@@ -1,6 +1,624 @@
 {
-  "updatedAt": "2026-12-13T08:19:45.157Z",
+  "updatedAt": "2026-12-13T12:47:00.182Z",
   "quizzes": [
+    {
+      "id": "kiw8wpxji",
+      "title": "Indonesia 2 ASAS",
+      "subject": "Indonesia",
+      "level": "SD Kelas 4–6",
+      "description": "",
+      "emoji": "📘",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-13T11:48:42.894Z",
+      "updatedAt": "2026-12-13T11:52:58.468Z",
+      "publishedAt": "2026-12-13T12:46:57.270Z",
+      "spec": {
+        "prompt": "Bahasa Indonesia (Bab 1 - Bab 4) :\n💠 Ide pokok paragraf\n💠 Fakta dan Opini\n💠 Informasi dari teks\n💠 Pantun (jenis pantun, sampiran, isi, dan amanat) \n💠 Denotasi dan konotasi\n💠 Cerita imajinasi\n💠 Huruf Kapital\n💠 Tanda baca\n💠 Kata hubung\n💠 Kalimat dan kata tanya\n💠 Kata hubung\n💠 Kalimat majemuk setara\n💠 Teks eksplanasi",
+        "count": 40,
+        "types": [
+          "pg",
+          "pgk",
+          "bs",
+          "isian"
+        ],
+        "optionCount": 5,
+        "difficulty": "sulit",
+        "language": "id",
+        "explanation": true,
+        "extra": "",
+        "cardCount": 15
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "smj7ukftb",
+          "type": "pg",
+          "question": "Cermatilah kutipan teks berikut!\n\"Hujan asam terjadi akibat tingginya kadar sulfur dioksida dan nitrogen oksida di atmosfer yang bereaksi dengan uap air. Gas-gas pencemar tersebut sebagian besar berasal dari asap pabrik serta pembakaran bahan bakar kendaraan bermotor. Ketika air hujan melarutkan polutan ini, terbentuklah senyawa asam yang berbahaya bagi ekosistem tanah dan perairan air tawar. Oleh karena itu, pengendalian emisi gas buang industri menjadi langkah penting untuk mengatasinya.\"\n\nIde pokok paragraf tersebut adalah ....",
+          "explanation": "Paragraf tersebut membahas rangkaian proses terbentuknya hujan asam yang dipicu oleh gas pencemar di atmosfer.",
+          "difficulty": "sulit",
+          "options": [
+            "Dampak buruk air hujan terhadap kesuburan tanah dan air tawar",
+            "Proses terjadinya hujan asam akibat pencemaran udara",
+            "Manfaat uap air dalam mengurangi konsentrasi gas berbahaya",
+            "Jenis bahan bakar kendaraan yang menyebabkan kerusakan lingkungan",
+            "Upaya pemulihan ekosistem hutan setelah dilanda hujan asam"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sfz9mdftb",
+          "type": "pg",
+          "question": "Cermatilah pantun rumpang berikut!\n\nPohon jati tumbuh di bukit,\nKayunya kuat dibuat papan.\nMeski lelah terasa sedikit,\nJangan berhenti kejar impian.\n\nAmanat utama yang terkandung dalam pantun tersebut adalah ....",
+          "explanation": "Bagian isi pantun (baris ke-3 dan ke-4) menyampaikan pesan moral untuk tidak menyerah mengejar impian meski merasa lelah.",
+          "difficulty": "sedang",
+          "options": [
+            "Kayu yang kuat sangat berguna untuk membangun masa depan",
+            "Kita harus menghindari pekerjaan berat agar tubuh tidak lelah",
+            "Kegigihan dan pantang menyerah mutlak diperlukan demi menggapai cita-cita",
+            "Istirahatlah sepanjang hari jika tubuh mulai merasakan lelah",
+            "Mengejar impian hanya dapat dicapai di tempat yang tinggi"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "suyvgzftb",
+          "type": "pg",
+          "question": "Cermatilah kalimat-kalimat berikut!\n(1) Tangan kanan Paman terkilir saat bermain bulu tangkis.\n(2) Pak Danu dikenal sebagai tangan kanan pimpinan di kantornya.\n(3) Kakak memotong buah apel menggunakan pisau yang tajam.\n(4) Kritik tajam dari masyarakat membuat kebijakan itu dievaluasi kembali.\n\nKalimat yang memanfaatkan kata bermakna konotasi ditunjukkan oleh nomor ....",
+          "explanation": "Ungkapan 'tangan kanan' pada kalimat (2) bermakna orang kepercayaan dan 'kritik tajam' pada kalimat (4) bermakna kritik yang pedas/menusuk hati; keduanya bermakna kiasan (konotatif).",
+          "difficulty": "sulit",
+          "options": [
+            "(1) dan (3)",
+            "(1) dan (4)",
+            "(2) dan (3)",
+            "(2) dan (4)",
+            "(3) dan (4)"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sv8jk6ftb",
+          "type": "pgk",
+          "question": "Cermatilah teks berikut!\n(1) Danau Toba terletak di Provinsi Sumatera Utara dan merupakan danau vulkanik terbesar di Asia Tenggara.\n(2) Keindahan pemandangan alam danau tersebut diperkirakan mampu melenyapkan seluruh beban pikiran wisatawan.\n(3) Berdasarkan data geologi, danau ini terbentuk akibat letusan dahsyat gunung api sekitar 74.000 tahun yang lalu.\n(4) Suasana tenang di tepian danau terasa paling nyaman dibandingkan tempat wisata lainnya di Indonesia.\n(5) Di tengah perairan danau tersebut, terdapat pulau vulkanik yang dinamakan Pulau Samosir.\n\nKalimat yang memuat FAKTA ditunjukkan oleh nomor ... (Pilih semua yang benar)",
+          "explanation": "Kalimat (1), (3), dan (5) merupakan fakta karena berisi data geografis dan ilmiah yang terbukti kebenarannya, sedangkan kalimat (2) dan (4) merupakan opini yang bersifat subjektif.",
+          "difficulty": "sulit",
+          "options": [
+            "Kalimat (1)",
+            "Kalimat (2)",
+            "Kalimat (3)",
+            "Kalimat (4)",
+            "Kalimat (5)"
+          ],
+          "answer": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "s2o8a7ftb",
+          "type": "pgk",
+          "question": "Manakah kalimat-kalimat berikut yang menerapkan aturan penulisan huruf kapital dan tanda baca secara tepat? (Pilih semua yang benar)",
+          "explanation": "Opsi pertama benar (nama jenis buah/makanan tidak memakai kapital), opsi kedua benar (huruf kapital dan tanda petik/koma tepat), dan opsi keempat benar (tanda titik dua untuk perincian tepat). Opsi ketiga salah pada kata 'Hari Senin' dan opsi kelima salah pada kata 'jalan' yang seharusnya kapital.",
+          "difficulty": "sulit",
+          "options": [
+            "Ibu membeli jeruk bali, pisang ambon, dan gula jawa di pasar tradisional.",
+            "Ayah bertanya, \"Kapan kita akan berkunjung ke Danau Singkarak, Roni?\"",
+            "Pada Hari Senin yang lalu, Gubernur Jawa Barat meresmikan jembatan gantung itu.",
+            "Rani membawa perlengkapan berkemah: tenda, kompas, dan kantong tidur.",
+            "Keluarga kami telah tinggal di jalan Diponegoro nomor 12 sejak tahun 2015."
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "s8jz6gftb",
+          "type": "pgk",
+          "question": "Kalimat majemuk setara terbentuk dari gabungan dua klausa yang setara menggunakan konjungsi koordinatif. Manakah dari kalimat-kalimat berikut yang termasuk kalimat majemuk setara? (Pilih semua yang benar)",
+          "explanation": "Kalimat majemuk setara menggunakan konjungsi setara seperti 'sedangkan' (pertentangan), 'melainkan' (pertentangan), dan 'atau' (pemilihan). Konjungsi 'ketika' dan 'meskipun' membentuk kalimat majemuk bertingkat.",
+          "difficulty": "sulit",
+          "options": [
+            "Dika tekun berlatih renang, sedangkan adiknya lebih gemar bermain catur.",
+            "Seluruh siswa segera berteduh ketika hujan deras mengguyur halaman sekolah.",
+            "Ayah tidak langsung pulang, melainkan mampir ke apotek terlebih dahulu.",
+            "Meskipun badannya terasa demam, Danu tetap menyelesaikan tugas kelompoknya.",
+            "Kamu dapat meminjam buku ensiklopedia atau memilih majalah sains anak ini."
+          ],
+          "answer": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "sve3kzftb",
+          "type": "bs",
+          "question": "Cerita imajinasi selalu menyajikan peristiwa yang sepenuhnya terikat pada hukum logika dunia nyata serta menolak adanya unsur keajaiban atau kekuatan supernatural.",
+          "explanation": "Cerita imajinasi justru memiliki ciri utama menghadirkan keajaiban, kekuatan supranatural, dan peristiwa luar biasa yang melampaui kenyataan.",
+          "difficulty": "sedang",
+          "answer": false
+        },
+        {
+          "id": "syem4kftb",
+          "type": "bs",
+          "question": "Teks eksplanasi disusun berdasarkan pola hubungan sebab-akibat (kausalitas) dan kronologis untuk menerangkan proses terjadinya suatu fenomena alam maupun sosial.",
+          "explanation": "Ciri mendasar teks eksplanasi adalah memaparkan alasan dan proses terjadinya suatu peristiwa secara ilmiah menggunakan hubungan kausal dan urutan waktu.",
+          "difficulty": "sedang",
+          "answer": true
+        },
+        {
+          "id": "sr9lafftb",
+          "type": "isian",
+          "question": "Kata tanya yang paling tepat dipakai untuk menelusuri alasan, penyebab, atau latar belakang terjadinya peristiwa dalam teks eksplanasi adalah ....",
+          "explanation": "Kata tanya 'mengapa' berfungsi untuk menanyakan sebab atau alasan terjadinya suatu peristiwa.",
+          "difficulty": "sedang",
+          "answer": [
+            "mengapa",
+            "kenapa"
+          ]
+        },
+        {
+          "id": "s02q3tftb",
+          "type": "isian",
+          "question": "Dalam struktur baku pantun empat baris, dua baris pertama yang berfungsi sebagai pengantar rima dan bayangan sebelum isi disebut ....",
+          "explanation": "Dua baris pertama pada pantun berfungsi sebagai sampiran, sedangkan dua baris terakhir merupakan isi yang memuat pesan.",
+          "difficulty": "mudah",
+          "answer": [
+            "sampiran",
+            "pembayang"
+          ]
+        },
+        {
+          "id": "s8ov6z857",
+          "type": "pg",
+          "question": "Cermatilah paragraf berikut!\n\nSampah plastik menjadi ancaman serius bagi kelestarian laut dunia. Setiap tahun, jutaan ton plastik mencemari perairan bebas hingga menjerat biota laut langka, seperti penyu dan paus. Selain merusak habitat terumbu karang, mikroplastik yang terurai di perairan ikut tertelan oleh ikan-ikan kecil, yang kemudian dikonsumsi manusia dan membahayakan kesehatan tubuh. Oleh sebab itu, bahaya polusi plastik di laut tidak hanya merusak ekosistem bahari, tetapi juga mengancam kelangsungan hidup manusia secara langsung.\n\nIde pokok paragraf tersebut adalah ....",
+          "explanation": "Kalimat utama paragraf tersebut terletak di bagian akhir (induktif/campuran) yang menyimpulkan bahwa pencemaran sampah plastik di laut mengancam ekosistem bahari sekaligus manusia.",
+          "difficulty": "sulit",
+          "options": [
+            "Proses penguraian mikroplastik di dalam rantai makanan laut",
+            "Penurunan drastis populasi penyu dan paus di perairan bebas",
+            "Bahaya pencemaran sampah plastik di laut bagi ekosistem dan manusia",
+            "Jumlah limbah plastik yang dibuang ke laut setiap tahunnya",
+            "Langkah penyelamatan terumbu karang dari ancaman polusi air"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sbnfmp857",
+          "type": "pg",
+          "question": "Cermatilah kalimat-kalimat berikut!\n\n(1) Pemerintah mulai membagikan bantuan bibit padi tahan hama kepada para petani sejak pekan lalu.\n(2) Sebanyak 2.500 petani di Kabupaten Sukamaju telah terdaftar sebagai penerima subsidi pupuk organik.\n(3) Bantuan bibit unggul ini merupakan cara paling sempurna untuk meningkatkan taraf hidup petani.\n(4) Hasil panen raya daerah tersebut diperkirakan mencapai 10 ton gabah kering per hektare.\n(5) Kinerja dinas pertanian setempat tampaknya masih sangat lamban dalam menyalurkan bantuan.\n\nKalimat yang berisi opini ditandai oleh nomor ....",
+          "explanation": "Kalimat (3) dan (5) memuat kata-kata bernilai rasa subjektif yang belum tentu disepakati semua orang, yaitu 'paling sempurna' dan 'tampaknya masih sangat lamban', sehingga tergolong kalimat opini.",
+          "difficulty": "sedang",
+          "options": [
+            "(1) dan (2)",
+            "(1) dan (4)",
+            "(2) dan (4)",
+            "(3) dan (5)",
+            "(3) dan (4)"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "s6xnng857",
+          "type": "pgk",
+          "question": "Cermatilah pantun berikut!\n\nBunga kenanga di atas batu,\nDipetik dara harum baunya.\nJika kita saling membantu,\nBeban berat ringan rasanya.\n\nPernyataan-pernyataan yang tepat mengenai pantun di atas adalah .... (Pilih semua yang benar)",
+          "explanation": "Pantun tersebut bertema tolong-menolong (nasihat), baris 1-2 adalah sampiran, baris 3-4 adalah isi, dan rima akhirnya bersajak silang a-b-a-b (-tu, -nya, -tu, -nya).",
+          "difficulty": "sedang",
+          "options": [
+            "Pantun tersebut tergolong ke dalam jenis pantun nasihat",
+            "Baris pertama dan kedua berfungsi sebagai sampiran penyiap rima",
+            "Persajakan akhir pada pantun tersebut memiliki pola rima a-b-a-b",
+            "Makna kata kiasan 'beban berat' pada pantun tersebut mengacu pada tumpukan kayu bakar",
+            "Amanat pantun tersebut menganjurkan manusia menyelesaikan masalah secara mandiri tanpa bantuan sesama"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "s1hhyq857",
+          "type": "pgk",
+          "question": "Manakah kalimat-kalimat berikut yang menerapkan aturan penulisan huruf kapital dan tanda baca secara tepat? (Pilih semua yang benar)",
+          "explanation": "Opsi pertama tepat (jabatan tanpa nama orang ditulis kecil), opsi kedua tepat (nama presiden dan danau kapital), dan opsi ketiga tepat (huruf kapital pada petikan langsung dan kata sapaan). Opsi keempat salah karena pisang ambon dan gula jawa adalah nama jenis, sedangkan opsi kelima salah karena hari Minggu dan Gunung Semeru harus berhuruf kapital.",
+          "difficulty": "sulit",
+          "options": [
+            "Gubernur Jawa Tengah melantik para bupati dan wali kota di gedung serbaguna.",
+            "Surat kabar harian itu memuat berita tentang kunjungan Presiden Joko Widodo ke Danau Toba.",
+            "Adik bertanya, \"Mengapa kita harus mencuci tangan sebelum makan, Kak?\"",
+            "Ayah membeli pisang Ambon dan gula Jawa di pasar tradisional pagi tadi.",
+            "Pada hari minggu, kami mendaki gunung Semeru bersama rombongan pramuka."
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "s5rr2t857",
+          "type": "bs",
+          "question": "Kata 'meja hijau' dalam kalimat 'Perselisihan batas tanah antarwarga akhirnya diselesaikan di meja hijau' menggunakan makna konotasi yang berarti pengadilan.",
+          "explanation": "Kata 'meja hijau' tidak merujuk pada meja yang diberi cat berwarna hijau secara harfiah (denotasi), melainkan bermakna kias (konotasi) yaitu lembaga peradilan atau pengadilan.",
+          "difficulty": "mudah",
+          "answer": true
+        },
+        {
+          "id": "s8wznf857",
+          "type": "bs",
+          "question": "Kalimat majemuk setara yang menyatakan hubungan pertentangan ditandai dengan penggunaan kata hubung intrakalimat seperti 'karena', 'sehingga', dan 'agar'.",
+          "explanation": "Kata hubung 'karena', 'sehingga', dan 'agar' merupakan konjungsi subordinatif (bertingkat), sedangkan kalimat majemuk setara hubungan pertentangan menggunakan konjungsi seperti 'tetapi', 'sedangkan', atau 'melainkan'.",
+          "difficulty": "sedang",
+          "answer": false
+        },
+        {
+          "id": "stl7fi857",
+          "type": "bs",
+          "question": "Tokoh dalam cerita imajinasi wajib memiliki kekuatan sihir atau kesaktian supranatural agar ceritanya dapat dikategorikan sebagai fiksi fantasi.",
+          "explanation": "Kekuatan sihir tidak wajib ada; keajaiban cerita imajinasi dapat dihadirkan melalui penjelajahan lorong waktu, latar dunia futuristik, atau teknologi fiksi ilmiah tanpa melibatkan unsur sihir.",
+          "difficulty": "sedang",
+          "answer": false
+        },
+        {
+          "id": "scrvzp857",
+          "type": "isian",
+          "question": "Kata tanya yang tepat digunakan untuk menanyakan proses, cara kerja, atau keadaan suatu peristiwa di dalam teks adalah ....",
+          "explanation": "Kata tanya 'bagaimana' berfungsi untuk menanyakan cara, proses pengerjaan, atau keadaan suatu hal dalam teks.",
+          "difficulty": "mudah",
+          "answer": [
+            "bagaimana",
+            "Bagaimana"
+          ]
+        },
+        {
+          "id": "sy5lmu857",
+          "type": "isian",
+          "question": "Bagian penutup pada teks eksplanasi yang memuat intisari, kesimpulan, atau tanggapan penulis terhadap fenomena yang dipaparkan disebut ....",
+          "explanation": "Struktur teks eksplanasi terdiri atas pernyataan umum, deretan penjelas (kausalitas/kronologis), dan interpretasi (kesimpulan/ulasan) sebagai penutup.",
+          "difficulty": "sedang",
+          "answer": [
+            "interpretasi",
+            "ulasan",
+            "simpulan",
+            "penutup"
+          ]
+        },
+        {
+          "id": "s2szul857",
+          "type": "isian",
+          "question": "Konjungsi antarkalimat yang tepat dipakai di awal kalimat kedua untuk menunjukkan hubungan pertentangan dengan kalimat pertama adalah ....",
+          "explanation": "Konjungsi antarkalimat yang menyatakan pertentangan antara lain 'akan tetapi' dan 'namun', yang diletakkan di awal kalimat diikuti tanda koma.",
+          "difficulty": "sulit",
+          "answer": [
+            "akan tetapi",
+            "namun",
+            "Akan tetapi",
+            "Namun"
+          ]
+        },
+        {
+          "id": "sfo710hw2",
+          "type": "pg",
+          "question": "Cermatilah paragraf berikut!\n\nReboisasi di lereng bukit yang gundul mendesak dilakukan guna mengikat lapisan tanah atas. Di samping itu, pembuatan terasering pada lahan miring terbukti ampuh memperlambat laju aliran air permukaan saat hujan deras mengguyur. Edukasi kepada warga sekitar hutan mengenai larangan menebang pohon sembarangan juga perlu digencarkan. Oleh sebab itu, berbagai langkah terpadu perlu segera diambil untuk mencegah terjadinya bencana tanah longsor di kawasan perbukitan.\n\nIde pokok paragraf tersebut adalah ....",
+          "explanation": "Paragraf tersebut berpola induktif; kalimat terakhir merupakan kesimpulan yang merangkum seluruh gagasan pendukung sebelumnya, yaitu perlunya upaya terpadu untuk mencegah tanah longsor.",
+          "difficulty": "sulit",
+          "options": [
+            "Keunggulan sistem terasering dalam memperlambat laju aliran air hujan",
+            "Kewajiban warga desa untuk menjaga kelestarian pepohonan di hutan",
+            "Upaya terpadu untuk mencegah bencana tanah longsor di perbukitan",
+            "Bahaya erosi tanah lapisan atas akibat penebangan pohon liar",
+            "Penyebab utama terjadinya bencana tanah longsor saat hujan deras"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s3q95ohw2",
+          "type": "pg",
+          "question": "Cermatilah kutipan paragraf berikut!\n\n(1) Hutan mangrove di pesisir barat Pulau Jawa memiliki luas sekitar 15.000 hektare menurut laporan dinas lingkungan hidup. (2) Keberadaan hutan bakau ini berfungsi menahan abrasi gelombang laut dan menjadi habitat kepiting bakau. (3) Pemandangan rimbunnya akar bakau di sana tampak sangat memesona dan menenteramkan hati. (4) Pemerintah daerah mulai merancang program penanaman 50.000 bibit baru pada awal tahun depan. (5) Suasana sejuk di kawasan ini semestinya dinikmati oleh setiap wisatawan yang berkunjung.\n\nKalimat yang mengandung opini pada teks di atas ditunjukkan oleh nomor ....",
+          "explanation": "Kalimat (3) memuat penilaian subjektif ('sangat memesona dan menenteramkan hati') dan kalimat (5) berisi saran atau pertimbangan subjektif ('semestinya dinikmati'), sehingga keduanya merupakan opini.",
+          "difficulty": "sulit",
+          "options": [
+            "(1) dan (2)",
+            "(1) dan (4)",
+            "(2) dan (3)",
+            "(3) dan (5)",
+            "(4) dan (5)"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sre3pehw2",
+          "type": "pg",
+          "question": "Cermatilah kutipan cerita imajinasi berikut!\n\nSaat menyentuh jam pasir antik di loteng neneknya, tubuh Farhan tiba-tiba tersedot ke dalam pusaran cahaya biru. Begitu membuka mata, ia mendapati dirinya berdiri di tengah alun-alun Kerajaan Majapahit pada abad ke-14. Semua orang mengenakan pakaian lilit kain dan menunggang kuda perkasa. Farhan menyadari bahwa ia hanya punya waktu 24 jam sebelum portal waktu tertutup selamanya.\n\nBerdasarkan latar ceritanya, jenis cerita imajinasi yang digunakan dalam kutipan tersebut adalah cerita imajinasi ....",
+          "explanation": "Cerita imajinasi lintas waktu menggunakan dua rentang waktu yang berbeda dalam satu rangkaian cerita, yakni masa sekarang (saat menemukan jam pasir antik) dan masa lampau (Kerajaan Majapahit abad ke-14).",
+          "difficulty": "sulit",
+          "options": [
+            "sejaman, karena tokoh berinteraksi langsung dengan warga sekitar",
+            "lintas waktu, karena menghubungkan masa kini dengan masa lampau",
+            "total, karena seluruh nama tokoh dan peristiwa tidak pernah ada di dunia nyata",
+            "kontemporer, karena mengangkat petualangan seorang anak di era modern",
+            "irasional, karena semua kejadian di dalamnya bertentangan dengan hukum alam"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sxkzqbhw2",
+          "type": "pgk",
+          "question": "Kalimat yang menggunakan kata atau ungkapan bermakna denotasi (makna lugas/sebenarnya) ditunjukkan oleh kalimat .... (Pilih semua yang benar)",
+          "explanation": "Opsi 1 ('benang merah') dan 3 ('amplop putih') bermakna denotasi (benda sebenarnya). Sedangkan opsi 2 ('kuda hitam' = pemenang tak terduga), 4 ('amplop putih' = suap), dan 5 ('berlapang dada' = sabar/ikhlas) bermakna konotasi.",
+          "difficulty": "sulit",
+          "options": [
+            "Kucing liar itu menyelinap masuk dan menjatuhkan gulungan benang merah di sudut ruang tamu.",
+            "Pelari maraton asal Kenya itu menjadi kuda hitam yang berhasil memenangkan kompetisi dunia.",
+            "Ibu meminta Kakak membelikan amplop putih dan perangko di kantor pos terdekat.",
+            "Pemberian amplop putih kepada panitia seleksi dianggap mencoreng integritas perlombaan.",
+            "Adik selalu berlapang dada menerima setiap masukan dari bapak dan ibu guru di sekolah."
+          ],
+          "answer": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "s7q091hw2",
+          "type": "pgk",
+          "question": "Manakah kalimat-kalimat berikut yang menggunakan aturan huruf kapital dan tanda baca secara benar? (Pilih semua yang benar)",
+          "explanation": "Opsi 1, 2, dan 3 tepat dalam penggunaan tanda petik, nama geografi, gelar akademis, dan tanda koma. Opsi 4 salah karena memakai titik koma sebelum rincian dan kurang koma sebelum kata 'dan'. Opsi 5 salah karena huruf 'S' pada kata kedua 'Sungai' ditulis dengan huruf kapital.",
+          "difficulty": "sulit",
+          "options": [
+            "\"Kapan pameran budaya Nusantara akan dibuka, Bu?\" tanya Sinta dengan santun.",
+            "Para nelayan menyeberangi Selat Bali menggunakan perahu tradisional bermesin.",
+            "Gubernur Jawa Timur melantik Dr. Ir. H. Sudirman, M.Pd. sebagai rektor universitas.",
+            "Bibi membeli berbagai rempah-rempah; kunyit, jahe, lengkuas dan kencur di pasar.",
+            "Sungai Kapuas yang merupakan Sungai terpanjang di Indonesia mengalir tenang."
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "ss58lghw2",
+          "type": "pgk",
+          "question": "Kalimat majemuk setara dibentuk oleh klausa-klausa yang memiliki kedudukan sederajat. Manakah dari kalimat-kalimat berikut yang tergolong kalimat majemuk setara? (Pilih semua yang benar)",
+          "explanation": "Opsi 1 (setara pertentangan 'sedangkan'), opsi 3 (setara pertentangan 'tetapi'), dan opsi 4 (setara pemilihan 'atau') adalah kalimat majemuk setara. Opsi 2 dan 5 adalah kalimat majemuk bertingkat (menggunakan konjungsi subordinatif 'karena' dan 'ketika').",
+          "difficulty": "sulit",
+          "options": [
+            "Ayah membaca koran pagi di teras, sedangkan Ibu menyiapkan sarapan di dapur.",
+            "Adik tidak masuk sekolah hari ini karena badannya terserang demam tinggi.",
+            "Rani ingin meminjam buku ensiklopedia, tetapi kartu anggotanya tertinggal di rumah.",
+            "Kamu boleh memilih ikut lomba membaca puisi atau mengikuti seleksi tari saman.",
+            "Ketika peluit panjang dibunyikan wasit, para pemain bersorak menyambut kemenangan."
+          ],
+          "answer": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "subrjohw2",
+          "type": "bs",
+          "question": "Pola rima akhir yang teratur berupa persajakan a-b-a-b pada pantun wajib terbentuk dari keselarasan bunyi akhir baris pertama dengan baris ketiga, serta bunyi akhir baris kedua dengan baris keempat.",
+          "explanation": "Ciri khas rima pantun empat baris adalah persilangan bunyi akhir (a-b-a-b), yaitu baris ke-1 bersajak sama dengan baris ke-3, dan baris ke-2 bersajak sama dengan baris ke-4.",
+          "difficulty": "sulit",
+          "answer": true
+        },
+        {
+          "id": "szoegfhw2",
+          "type": "bs",
+          "question": "Konjungsi intrakalimat 'sedangkan' dan 'tetapi' boleh diletakkan di awal kalimat yang diawali dengan huruf kapital setelah tanda titik.",
+          "explanation": "'Sedangkan' dan 'tetapi' merupakan konjungsi koordinatif intrakalimat yang bertugas menghubungkan antarklausa di dalam satu kalimat, bukan konjungsi antarkalimat yang diletakkan di awal kalimat setelah tanda titik.",
+          "difficulty": "sulit",
+          "answer": false
+        },
+        {
+          "id": "s1r2cthw2",
+          "type": "isian",
+          "question": "Kata tanya yang tepat digunakan dalam menggali informasi mengenai jumlah atau kuantitas suatu objek di dalam teks adalah ....",
+          "explanation": "Kata tanya 'berapa' atau 'berapakah' digunakan untuk menanyakan satuan jumlah, takaran, bilangan, atau kuantitas objek.",
+          "difficulty": "sulit",
+          "answer": [
+            "berapa",
+            "berapakah"
+          ]
+        },
+        {
+          "id": "s6fwvahw2",
+          "type": "isian",
+          "question": "Berdasarkan isinya, pantun yang berisi nasihat atau pesan tentang tingkah laku yang baik, sopan santun, dan ajaran budi pekerti luhur digolongkan sebagai jenis pantun ....",
+          "explanation": "Pantun nasihat adalah jenis pantun yang memuat pedoman moral, petuah luhur, aturan budi pekerti, dan tuntunan hidup bijak.",
+          "difficulty": "sulit",
+          "answer": [
+            "nasihat",
+            "pantun nasihat"
+          ]
+        },
+        {
+          "id": "svd0fmeh1",
+          "type": "pg",
+          "question": "Cermatilah paragraf berikut!\n\nSarang semut memiliki sistem ventilasi alami yang sangat rumit dan teratur. Udara panas dari dalam sarang dialirkan ke luar melalui lorong-lorong vertikal khusus. Sementara itu, udara segar yang lebih sejuk ditarik masuk dari celah-celah bawah tanah. Pengaturan sirkulasi udara ini menjaga suhu di dalam sarang tetap stabil sepanjang hari meskipun cuaca di luar sangat terik.\n\nIde pokok paragraf tersebut adalah ....",
+          "explanation": "Paragraf tersebut membahas secara keseluruhan tentang sistem sirkulasi atau ventilasi udara alami yang mengatur suhu di dalam sarang semut.",
+          "difficulty": "sulit",
+          "options": [
+            "Cara koloni semut menggali lorong vertikal di dalam tanah",
+            "Sistem sirkulasi udara alami pada sarang semut",
+            "Pengaruh cuaca terik terhadap suhu sarang semut",
+            "Perbedaan suhu udara di dalam lorong dan di luar sarang semut",
+            "Peran penting udara sejuk bawah tanah bagi sarang semut"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "si9yl6eh1",
+          "type": "pg",
+          "question": "Cermatilah pantun berikut!\n\nBeras ditumbuk menjadi tepung,\nLalu diolah jadi penganan.\nBila amarah sedang mengepung,\nTahanlah lidah dari ucapan.\n\nAmanat yang terkandung dalam pantun tersebut adalah ....",
+          "explanation": "Isi pantun pada baris 3 dan 4 menasihatkan agar seseorang mampu menahan diri untuk tidak berbicara sembarangan ketika sedang emosi atau marah.",
+          "difficulty": "sulit",
+          "options": [
+            "Segeralah berbicara terus terang ketika suasana hati memburuk agar lega",
+            "Hindarilah orang yang sedang emosi agar tidak terkena dampak buruknya",
+            "Manfaatkan waktu luang untuk mengolah bahan makanan menjadi berguna",
+            "Kendalikan ucapan saat dilanda amarah agar tidak merugikan atau menyakiti",
+            "Jangan pernah meluapkan perasaan sedih kepada orang yang belum dikenal"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sziyvmeh1",
+          "type": "pgk",
+          "question": "Cermatilah kalimat-kalimat berikut!\n(1) Panel surya bekerja dengan mengubah radiasi sinar matahari menjadi energi listrik.\n(2) Pemasangan panel surya merupakan langkah terbaik yang paling tepat dilakukan seluruh keluarga.\n(3) Bahan semikonduktor silikon umumnya dipakai dalam pembuatan sel fotovoltaik.\n(4) Penggunaan energi surya pasti akan menggantikan bahan bakar fosil sepenuhnya dalam kurun waktu lima tahun.\n(5) Sebagian besar panel surya yang diproduksi saat ini memiliki efisiensi konversi energi antara 15 hingga 22 persen.\n\nManakah kalimat yang memuat opini? (Pilih semua yang benar)",
+          "explanation": "Kalimat (2) memuat kata penilaian subjektif 'terbaik yang paling tepat', sedangkan kalimat (4) memuat prediksi subjektif 'pasti akan menggantikan... dalam lima tahun'.",
+          "difficulty": "sulit",
+          "options": [
+            "Kalimat (1)",
+            "Kalimat (2)",
+            "Kalimat (3)",
+            "Kalimat (4)",
+            "Kalimat (5)"
+          ],
+          "answer": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "sd50tieh1",
+          "type": "pgk",
+          "question": "Cermatilah kalimat-kalimat berikut!\nManakah kalimat yang menggunakan kata atau ungkapan bermakna konotasi? (Pilih semua yang benar)",
+          "explanation": "Kata 'buah tangan' bermakna oleh-oleh, 'gulung tikar' bermakna bangkrut, dan 'anak emas' bermakna kesayangan, yang ketiganya merupakan makna konotasi (makna kiasan).",
+          "difficulty": "sulit",
+          "options": [
+            "Paman membawa buah tangan khas Yogyakarta untuk kami sekeluarga.",
+            "Ibu menyiram tanaman bunga mawar merah yang mekar di pekarangan rumah.",
+            "Pedagang pakaian itu terpaksa gulung tikar akibat terdampak krisis ekonomi.",
+            "Adik mencuci piring dan gelas kotor di dapur setelah selesai makan malam.",
+            "Siswa berprestasi itu menjadi anak emas di sekolahnya karena sangat santun."
+          ],
+          "answer": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "swdifoeh1",
+          "type": "bs",
+          "question": "Latar tempat dan latar waktu dalam cerita imajinasi wajib menggunakan nama wilayah nyata di bumi serta kurun waktu zaman modern agar alur cerita dapat dipercaya oleh pembaca.",
+          "explanation": "Cerita imajinasi bebas menggunakan latar khayalan, lintas ruang, maupun melintasi dimensi masa lalu atau masa depan sesuai daya imajinasi penulis.",
+          "difficulty": "sulit",
+          "answer": false
+        },
+        {
+          "id": "sx29jweh1",
+          "type": "bs",
+          "question": "Kalimat 'Rani rajin berlatih tari daerah, sedangkan adiknya lebih senang bermain alat musik tradisional' merupakan contoh kalimat majemuk setara yang menyatakan hubungan pertentangan.",
+          "explanation": "Kalimat tersebut menghubungkan dua klausa yang setara dengan konjungsi intrakalimat 'sedangkan' yang menandai pertentangan antarklausa.",
+          "difficulty": "sulit",
+          "answer": true
+        },
+        {
+          "id": "sl69zxeh1",
+          "type": "bs",
+          "question": "Tanda titik dua (:) dipakai pada akhir suatu pernyataan lengkap jika langsung diikuti oleh rincian atau penjelasan.",
+          "explanation": "Sesuai kaidah tata bahasa dan ejaan, tanda titik dua digunakan di akhir pernyataan lengkap yang diikuti pemerincian atau penjelasan.",
+          "difficulty": "sulit",
+          "answer": true
+        },
+        {
+          "id": "s2y6hheh1",
+          "type": "isian",
+          "question": "Bagian teks eksplanasi yang memuat penjelasan terperinci mengenai tahapan, rangkaian proses, serta sebab-akibat terjadinya suatu fenomena disebut bagian ....",
+          "explanation": "Struktur teks eksplanasi terdiri atas pernyataan umum, deretan penjelas (urutan sebab-akibat), dan interpretasi atau simpulan.",
+          "difficulty": "sulit",
+          "answer": [
+            "deretan penjelas",
+            "deret penjelas",
+            "rangkaian penjelas",
+            "penjelas"
+          ]
+        },
+        {
+          "id": "s1vhz7eh1",
+          "type": "isian",
+          "question": "Untuk menggali informasi mengenai waktu terjadinya suatu peristiwa dalam teks bacaan, kata tanya yang paling tepat digunakan adalah ....",
+          "explanation": "Kata tanya 'kapan' digunakan secara khusus untuk menanyakan waktu berlangsungnya peristiwa (hari, tanggal, jam, atau kurun waktu).",
+          "difficulty": "sulit",
+          "answer": [
+            "kapan",
+            "bilamana"
+          ]
+        },
+        {
+          "id": "sljbyieh1",
+          "type": "isian",
+          "question": "Dalam struktur baku pantun empat baris, baris ketiga dan keempat yang memuat pesan, maksud, atau tujuan sesungguhnya disebut ....",
+          "explanation": "Dua baris pertama pantun adalah sampiran, sedangkan dua baris terakhir (baris 3 dan 4) adalah isi.",
+          "difficulty": "sulit",
+          "answer": [
+            "isi",
+            "isi pantun"
+          ]
+        }
+      ],
+      "lesson": [],
+      "cards": []
+    },
     {
       "id": "kevdstjet",
       "title": "Math",
