@@ -330,6 +330,14 @@ button { cursor: pointer; }
 
 /* riwayat */
 .hist { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-sm), inset 0 0 0 1.5px var(--line); }
+.hist { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.hist:hover { box-shadow: var(--shadow-md, var(--shadow-sm)), inset 0 0 0 1.5px var(--line); }
+.hist:active { transform: scale(.985); }
+.hist-chev { font-size: 26px; line-height: 1; color: var(--muted); margin-left: -4px; flex: none; }
+.hd-card { padding: 18px; display: grid; gap: 14px; }
+.hd-top { display: flex; gap: 12px; align-items: center; }
+.hd-card .sc.big { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-family: var(--display); font-weight: 600; font-size: 24px; flex: none; }
+.rv-n { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
 .hist .sc { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-family: var(--display); font-weight: 600; font-size: 18px; flex: none; }
 
 /* ================= CMS ================= */
