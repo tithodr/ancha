@@ -929,13 +929,13 @@ FORMAT OUTPUT:
     if (!cfg) cfg = await C.loadSiteConfig();
     if (!cfg) { M.st = 'nocfg'; return render(); }
     M.st = 'loading'; render();
-    try { await C.init(cfg); } catch (e) { M.st = 'nocfg'; M.err = 'Konfigurasi Firebase tidak bisa dimuat: ' + e.message; return render(); }
+    try { await C.init(cfg, 'ancha-admin'); } catch (e) { M.st = 'nocfg'; M.err = 'Konfigurasi Firebase tidak bisa dimuat: ' + e.message; return render(); }
     C.onAuth(user => { if (!M.creating) handleAdmin(user); });
   }
   async function handleAdmin(user) {
     monStop();
     if (!user) { M.user = null; M.st = 'login'; return render(); }
-    if (C.isStudentEmail(user.email)) { M.err = 'Itu akun siswa. Masuk dengan akun admin.'; await C.signOut(); return; }
+    if (C.isStudentEmail(user.email)) { M.err = 'Itu akun siswa. Masuk dengan akun admin.'; await C.signOut(); return; } // sesi CMS terpisah dari portal siswa
     try {
       const own = await C.ownerInfo();
       if (!own || own.uid !== user.uid) { M.err = own ? 'Akun ini bukan admin Ancha.' : 'Akun admin belum terdaftar.'; await C.signOut(); return; }

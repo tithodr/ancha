@@ -1180,7 +1180,7 @@
     const cfg = C ? await C.loadSiteConfig() : null;
     if (cfg) {
       try {
-        await C.init(cfg);
+        await C.init(cfg, 'ancha-siswa');
         S.cloud = true;
         loadQuizzes();
         C.onAuth(u => { onUser(u); });

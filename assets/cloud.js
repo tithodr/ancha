@@ -50,7 +50,9 @@
   }
   const fail = e => { const err = new Error(friendly(e)); err.code = e && e.code; throw err; };
 
-  async function init(config) {
+  // nama aplikasi berbeda untuk portal siswa & CMS supaya sesi login keduanya
+  // tidak saling menimpa di browser yang sama
+  async function init(config, appName) {
     cfg = parseConfig(config);
     if (!cfg) return false;
     if (F && app) return true;
@@ -58,7 +60,7 @@
       import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')
     ]);
     F = { ...fa, ...fu, ...fs };
-    app = F.initializeApp(cfg);
+    app = F.initializeApp(cfg, appName || 'ancha');
     auth = F.getAuth(app);
     db = F.getFirestore(app);
     return true;
