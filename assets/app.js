@@ -302,15 +302,16 @@
     const first = (S.name || '').trim().split(/\s+/)[0];
     return `${topBar()}<main class="wrap has-tabs">
       <section class="greet">
-        <h1>${greet()}${first ? `, ${esc(first)}` : ''}</h1>
-        <p>${S.loaded && active.length ? `${active.length} topik siap dipelajari.` : 'Persiapan ujian, sedikit demi sedikit.'}</p>
+        <span class="date">${esc(new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }))}</span>
+        <h1>${first ? `Hai, ${esc(first)}` : greet()}</h1>
+        <p>${S.loaded && active.length ? `${greet()}. Ada ${active.length} topik siap dipelajari.` : 'Persiapan ujian, sedikit demi sedikit.'}</p>
       </section>
       <div id="feat">${continueHTML()}</div>
       ${subjects.length > 2 ? `<div class="scroll-x seg-tabs" role="tablist">${subjects.map(s => `<button class="${s === S.filter ? 'on' : ''}" data-act="filter" data-v="${esc(s)}" role="tab" aria-selected="${s === S.filter}">${esc(s)}</button>`).join('')}</div>` : ''}
       ${active.length > 6 ? `<label class="search"><span class="sr">Cari topik</span>${icon('search', 'sm')}<input class="input" id="search" type="search" placeholder="Cari topik" value="${esc(S.search)}" autocomplete="off"></label>` : ''}
       <div id="grid">${gridHTML()}</div>
       <button class="row-link card" data-act="nav" data-to="tools">
-        <span class="tile">${icon('shapes')}</span>
+        <span class="tile c-pink">${icon('shapes')}</span>
         <span class="grow"><b>Peraga interaktif</b><span>Sudut, luas & keliling, durasi waktu, bilangan prima</span></span>
         ${icon('chev', 'sm')}
       </button>
@@ -321,11 +322,11 @@
     const pend = pendingList()[0];
     if (!pend) return '';
     const p = pend.p, done = progDone(p), n = p.run.qs.length;
-    return `<section class="card cont">
-      <div class="cont-top"><span class="eyebrow">Belum selesai</span><span class="muted tiny">${esc(ago(p.savedAt))}</span></div>
+    return `<section class="widget cont">
+      <div class="cont-top"><span class="w-lab">${icon('play', 'xs')} Lanjutkan</span><span class="w-ago">${esc(ago(p.savedAt))}</span></div>
       <h2>${esc(p.quiz.title)}</h2>
-      <div class="meter"><div class="progress"><i style="width:${done / n * 100}%"></i></div><span>${done} / ${n}</span></div>
-      <button class="btn btn-primary btn-block" data-act="resume-key" data-k="${esc(pend.key)}">Lanjutkan soal ${progNext(p)}</button>
+      <div class="w-meter"><div class="progress"><i style="width:${done / n * 100}%"></i></div><span>${done} / ${n} soal</span></div>
+      <button class="btn btn-white btn-block" data-act="resume-key" data-k="${esc(pend.key)}">Lanjutkan soal ${progNext(p)}</button>
     </section>`;
   }
   function gridHTML() {
@@ -346,7 +347,7 @@
       if (q.cards.length) bits.push(`${mastered(q)}/${q.cards.length} kartu`);
       if (q.questions.length) bits.push(`${q.questions.length} soal`);
       return `<button class="row" data-act="open" data-id="${esc(q.id)}">
-        <span class="tile">${subjIc(q)}</span>
+        <span class="tile c-${A.subjectColor(q)}">${subjIc(q)}</span>
         <span class="row-body"><b>${esc(q.title)}</b><span>${esc([q.subject, q.level].filter(Boolean).join(' · '))}</span><span class="row-meta">${esc(bits.join('  ·  '))}</span></span>
         ${best[q.id] != null ? `<span class="score ${scoreCls(best[q.id])}" title="Nilai terbaik">${best[q.id]}</span>` : ''}
         ${icon('chev', 'sm')}
@@ -362,12 +363,12 @@
     const read = !!readMap()[q.id], mast = mastered(q);
     const steps = [];
     if (q.lesson.length) steps.push(`<button class="step" data-act="nav" data-to="lesson">
-        <span class="step-no ${read ? 'done' : ''}">${read ? icon('check', 'xs') : steps.length + 1}</span>
+        <span class="tile c-blue">${icon('book')}${read ? `<i class="done-badge">${icon('check', 'xs')}</i>` : ''}</span>
         <span class="grow"><b>Ringkasan materi</b><span>${q.lesson.length} bagian: konsep, contoh soal, dan jebakan</span></span>
         <span class="step-go">${read ? 'Baca lagi' : 'Baca'} ${icon('chev', 'xs')}</span>
       </button>`);
     if (q.cards.length) steps.push(`<button class="step" data-act="nav" data-to="cards">
-        <span class="step-no ${mast === q.cards.length ? 'done' : ''}">${mast === q.cards.length ? icon('check', 'xs') : steps.length + 1}</span>
+        <span class="tile c-pink">${icon('cards')}${mast === q.cards.length ? `<i class="done-badge">${icon('check', 'xs')}</i>` : ''}</span>
         <span class="grow"><b>Flashcard</b><span>${mast} dari ${q.cards.length} kartu sudah hafal</span>${mast ? `<span class="mini-bar"><i style="width:${mast / q.cards.length * 100}%"></i></span>` : ''}</span>
         <span class="step-go">${mast ? 'Lanjut' : 'Mulai'} ${icon('chev', 'xs')}</span>
       </button>`);
@@ -375,7 +376,7 @@
     if (q.questions.length) {
       const no = steps.length + 1;
       quizBlock = `<div class="step static">
-        <span class="step-no ${best != null && best >= sc.passingScore ? 'done' : ''}">${best != null && best >= sc.passingScore ? icon('check', 'xs') : no}</span>
+        <span class="tile c-orange">${icon('pencil')}${best != null && best >= sc.passingScore ? `<i class="done-badge">${icon('check', 'xs')}</i>` : ''}</span>
         <span class="grow"><b>Latihan soal</b><span>${q.questions.length} soal · ${esc(A.timerLabel(sc).toLowerCase())} · KKM ${sc.passingScore}${best != null ? ` · terbaik ${best}` : ''}</span></span>
       </div>
       <div class="step-action">
@@ -387,8 +388,8 @@
     }
     return `<main class="wrap">
       ${subHeader('', 'home')}
-      <section class="hub-head">
-        <span class="tile lg">${subjIc(q)}</span>
+      <section class="hub-head c-${A.subjectColor(q)}">
+        <span class="tile lg glass">${subjIc(q)}</span>
         <div>
           <span class="eyebrow">${esc([q.subject, q.level].filter(Boolean).join(' · ') || 'Topik')}</span>
           <h1>${esc(q.title)}</h1>
@@ -460,7 +461,7 @@
     return `<main class="wrap deck-wrap">
       ${subHeader('Flashcard', 'hub', `<span class="count">${D.idx + 1} / ${D.ids.length}</span>`)}
       <div class="progress thin"><i style="width:${D.idx / D.ids.length * 100}%"></i></div>
-      <div class="flip ${D.flipped ? 'flipped' : ''}" data-act="flip" role="button" tabindex="0" aria-label="Balik kartu">
+      <div class="flip c-${A.subjectColor(q)} ${D.flipped ? 'flipped' : ''}" data-act="flip" role="button" tabindex="0" aria-label="Balik kartu">
         <div class="face front">
           <span class="face-lab">${box >= 1 ? 'Sudah hafal sebelumnya' : 'Pertanyaan'}</span>
           <div class="face-txt">${nl2br(c.front)}</div>
@@ -499,7 +500,7 @@
       <section class="greet"><h1>Peraga interaktif</h1><p>Geser, ketuk, dan lihat hasilnya langsung.</p></section>
       <div class="card list">${Object.entries(TOOLS).map(([k, t]) => `
         <button class="row" data-act="tool" data-t="${k}">
-          <span class="tile">${icon(t.icon)}</span>
+          <span class="tile c-${{ sudut: 'blue', luas: 'orange', jam: 'pink', prima: 'green' }[k]}">${icon(t.icon)}</span>
           <span class="row-body"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></span>
           ${icon('chev', 'sm')}
         </button>`).join('')}</div>
@@ -889,8 +890,8 @@
       <section class="card result-card">
         <span class="eyebrow">${esc(q.title)}</span>
         <div class="ring">
-          <svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" class="ring-bg"/>
-          <circle class="fg ${scoreCls(res.percent)}" id="ringfg" cx="84" cy="84" r="70" stroke-dasharray="${C2}" stroke-dashoffset="${C2}" data-target="${C2 * (1 - res.percent / 100)}"/></svg>
+          <svg width="168" height="168" viewBox="0 0 168 168"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">${{ good: '<stop offset="0" stop-color="#30D158"/><stop offset="1" stop-color="#A6F05A"/>', mid: '<stop offset="0" stop-color="#FF9F0A"/><stop offset="1" stop-color="#FFD60A"/>', low: '<stop offset="0" stop-color="#FF375F"/><stop offset="1" stop-color="#FF8AA0"/>' }[scoreCls(res.percent)]}</linearGradient></defs><circle cx="84" cy="84" r="70" class="ring-bg"/>
+          <circle class="fg ${scoreCls(res.percent)}" stroke="url(#ringGrad)" id="ringfg" cx="84" cy="84" r="70" stroke-dasharray="${C2}" stroke-dashoffset="${C2}" data-target="${C2 * (1 - res.percent / 100)}"/></svg>
           <div class="val"><b>${res.percent}</b><span>nilai</span></div>
         </div>
         <h2>${res.pass ? `Bagus, ${esc(S.name)}` : `Terus berlatih, ${esc(S.name)}`}</h2>
@@ -903,7 +904,7 @@
         <button class="btn btn-primary grow" data-act="start">${icon('refresh', 'sm')} Ulangi</button>
         <button class="btn btn-outline grow" data-act="share">${icon('share', 'sm')} Bagikan</button>
       </div>
-      ${q.lesson.length && !res.pass ? `<button class="row-link card" data-act="nav" data-to="lesson"><span class="tile">${icon('book')}</span><span class="grow"><b>Baca lagi ringkasan materi</b><span>Ulas konsep dan contoh soal sebelum mencoba lagi</span></span>${icon('chev', 'sm')}</button>` : ''}
+      ${q.lesson.length && !res.pass ? `<button class="row-link card" data-act="nav" data-to="lesson"><span class="tile c-blue">${icon('book')}</span><span class="grow"><b>Baca lagi ringkasan materi</b><span>Ulas konsep dan contoh soal sebelum mencoba lagi</span></span>${icon('chev', 'sm')}</button>` : ''}
       <div class="section-title"><h2>Pembahasan</h2><span class="muted small">${R.correct} dari ${n} benar</span></div>
       ${A.reviewHTML(R.qs, R.answers, q.scoring.showExplanation)}
     </main>`;

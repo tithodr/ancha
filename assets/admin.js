@@ -864,7 +864,7 @@ FORMAT OUTPUT:
     } else badges.push('<span class="pill">Draf</span>');
     const count = (q.questions || []).length, lc = (q.lesson || []).length, cc = (q.cards || []).length;
     return `<div class="qz-row t-${esc(q.theme || 'lavender')}" data-id="${esc(q.id)}">
-      <div class="qc-emoji">${icon(A.subjectIcon(q))}</div>
+      <div class="qc-emoji tile c-${A.subjectColor(q)}">${icon(A.subjectIcon(q))}</div>
       <div class="grow" style="min-width:0"><h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.title || '(tanpa judul)')}</h3>
         <div class="row">${badges.join('')}<span class="pill">${count} soal</span>${lc ? `<span class="pill">${lc} materi</span>` : ''}${cc ? `<span class="pill">${cc} kartu</span>` : ''}${q.expiresAt ? `<span class="pill">s/d ${esc(A.fmtDate(q.expiresAt))}</span>` : ''}</div></div>
       <div class="qz-actions">
@@ -1114,12 +1114,12 @@ FORMAT OUTPUT:
     if (x.s) {
       const s = x.s;
       if (x.k === 'done') return `<button class="feed-row" data-act="sess-open" data-id="${esc(s.id)}" data-kid="${esc(s.uid)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left">
-        <span class="tile">${icon('check')}</span><span class="grow"><b>${esc(s.name)}</b> menyelesaikan <b>${esc(s.title)}</b><span class="sub">Nilai ${s.percent} · ${s.correct}/${s.total} benar · ${A.fmtDur(s.dur || 0)}</span></span><span class="score ${scoreCls(s.percent)}">${s.percent}</span></button>`;
-      return `<div class="feed-row"><span class="tile">${icon('pencil')}</span><span class="grow"><b>${esc(s.name)}</b> mulai latihan <b>${esc(s.title)}</b><span class="sub">${s.status === 'playing' ? `${(s.ans || []).filter(Boolean).length} dari ${s.total} soal dijawab` : s.status === 'paused' ? 'Dijeda' : s.status === 'abandoned' ? 'Diulang dari awal' : ''}</span></span><span class="when">${fmtWhen(x.t)}</span></div>`;
+        <span class="tile c-green">${icon('check')}</span><span class="grow"><b>${esc(s.name)}</b> menyelesaikan <b>${esc(s.title)}</b><span class="sub">Nilai ${s.percent} · ${s.correct}/${s.total} benar · ${A.fmtDur(s.dur || 0)}</span></span><span class="score ${scoreCls(s.percent)}">${s.percent}</span></button>`;
+      return `<div class="feed-row"><span class="tile c-orange">${icon('pencil')}</span><span class="grow"><b>${esc(s.name)}</b> mulai latihan <b>${esc(s.title)}</b><span class="sub">${s.status === 'playing' ? `${(s.ans || []).filter(Boolean).length} dari ${s.total} soal dijawab` : s.status === 'paused' ? 'Dijeda' : s.status === 'abandoned' ? 'Diulang dari awal' : ''}</span></span><span class="when">${fmtWhen(x.t)}</span></div>`;
     }
     const a = x.a;
-    if (a.type === 'lesson') return `<div class="feed-row"><span class="tile">${icon('book')}</span><span class="grow"><b>${esc(a.name)}</b> membaca ringkasan <b>${esc(a.title)}</b></span><span class="when">${fmtWhen(x.t)}</span></div>`;
-    if (a.type === 'cards') return `<div class="feed-row"><span class="tile">${icon('cards')}</span><span class="grow"><b>${esc(a.name)}</b> berlatih flashcard <b>${esc(a.title)}</b><span class="sub">${a.known} hafal, ${a.again} belum · total ${a.mastered}/${a.total} hafal</span></span><span class="when">${fmtWhen(x.t)}</span></div>`;
+    if (a.type === 'lesson') return `<div class="feed-row"><span class="tile c-blue">${icon('book')}</span><span class="grow"><b>${esc(a.name)}</b> membaca ringkasan <b>${esc(a.title)}</b></span><span class="when">${fmtWhen(x.t)}</span></div>`;
+    if (a.type === 'cards') return `<div class="feed-row"><span class="tile c-pink">${icon('cards')}</span><span class="grow"><b>${esc(a.name)}</b> berlatih flashcard <b>${esc(a.title)}</b><span class="sub">${a.known} hafal, ${a.again} belum · total ${a.mastered}/${a.total} hafal</span></span><span class="when">${fmtWhen(x.t)}</span></div>`;
     return '';
   }
 

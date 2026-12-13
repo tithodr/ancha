@@ -311,6 +311,9 @@
     if (/arab|agama|quran|islam/.test(t)) return 'moon';
     return 'book';
   }
+  // warna ceria per mata pelajaran (gaya ikon iOS)
+  const SUBJ_COLOR = { sigma: 'blue', type: 'orange', book: 'green', flask: 'teal', globe: 'indigo', moon: 'purple' };
+  const subjectColor = q => SUBJ_COLOR[subjectIcon(q)] || 'indigo';
   function reviewHTML(qs, answers, showExp) {
     return `<div class="review">${qs.map((x, i) => {
       const a = answers[i] || { resp: null, ok: false };
@@ -379,7 +382,7 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = innerWidth, H = innerHeight;
     c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
-    const colors = ['#1F4D3A', '#3E7A60', '#9CC2AE', '#C9A646', '#E6DCC3'];
+    const colors = ['#5E5CE6', '#BF5AF2', '#FF375F', '#FF9F0A', '#30D158', '#0A84FF', '#FFD60A'];
     const parts = Array.from({ length: Math.min(160, Math.round(W / 4)) }, () => ({
       x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35,
       vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4,
@@ -464,6 +467,6 @@
     TOOLS, normalizeLesson, normalizeCards, normalizeSection, normalizeCard, hasContentQ, speak, stopSpeak, canSpeak,
     utf8ToB64, b64ToUtf8, packQuiz, unpackQuiz,
     fmtClock, fmtDur, fmtDate, timerLabel,
-    mascot, logo, subjectIcon, reviewHTML, toast, openSheet, closeSheet, confirmSheet, copyText, confetti
+    mascot, logo, subjectIcon, subjectColor, reviewHTML, toast, openSheet, closeSheet, confirmSheet, copyText, confetti
   };
 })();
