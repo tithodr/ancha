@@ -35,12 +35,12 @@
   const saveSettings = () => LS.set('ancha.settings', ST);
 
   /* ================= data editor ================= */
-  const blankSpec = () => ({ prompt: '', count: 10, types: ['pg'], optionCount: 4, difficulty: 'campuran', language: 'id', explanation: true, extra: '' });
+  const blankSpec = () => ({ prompt: '', count: 10, types: ['pg'], optionCount: 4, difficulty: 'campuran', language: 'id', explanation: true, extra: '', cardCount: 15 });
   function blankQuiz() {
     return {
       id: A.uid('k'), title: '', subject: '', level: 'SMP', description: '', emoji: '📘', theme: 'lavender',
       active: true, expiresAt: '', createdAt: new Date().toISOString(), updatedAt: null, publishedAt: null,
-      spec: blankSpec(), scoring: { ...A.DEFAULT_SCORING }, reward: A.clone(A.DEFAULT_REWARD), questions: []
+      spec: blankSpec(), scoring: { ...A.DEFAULT_SCORING }, reward: A.clone(A.DEFAULT_REWARD), questions: [], lesson: [], cards: []
     };
   }
   function hydrate(q) {
@@ -50,11 +50,13 @@
       spec: { ...blankSpec(), ...(q.spec || {}) },
       scoring: { ...A.DEFAULT_SCORING, ...(q.scoring || {}) },
       reward: A.normalizeReward(q.reward),
-      questions: (q.questions || []).map(x => ({ ...A.clone(x), id: x.id || A.uid('s') }))
+      questions: (q.questions || []).map(x => ({ ...A.clone(x), id: x.id || A.uid('s') })),
+      lesson: (q.lesson || []).map(x => ({ title: '', summary: '', points: [], example: null, tip: '', tool: '', ...A.clone(x), id: x.id || A.uid('m') })),
+      cards: (q.cards || []).map(x => ({ front: '', back: '', example: '', frontLang: '', backLang: '', ...A.clone(x), id: x.id || A.uid('f') }))
     };
   }
   const drafts = () => LS.get('ancha.drafts', {});
-  const hasContent = q => q.questions.length > 0 || (q.spec.prompt || '').trim() || (q.subject || '').trim() || (q.title || '').trim();
+  const hasContent = q => q.questions.length > 0 || (q.lesson || []).length > 0 || (q.cards || []).length > 0 || (q.spec.prompt || '').trim() || (q.subject || '').trim() || (q.title || '').trim();
   let E = (() => { const id = LS.get('ancha.cur', null); const d = drafts(); return id && d[id] ? hydrate(d[id]) : blankQuiz(); })();
   let saveT;
   function persist() {
@@ -66,10 +68,10 @@
       const s = $('#saveState'); if (s) s.textContent = 'Tersimpan otomatis ✓';
     }, 350);
   }
-  function setEditor(q) { E = hydrate(q); U.editQ = null; LS.set('ancha.cur', E.id); }
+  function setEditor(q) { E = hydrate(q); U.editQ = null; U.editL = null; LS.set('ancha.cur', E.id); }
 
   /* ================= state UI ================= */
-  const U = { tab: 'create', editQ: null, open: { score: false, reward: false, look: false, extra: false }, list: null, listSrc: '', listErr: '', listLoading: false, ctrl: null, busyQ: null };
+  const U = { tab: 'create', editQ: null, editL: null, busyL: null, open: { score: false, reward: false, look: false, extra: false }, list: null, listSrc: '', listErr: '', listLoading: false, ctrl: null, busyQ: null };
 
   const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setP = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => (a[k] = a[k] ?? {}), o); t[last] = v; };
@@ -174,7 +176,9 @@
       </div>
     </section>
 
-    ${details('score', '4', 'Skor & waktu', 'Opsional — atur poin, timer, bonus, dan nilai lulus', `
+    ${studyHTML()}
+
+    ${details('score', '5', 'Skor & waktu', 'Opsional — atur poin, timer, bonus, dan nilai lulus', `
       <div class="stack">
         <div class="grid3">
           <label class="field"><span class="lbl">Poin per benar</span><input class="input" type="number" inputmode="numeric" min="0" data-k="scoring.pointsCorrect" data-type="num" value="${sc.pointsCorrect}"></label>
@@ -196,7 +200,7 @@
         </div>
       </div>`)}
 
-    ${details('reward', '5', 'Reward', 'Opsional — lencana, pesan, dan kode hadiah sesuai nilai', `
+    ${details('reward', '6', 'Reward', 'Opsional — lencana, pesan, dan kode hadiah sesuai nilai', `
       <div class="stack">
         <div>${sw('reward.enabled', 'Aktifkan reward', 'Lencana muncul di halaman hasil', rw.enabled)}${rw.enabled ? sw('reward.confetti', 'Efek konfeti 🎉', 'Saat siswa lulus KKM', rw.confetti) : ''}</div>
         ${rw.enabled ? `<p class="help" style="margin:0">Siswa mendapat tingkat tertinggi yang nilainya terpenuhi. Kode hadiah (opsional) bisa ditukar ke guru/panitia.</p>
@@ -214,7 +218,7 @@
         <button class="btn btn-soft btn-sm" data-act="tier-add">${icon('plus', 'sm')} Tambah tingkat</button>` : ''}
       </div>`)}
 
-    ${details('look', '6', 'Tampilan & masa aktif', 'Ikon, warna kartu, deskripsi, dan tanggal berakhir', `
+    ${details('look', '7', 'Tampilan & masa aktif', 'Ikon, warna kartu, deskripsi, dan tanggal berakhir', `
       <div class="stack">
         <div class="field"><span class="lbl">Ikon</span><div class="emoji-row">${EMOJIS.map(e => `<button class="emoji-btn ${E.emoji === e ? 'on' : ''}" data-act="emoji" data-v="${e}">${e}</button>`).join('')}
           <input class="input" style="width:64px;text-align:center;padding:9px" maxlength="4" data-k="emoji" value="${esc(E.emoji)}" aria-label="Ikon kustom"></div></div>
@@ -227,11 +231,86 @@
       </div>`)}
 
     <div class="action-bar"><div class="inner">
-      <div class="info grow"><b>${n} soal${E.publishedAt ? ' · sudah terbit' : ''}</b><span id="saveState">${hasContent(E) ? 'Tersimpan otomatis di perangkat ini' : 'Draf baru'}</span></div>
+      <div class="info grow"><b>${[n + ' soal', E.lesson.length ? E.lesson.length + ' materi' : '', E.cards.length ? E.cards.length + ' kartu' : ''].filter(Boolean).join(', ')}${E.publishedAt ? ' · terbit' : ''}</b><span id="saveState">${hasContent(E) ? 'Tersimpan otomatis di perangkat ini' : 'Draf baru'}</span></div>
       <button class="btn btn-soft" data-act="new" title="Latihan baru">${icon('plus', 'sm')}<span class="hide-sm">Baru</span></button>
-      <button class="btn btn-primary" data-act="publish" ${n ? '' : 'disabled'}>${icon('globe', 'sm')} Terbitkan</button>
+      <button class="btn btn-primary" data-act="publish" ${n || E.lesson.length || E.cards.length ? '' : 'disabled'}>${icon('globe', 'sm')} Terbitkan</button>
     </div></div>`;
   }
+
+  /* ---------- materi & flashcard ---------- */
+  const TOOL_OPTS = [['', 'Tanpa peraga'], ...Object.entries(A.TOOLS).map(([k, t]) => [k, t.emoji + ' ' + t.name])];
+  function studyHTML() {
+    const hasKey = !!ST.keys[ST.provider];
+    const L = E.lesson, C = E.cards;
+    return `<section class="card sec rise" id="lsec" style="animation-delay:100ms">
+      <div class="sec-head"><span class="sec-num">4</span><div class="grow"><h2>Materi & flashcard</h2><p>Opsional. Dibuat dari kisi-kisi yang sama, tampil sebelum latihan soal.</p></div></div>
+
+      <div class="cms-sub"><h3>📖 Ringkasan materi ${L.length ? `<span class="pill brand">${L.length} bagian</span>` : ''}</h3></div>
+      <p class="help" style="margin:-4px 0 10px">Satu bagian untuk tiap poin kisi-kisi: konsep inti, contoh soal dengan langkah, jebakan, dan peraga interaktif bila cocok.</p>
+      ${L.length ? `<div class="qlist">${L.map(lItemHTML).join('')}</div>` : ''}
+      <div class="row gap flexwrap" style="margin-top:12px">
+        <button class="btn btn-primary btn-sm" data-act="gen-lesson" ${hasKey ? '' : 'disabled'}>${icon('sparkle', 'sm')} ${L.length ? 'Buat ulang ringkasan' : 'Buat ringkasan otomatis'}</button>
+        <button class="btn btn-soft btn-sm" data-act="l-add">${icon('plus', 'sm')} Tambah bagian</button>
+      </div>
+
+      <div class="cms-sub" style="margin-top:26px"><h3>🃏 Flashcard ${C.length ? `<span class="pill brand">${C.length} kartu</span>` : ''}</h3></div>
+      <p class="help" style="margin:-4px 0 10px">Istilah, rumus, kosakata, dan fakta yang perlu dihafal. Siswa membalik kartu, lalu menandai sudah atau belum hafal.</p>
+      ${C.length ? `<div class="stack" id="fclist">${C.map(fcRowHTML).join('')}</div>` : ''}
+      <div class="row gap flexwrap" style="margin-top:12px;align-items:center">
+        <div class="stepper" style="width:150px"><button type="button" data-act="fc-step" data-d="-5" aria-label="Kurangi">−</button><input type="number" min="5" max="40" data-k="spec.cardCount" data-type="int" value="${esc(E.spec.cardCount || 15)}" aria-label="Jumlah flashcard"><button type="button" data-act="fc-step" data-d="5" aria-label="Tambah">+</button></div>
+        <button class="btn btn-primary btn-sm" data-act="gen-cards" ${hasKey ? '' : 'disabled'}>${icon('sparkle', 'sm')} ${C.length ? 'Tambah kartu otomatis' : 'Buat flashcard otomatis'}</button>
+        <button class="btn btn-soft btn-sm" data-act="fc-add">${icon('plus', 'sm')} Tambah kartu</button>
+        ${C.length ? `<button class="btn btn-ghost btn-sm" data-act="fc-clear">${icon('trash', 'sm')} Kosongkan</button>` : ''}
+      </div>
+      ${hasKey ? '' : `<div class="notice warn" style="margin-top:12px">🔑 <div>Masukkan API key AI di <button class="link-btn" data-act="tab" data-v="settings">Pengaturan</button> untuk membuat materi & flashcard otomatis.</div></div>`}
+    </section>`;
+  }
+  function lItemHTML(m, i) {
+    const ed = U.editL === m.id, busy = U.busyL === m.id;
+    const ex = m.example || {};
+    return `<div class="li ${ed ? 'editing' : ''}" data-lid="${m.id}">
+      <div class="li-head"><span class="qi-n">${i + 1}</span><b>${m.title ? esc(m.title) : '<span class="muted">(judul kosong)</span>'}</b>
+        <div class="qi-actions">${busy ? '<span class="btn btn-icon sm"><span class="spinner"></span></span>' : `
+          <button class="btn btn-ghost btn-icon sm" data-act="l-edit" aria-label="Edit">${icon(ed ? 'close' : 'edit', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" data-act="l-regen" aria-label="Buat ulang bagian ini" title="Buat ulang">${icon('refresh', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" data-act="l-up" aria-label="Naikkan" ${i === 0 ? 'disabled' : ''}>${icon('up', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" data-act="l-del" aria-label="Hapus">${icon('trash', 'sm')}</button>`}</div></div>
+      ${ed ? `<div class="qi-edit">
+        <label class="field"><span class="lbl">Judul bagian</span><input class="input" data-lf="title" value="${esc(m.title)}"></label>
+        <label class="field"><span class="lbl">Ringkasan singkat</span><textarea class="textarea" style="min-height:64px" data-lf="summary">${esc(m.summary)}</textarea></label>
+        <label class="field"><span class="lbl">Poin penting <span class="lbl-opt">— satu poin per baris</span></span><textarea class="textarea" style="min-height:110px" data-lf="points">${esc((m.points || []).join('\n'))}</textarea></label>
+        <label class="field"><span class="lbl">Contoh soal <span class="lbl-opt">(opsional)</span></span><textarea class="textarea" style="min-height:64px" data-lf="ex.question">${esc(ex.question || '')}</textarea></label>
+        <label class="field"><span class="lbl">Langkah penyelesaian <span class="lbl-opt">— satu langkah per baris</span></span><textarea class="textarea" style="min-height:90px" data-lf="ex.steps">${esc((ex.steps || []).join('\n'))}</textarea></label>
+        <label class="field"><span class="lbl">Jawaban contoh</span><input class="input" data-lf="ex.answer" value="${esc(ex.answer || '')}"></label>
+        <label class="field"><span class="lbl">Awas jebakan <span class="lbl-opt">(opsional)</span></span><textarea class="textarea" style="min-height:56px" data-lf="tip">${esc(m.tip)}</textarea></label>
+        <label class="field"><span class="lbl">Peraga interaktif</span><select class="select" data-lf="tool">${TOOL_OPTS.map(([k, l]) => `<option value="${k}" ${m.tool === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <div class="row"><button type="button" class="btn btn-dark btn-sm" data-act="l-edit">Selesai</button></div>
+      </div>` : `<div class="li-body">
+        ${m.summary ? `<div>${esc(m.summary)}</div>` : ''}
+        ${(m.points || []).length ? `<ul>${m.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+        ${ex.question ? `<div>✏️ <i>${esc(ex.question)}</i>${ex.answer ? ` → <b>${esc(ex.answer)}</b>` : ''}</div>` : ''}
+        ${m.tip ? `<div>⚠️ ${esc(m.tip)}</div>` : ''}
+        ${m.tool && A.TOOLS[m.tool] ? `<div><span class="pill">${A.TOOLS[m.tool].emoji} Peraga: ${esc(A.TOOLS[m.tool].name)}</span></div>` : ''}
+      </div>`}
+    </div>`;
+  }
+  function fcRowHTML(c) {
+    return `<div class="fc-row" data-fid="${c.id}">
+      <input class="input" data-ff="front" value="${esc(c.front)}" placeholder="Depan: istilah / pertanyaan" aria-label="Sisi depan">
+      <input class="input" data-ff="back" value="${esc(c.back)}" placeholder="Belakang: jawaban / arti" aria-label="Sisi belakang">
+      <button class="btn btn-ghost btn-icon sm" data-act="fc-del" aria-label="Hapus kartu">${icon('trash', 'sm')}</button>
+    </div>`;
+  }
+  function refreshStudy() {
+    const sec = $('#lsec'); if (!sec) return render();
+    const tmp = document.createElement('div'); tmp.innerHTML = studyHTML();
+    sec.replaceWith(tmp.firstElementChild);
+    const bar = $('.action-bar'); if (bar) { const t2 = document.createElement('div'); t2.innerHTML = viewEditor(); const nb = t2.querySelector('.action-bar'); if (nb) bar.replaceWith(nb); }
+  }
+  const lById = id => E.lesson.find(m => m.id === id);
+  const fById = id => E.cards.find(c => c.id === id);
+  function cleanLesson() { return A.normalizeLesson(E.lesson.map(m => ({ ...m, example: m.example && (m.example.question || '').trim() ? m.example : null }))); }
+  const cleanCards = () => A.normalizeCards(E.cards);
 
   function autoTitle() {
     if (E.subject.trim()) return E.subject.trim();
@@ -442,19 +521,20 @@ ${ex.join(',\n')}
   /* ---------- loader ---------- */
   const TIPS = ['Menyusun pengecoh yang masuk akal…', 'Mengecek kunci jawaban…', 'Menulis pembahasan singkat…', 'Menyebar soal ke semua poin kisi-kisi…', 'Mengatur tingkat kesulitan…'];
   let tipT;
+  let loaderUnit = 'soal', loaderTitle = 'Ancha sedang menyusun soal…';
   function showLoader(done, total) {
     let el = $('#loader');
     if (!el) {
       el = document.createElement('div'); el.id = 'loader'; el.className = 'loader';
-      el.innerHTML = `<div class="loader-box">${mascot('think', 96)}<h3>Ancha sedang menyusun soal…</h3><div class="progress"><i id="ldbar" style="width:4%"></i></div><b id="ldtxt" style="font-family:var(--display);font-weight:600"></b><p class="loader-tip" id="ldtip">${TIPS[0]}</p><button class="btn btn-soft btn-sm" data-act="cancel-gen">Batalkan</button></div>`;
+      el.innerHTML = `<div class="loader-box">${mascot('think', 96)}<h3>${loaderTitle}</h3><div class="progress"><i id="ldbar" style="width:4%"></i></div><b id="ldtxt" style="font-family:var(--display);font-weight:600"></b><p class="loader-tip" id="ldtip">${TIPS[0]}</p><button class="btn btn-soft btn-sm" data-act="cancel-gen">Batalkan</button></div>`;
       document.body.appendChild(el); document.body.classList.add('no-scroll');
       let i = 0; tipT = setInterval(() => { const t = $('#ldtip'); if (t) t.textContent = TIPS[++i % TIPS.length]; }, 2600);
       el.addEventListener('click', e => { if (e.target.closest('[data-act="cancel-gen"]') && U.ctrl) U.ctrl.abort(); });
     }
     $('#ldbar').style.width = Math.max(4, done / total * 100) + '%';
-    $('#ldtxt').textContent = `${done} / ${total} soal`;
+    $('#ldtxt').textContent = total > 1 ? `${done} / ${total} ${loaderUnit}` : '';
   }
-  function hideLoader() { clearInterval(tipT); const el = $('#loader'); if (el) el.remove(); document.body.classList.remove('no-scroll'); }
+  function hideLoader() { loaderUnit = 'soal'; loaderTitle = 'Ancha sedang menyusun soal…'; clearInterval(tipT); const el = $('#loader'); if (el) el.remove(); document.body.classList.remove('no-scroll'); }
 
   async function generateAll(mode) {
     const sp = E.spec;
@@ -491,11 +571,115 @@ ${ex.join(',\n')}
     setTimeout(() => $('#qsec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     if (!err) toast(`${out.length} soal siap ✨ Silakan diperiksa`, 'ok');
   }
-  function errorSheet(msg, partial) {
-    A.openSheet(`<div class="sheet-center">${mascot('sad', 72)}<h3>Gagal membuat soal</h3><p class="muted small">${esc(msg)}</p>
-      ${partial ? `<p class="small"><b>${partial} soal</b> yang sudah jadi tetap disimpan.</p>` : ''}
+  function errorSheet(msg, partial, unit = 'soal') {
+    A.openSheet(`<div class="sheet-center">${mascot('sad', 72)}<h3>Gagal membuat ${unit}</h3><p class="muted small">${esc(msg)}</p>
+      ${partial ? `<p class="small"><b>${partial} ${unit}</b> yang sudah jadi tetap disimpan.</p>` : ''}
       <div class="row gap"><button class="btn btn-soft grow" data-close>Tutup</button><button class="btn btn-primary grow" data-close id="toSet">Cek pengaturan</button></div></div>`)
       .querySelector('#toSet').addEventListener('click', () => goTab('settings'));
+  }
+
+  /* ---------- AI: ringkasan materi & flashcard ---------- */
+  function studyContext() {
+    const sp = E.spec;
+    return `TOPIK / MATA PELAJARAN: ${E.subject.trim() || '(ikuti kisi-kisi)'}
+JENJANG / PESERTA: ${E.level || 'umum'}
+
+KISI-KISI / INSTRUKSI DARI PEMBUAT:
+"""
+${(sp.prompt || '').trim() || '(tidak ada, gunakan topik di atas)'}
+"""
+${(sp.extra || '').trim() ? `\nINSTRUKSI TAMBAHAN:\n${sp.extra.trim()}\n` : ''}`;
+  }
+  const STUDY_SYSTEM = 'Kamu adalah guru berpengalaman yang menyiapkan bahan belajar persiapan ujian. Isi buatanmu akurat secara fakta dan hitungan, sesuai jenjang siswa, singkat, jelas, dan ramah anak. Jawab HANYA dengan satu objek JSON valid, tanpa markdown dan tanpa teks lain.';
+  function lessonPrompt(only) {
+    const en = E.spec.language === 'en';
+    return `${only ? 'Buat ulang SATU bagian ringkasan materi berjudul/bertopik: "' + only + '". Isinya harus lebih jelas dan contoh soalnya berbeda dari sebelumnya.' : 'Buat ringkasan materi untuk persiapan ujian dari kisi-kisi berikut.'}
+
+${studyContext()}
+BAHASA: ${en ? 'English untuk istilah, contoh soal, dan jawaban (sesuai bahasa ujian); penjelasan konsep boleh Bahasa Indonesia sederhana dengan istilah English di dalam kurung' : 'Bahasa Indonesia yang baku dan mudah dipahami siswa'}
+
+ATURAN:
+1. ${only ? 'Kembalikan tepat 1 bagian.' : 'Buat 1 bagian untuk setiap poin/topik utama kisi-kisi (gabungkan poin yang sangat mirip). Paling banyak 10 bagian.'}
+2. Tiap bagian berisi: "title" (judul singkat), "summary" (1–2 kalimat inti), "points" (3–6 poin penting, kalimat pendek), "example" (satu contoh soal khas ujian dengan "question", "steps" berisi 2–5 langkah penyelesaian, dan "answer"), "tip" (satu jebakan atau kesalahan yang sering terjadi; boleh "").
+3. "tool" diisi salah satu peraga ini HANYA jika cocok dengan isi bagian: "sudut" (jenis/besar sudut, sudut pada garis lurus), "luas" (luas & keliling persegi, persegi panjang, bangun gabungan L), "jam" (lama waktu/durasi, jam mulai & selesai), "prima" (bilangan prima, komposit, faktor). Selain itu isi "".
+4. Periksa ulang setiap angka dan hitungan. Jangan memakai markdown, tanda bintang, atau emoji.
+
+FORMAT OUTPUT:
+{"sections":[{"title":"…","summary":"…","points":["…","…"],"example":{"question":"…","steps":["…","…"],"answer":"…"},"tip":"…","tool":""}]}`;
+  }
+  function cardsPrompt(n, avoid) {
+    const en = E.spec.language === 'en';
+    return `Buat tepat ${n} flashcard untuk membantu siswa menghafal materi ujian.
+
+${studyContext()}
+ATURAN:
+1. "front" = istilah, pertanyaan singkat, atau rumus yang ditanya (maks. 12 kata). "back" = jawaban, arti, atau definisi singkat (maks. 25 kata). "example" = contoh pemakaian singkat (boleh "").
+2. Pilih hal yang memang perlu dihafal: istilah, definisi, rumus, kosakata, konversi satuan, fakta kunci. Sebarkan ke semua poin kisi-kisi dan jangan ada yang sama.
+3. ${en ? 'Ujian berbahasa Inggris: tulis "front" dalam English. "back" boleh Bahasa Indonesia (arti/penjelasan) atau English (jawaban singkat).' : 'Gunakan Bahasa Indonesia, kecuali untuk istilah asing yang memang perlu dihafal.'} Isi "frontLang" dan "backLang" dengan "en" atau "id" sesuai bahasa teksnya.
+4. Periksa ulang setiap fakta dan angka. Jangan memakai markdown.
+${avoid.length ? `\nKARTU BERIKUT SUDAH ADA, jangan diulang:\n${avoid.slice(-60).map(x => '- ' + x).join('\n')}\n` : ''}
+FORMAT OUTPUT:
+{"cards":[{"front":"…","back":"…","example":"…","frontLang":"${en ? 'en' : 'id'}","backLang":"id"}]}`;
+  }
+  function needAI() {
+    if (!E.spec.prompt.trim() && !E.subject.trim()) { toast('Isi topik atau kisi-kisi dulu, ya', 'error'); $('[data-k="spec.prompt"]')?.focus(); return false; }
+    if (!ST.keys[ST.provider]) { toast('Masukkan API key dulu di Pengaturan', 'error'); goTab('settings'); return false; }
+    return true;
+  }
+  async function generateLesson() {
+    if (!needAI()) return;
+    if (E.lesson.length && !(await A.confirmSheet({ title: 'Ganti ringkasan materi?', text: `${E.lesson.length} bagian yang ada akan diganti hasil baru.`, ok: 'Ganti' }))) return;
+    U.ctrl = new AbortController();
+    loaderUnit = ''; loaderTitle = 'Ancha sedang menulis ringkasan materi…'; showLoader(0, 1);
+    try {
+      const data = parseJSON(await callAI(STUDY_SYSTEM, lessonPrompt(), U.ctrl.signal));
+      const got = A.normalizeLesson(data.sections || data.lesson || data);
+      if (!got.length) throw new Error('AI tidak menghasilkan materi yang valid. Coba lagi.');
+      E.lesson = got.map(m => ({ ...m, id: A.uid('m') }));
+      persist(); hideLoader(); U.ctrl = null; refreshStudy();
+      $('#lsec')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast(`${got.length} bagian materi siap ✨ Silakan diperiksa`, 'ok');
+    } catch (e) {
+      hideLoader(); U.ctrl = null;
+      if (e.name === 'AbortError') toast('Dibatalkan'); else errorSheet(e.message, 0, 'materi');
+    }
+  }
+  async function regenSection(id) {
+    const m = lById(id); if (!m || !needAI()) return;
+    U.busyL = id; refreshStudy();
+    try {
+      const data = parseJSON(await callAI(STUDY_SYSTEM, lessonPrompt(m.title || 'bagian baru')));
+      const got = A.normalizeLesson(data.sections || data.lesson || data);
+      if (!got.length) throw new Error('AI tidak menghasilkan materi yang valid. Coba lagi.');
+      const i = E.lesson.findIndex(x => x.id === id);
+      if (i >= 0) E.lesson[i] = { ...got[0], id };
+      persist(); toast('Bagian materi diganti ✓', 'ok');
+    } catch (e) { toast(e.message, 'error'); }
+    U.busyL = null; refreshStudy();
+  }
+  async function generateCards() {
+    if (!needAI()) return;
+    const n = A.clamp(parseInt(E.spec.cardCount, 10) || 15, 5, 40); E.spec.cardCount = n;
+    U.ctrl = new AbortController();
+    loaderUnit = 'kartu'; loaderTitle = 'Ancha sedang membuat flashcard…'; showLoader(0, n);
+    const out = []; let err = null;
+    try {
+      const have = () => [...E.cards.map(c => c.front), ...out.map(c => c.front)];
+      for (let tries = 0; out.length < n && tries < 3; tries++) {
+        const want = Math.min(20, n - out.length);
+        const data = parseJSON(await callAI(STUDY_SYSTEM, cardsPrompt(want, have()), U.ctrl.signal));
+        const seen = new Set(have().map(f => f.toLowerCase().trim()));
+        A.normalizeCards(data.cards || data).forEach(c => { const k = c.front.toLowerCase().trim(); if (!seen.has(k) && out.length < n) { seen.add(k); out.push({ ...c, id: A.uid('f') }); } });
+        showLoader(out.length, n);
+      }
+    } catch (e) { err = e; }
+    hideLoader(); U.ctrl = null;
+    if (err && err.name === 'AbortError') toast(out.length ? `Dibatalkan, ${out.length} kartu tetap disimpan` : 'Dibatalkan');
+    else if (err) errorSheet(err.message, out.length, 'kartu');
+    if (!out.length) return;
+    E.cards = [...E.cards, ...out];
+    persist(); refreshStudy();
+    if (!err) toast(`${out.length} flashcard siap ✨`, 'ok');
   }
 
   async function regenOne(id) {
@@ -574,17 +758,18 @@ ${ex.join(',\n')}
       id: E.id, title: (E.title.trim() || autoTitle() || 'Latihan'), subject: E.subject.trim(), level: E.level,
       description: E.description.trim(), emoji: E.emoji || '📘', theme: E.theme, active: E.active, expiresAt: E.expiresAt,
       createdAt: E.createdAt, updatedAt: E.updatedAt || new Date().toISOString(), publishedAt: new Date().toISOString(),
-      spec: E.spec, scoring: E.scoring, reward: E.reward, questions
+      spec: E.spec, scoring: E.scoring, reward: E.reward, questions,
+      lesson: cleanLesson(), cards: cleanCards()
     };
     return { quiz: q, skipped: E.questions.length - questions.length };
   }
 
   async function openPublish() {
     const { quiz, skipped } = exportQuiz();
-    if (!quiz.questions.length) { toast('Belum ada soal yang lengkap', 'error'); return; }
+    if (!quiz.questions.length && !quiz.lesson.length && !quiz.cards.length) { toast('Belum ada soal, materi, atau flashcard yang lengkap', 'error'); return; }
     if (skipped && !(await A.confirmSheet({ title: `${skipped} soal belum lengkap`, text: 'Soal yang belum lengkap akan dilewati saat diterbitkan. Lanjutkan?', ok: 'Lanjutkan' }))) return;
     const hasTok = !!ST.gh.token.trim();
-    const s = A.openSheet(`<h3 style="margin-bottom:4px">Bagikan ke siswa</h3><p class="muted small" style="margin-bottom:14px">“${esc(quiz.title)}” · ${quiz.questions.length} soal</p>
+    const s = A.openSheet(`<h3 style="margin-bottom:4px">Bagikan ke siswa</h3><p class="muted small" style="margin-bottom:14px">“${esc(quiz.title)}”: ${[quiz.questions.length ? quiz.questions.length + ' soal' : '', quiz.lesson.length ? quiz.lesson.length + ' bagian materi' : '', quiz.cards.length ? quiz.cards.length + ' flashcard' : ''].filter(Boolean).join(', ')}</p>
       <div style="display:grid;gap:10px">
         <button class="pub-opt" data-pub="site"><span class="pi">🌐</span><div><b>Terbitkan ke portal</b><span>${hasTok ? `Muncul di daftar latihan · link pendek` : 'Perlu token GitHub di Pengaturan'}</span></div></button>
         <button class="pub-opt" data-pub="direct"><span class="pi">🔗</span><div><b>Salin link langsung</b><span>Tanpa terbit — soal tersimpan di dalam link (link panjang)</span></div></button>
@@ -678,11 +863,11 @@ ${ex.join(',\n')}
       else badges.push('<span class="pill mint">● Terbit</span>');
       if (it.draft && q.updatedAt && r.publishedAt && q.updatedAt > r.publishedAt) badges.push('<span class="pill brand">Ada perubahan belum terbit</span>');
     } else badges.push('<span class="pill">Draf</span>');
-    const count = (q.questions || []).length;
+    const count = (q.questions || []).length, lc = (q.lesson || []).length, cc = (q.cards || []).length;
     return `<div class="qz-row t-${esc(q.theme || 'lavender')}" data-id="${esc(q.id)}">
       <div class="qc-emoji">${esc(q.emoji || '📘')}</div>
       <div class="grow" style="min-width:0"><h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.title || '(tanpa judul)')}</h3>
-        <div class="row">${badges.join('')}<span class="pill">${count} soal</span>${q.expiresAt ? `<span class="pill">s/d ${esc(A.fmtDate(q.expiresAt))}</span>` : ''}</div></div>
+        <div class="row">${badges.join('')}<span class="pill">${count} soal</span>${lc ? `<span class="pill">${lc} materi</span>` : ''}${cc ? `<span class="pill">${cc} kartu</span>` : ''}${q.expiresAt ? `<span class="pill">s/d ${esc(A.fmtDate(q.expiresAt))}</span>` : ''}</div></div>
       <div class="qz-actions">
         <button class="btn btn-ghost btn-icon sm" data-act="l-edit" title="Edit" aria-label="Edit">${icon('edit', 'sm')}</button>
         <button class="btn btn-ghost btn-icon sm" data-act="l-link" title="Salin link" aria-label="Salin link">${icon('link', 'sm')}</button>
@@ -814,6 +999,19 @@ ${ex.join(',\n')}
       t[el.dataset.tf] = el.dataset.tf === 'min' ? A.clamp(Number(el.value) || 0, 0, 100) : el.value;
       persist(); return;
     }
+    const li = el.closest('[data-lid]');
+    if (li && el.dataset.lf) {
+      const m = lById(li.dataset.lid); if (!m) return;
+      const f = el.dataset.lf, v = el.value;
+      if (f === 'points') m.points = v.split('\n').map(x => x.trim()).filter(Boolean);
+      else if (f.startsWith('ex.')) { m.example = m.example || { question: '', steps: [], answer: '' }; const k = f.slice(3); m.example[k] = k === 'steps' ? v.split('\n').map(x => x.trim()).filter(Boolean) : v; }
+      else m[f] = v;
+      persist();
+      if (f === 'title') { const h = li.querySelector('.li-head b'); if (h) h.textContent = v || '(judul kosong)'; }
+      return;
+    }
+    const fr = el.closest('[data-fid]');
+    if (fr && el.dataset.ff) { const c = fById(fr.dataset.fid); if (c) { c[el.dataset.ff] = el.value; persist(); } return; }
     const qi = el.closest('[data-qid]');
     if (qi) {
       const q = qById(qi.dataset.qid); if (!q) return;
@@ -857,6 +1055,17 @@ ${ex.join(',\n')}
         s.addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (b) { A.closeSheet(); generateAll(b.dataset.m); } });
         break;
       }
+      case 'gen-lesson': generateLesson(); break;
+      case 'gen-cards': generateCards(); break;
+      case 'l-add': { const m = { id: A.uid('m'), title: '', summary: '', points: [], example: null, tip: '', tool: '' }; E.lesson.push(m); U.editL = m.id; persist(); refreshStudy(); setTimeout(() => $(`[data-lid="${m.id}"] [data-lf="title"]`)?.focus(), 40); break; }
+      case 'l-edit': { const id = el.closest('[data-lid]').dataset.lid; U.editL = U.editL === id ? null : id; refreshStudy(); break; }
+      case 'l-regen': regenSection(el.closest('[data-lid]').dataset.lid); break;
+      case 'l-up': { const id = el.closest('[data-lid]').dataset.lid, i = E.lesson.findIndex(x => x.id === id); if (i > 0) { [E.lesson[i - 1], E.lesson[i]] = [E.lesson[i], E.lesson[i - 1]]; persist(); refreshStudy(); } break; }
+      case 'l-del': { const id = el.closest('[data-lid]').dataset.lid; E.lesson = E.lesson.filter(x => x.id !== id); persist(); refreshStudy(); toast('Bagian dihapus'); break; }
+      case 'fc-add': { const c = { id: A.uid('f'), front: '', back: '', example: '', frontLang: '', backLang: '' }; E.cards.push(c); persist(); refreshStudy(); setTimeout(() => $(`[data-fid="${c.id}"] [data-ff="front"]`)?.focus(), 40); break; }
+      case 'fc-del': { const id = el.closest('[data-fid]').dataset.fid; E.cards = E.cards.filter(x => x.id !== id); persist(); refreshStudy(); break; }
+      case 'fc-clear': if (await A.confirmSheet({ title: 'Kosongkan semua flashcard?', ok: 'Kosongkan', danger: true, mood: 'sad' })) { E.cards = []; persist(); refreshStudy(); } break;
+      case 'fc-step': { const v = A.clamp((parseInt(E.spec.cardCount, 10) || 15) + +el.dataset.d, 5, 40); E.spec.cardCount = v; persist(); const inp = $('[data-k="spec.cardCount"]'); if (inp) inp.value = v; break; }
       case 'q-edit': U.editQ = U.editQ === q.id ? null : q.id; refreshQList(); if (U.editQ) setTimeout(() => $(`[data-qid="${q.id}"] [data-qf="question"]`)?.focus(), 30); break;
       case 'q-regen': regenOne(q.id); break;
       case 'q-up': { const i = E.questions.indexOf(q); if (i > 0) { [E.questions[i - 1], E.questions[i]] = [E.questions[i], E.questions[i - 1]]; persist(); refreshQList(); } break; }
@@ -878,7 +1087,7 @@ ${ex.join(',\n')}
       case 'theme': E.theme = el.dataset.v; persist(); render(); break;
       case 'new':
         if (hasContent(E) && !(await A.confirmSheet({ title: 'Buat latihan baru?', text: 'Latihan sekarang tetap tersimpan di “Kuis saya”.', ok: 'Buat baru' }))) return;
-        E = blankQuiz(); U.editQ = null; LS.del('ancha.cur'); U.tab = 'create'; render(); window.scrollTo({ top: 0 }); break;
+        E = blankQuiz(); U.editQ = null; U.editL = null; LS.del('ancha.cur'); U.tab = 'create'; render(); window.scrollTo({ top: 0 }); break;
       case 'publish': openPublish(); break;
       case 'reload-list': loadList(); break;
       case 'l-edit': case 'l-link': case 'l-toggle': case 'l-dup': case 'l-del': listAction(act, el.closest('[data-id]').dataset.id); break;

@@ -1,6 +1,6 @@
 # Ancha · Portal Latihan Soal
 
-Portal latihan soal untuk HP & tablet. Soal dibuat otomatis oleh AI dari kisi-kisi/prompt lewat CMS.
+Portal belajar & latihan soal untuk HP & tablet. Dari satu kisi-kisi, AI di CMS membuat **ringkasan materi**, **flashcard**, dan **soal latihan**. Siswa belajar berurutan: baca ringkasan → hafalkan flashcard → kerjakan latihan. Ada juga **peraga interaktif** (sudut, luas & keliling, jam & durasi, bilangan prima) dan tombol **dengarkan** (suara browser) untuk materi, kartu, dan soal.
 
 - **Portal siswa:** `https://tithodr.github.io/ancha/`
 - **CMS (pembuat soal):** `https://tithodr.github.io/ancha/admin.html`
@@ -46,6 +46,7 @@ Tempel API key, lalu klik *Tes koneksi AI*. Nama model bisa diganti kalau layana
 2. **Format soal**: jumlah soal (1–50), jenis jawaban (Pilihan Ganda, PG Kompleks, Benar/Salah, Isian Singkat; boleh campuran), jumlah pilihan, tingkat kesulitan, bahasa.
 3. Klik **Buat soal otomatis**, lalu periksa hasilnya. Tiap soal bisa diedit, dibuat ulang, dipindah, atau dihapus.
 4. *(Opsional)* **Skor & waktu**: poin benar/salah, timer per soal/total, bonus cepat, bonus streak, KKM, cek langsung/di akhir, acak soal & pilihan.
+4b. *(Opsional)* **Materi & flashcard**: klik *Buat ringkasan otomatis* dan *Buat flashcard otomatis*. Tiap bagian materi bisa diedit, dibuat ulang, atau diberi peraga interaktif.
 5. *(Opsional)* **Reward**: lencana per rentang nilai, pesan, kode hadiah, konfeti.
 6. *(Opsional)* **Tampilan & masa aktif**: ikon, warna kartu, deskripsi, tanggal berakhir.
 7. Klik **Terbitkan** dan pilih caranya:

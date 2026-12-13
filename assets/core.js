@@ -118,6 +118,41 @@
     return out;
   }
 
+  /* ---------- materi & flashcard ---------- */
+  const TOOLS = {
+    sudut: { name: 'Sudut', emoji: '📐', desc: 'Putar garis dan lihat jenis sudutnya' },
+    luas: { name: 'Luas & keliling', emoji: '🟨', desc: 'Ubah panjang & lebar persegi panjang' },
+    jam: { name: 'Jam & durasi', emoji: '⏰', desc: 'Hitung lama waktu dari jam ke jam' },
+    prima: { name: 'Bilangan prima', emoji: '🔢', desc: 'Cari prima, komposit, dan faktor' }
+  };
+  const TOOL_ALIAS = { sudut: 'sudut', angle: 'sudut', angles: 'sudut', luas: 'luas', area: 'luas', keliling: 'luas', perimeter: 'luas', jam: 'jam', time: 'jam', waktu: 'jam', clock: 'jam', durasi: 'jam', prima: 'prima', prime: 'prima', faktor: 'prima', factors: 'prima' };
+  const strList = v => (Array.isArray(v) ? v : String(v ?? '').split('\n')).map(x => String(x ?? '').replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
+  function normalizeSection(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const title = String(raw.title ?? raw.judul ?? '').trim();
+    const points = strList(raw.points ?? raw.poin ?? raw.key_points);
+    const summary = String(raw.summary ?? raw.ringkasan ?? '').trim();
+    if (!title || (!points.length && !summary)) return null;
+    const ex = raw.example ?? raw.contoh;
+    let example = null;
+    if (ex && typeof ex === 'object') {
+      const q = String(ex.question ?? ex.soal ?? '').trim();
+      if (q) example = { question: q, steps: strList(ex.steps ?? ex.langkah), answer: String(ex.answer ?? ex.jawaban ?? '').trim() };
+    }
+    const tool = TOOL_ALIAS[String(raw.tool ?? raw.peraga ?? '').toLowerCase().trim()] || '';
+    return { id: raw.id || uid('m'), title, summary, points, example, tip: String(raw.tip ?? raw.jebakan ?? '').trim(), tool };
+  }
+  function normalizeCard(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const front = String(raw.front ?? raw.depan ?? raw.term ?? '').trim();
+    const back = String(raw.back ?? raw.belakang ?? raw.definition ?? '').trim();
+    if (!front || !back) return null;
+    const lg = v => (String(v || '').toLowerCase().startsWith('en') ? 'en' : String(v || '').toLowerCase().startsWith('id') ? 'id' : '');
+    return { id: raw.id || uid('f'), front, back, example: String(raw.example ?? raw.contoh ?? '').trim(), frontLang: lg(raw.frontLang ?? raw.lang_front), backLang: lg(raw.backLang ?? raw.lang_back) };
+  }
+  const normalizeLesson = arr => (Array.isArray(arr) ? arr : (arr && arr.sections) || []).map(normalizeSection).filter(Boolean);
+  const normalizeCards = arr => (Array.isArray(arr) ? arr : []).map(normalizeCard).filter(Boolean);
+
   function normalizeQuiz(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const questions = (raw.questions || []).map(normalizeQuestion).filter(Boolean);
@@ -130,12 +165,38 @@
       active: raw.active !== false, expiresAt: raw.expiresAt || '',
       scoring: { ...DEFAULT_SCORING, ...(raw.scoring || {}) },
       reward: normalizeReward(raw.reward),
+      lesson: normalizeLesson(raw.lesson),
+      cards: normalizeCards(raw.cards),
       questions
     };
   }
 
   const isExpired = q => !!q.expiresAt && new Date(q.expiresAt + 'T23:59:59') < new Date();
-  const isActive = q => q.active !== false && q.questions.length > 0 && !isExpired(q);
+  const hasContentQ = q => q.questions.length > 0 || (q.lesson || []).length > 0 || (q.cards || []).length > 0;
+  const isActive = q => q.active !== false && hasContentQ(q) && !isExpired(q);
+
+  /* ---------- suara (Web Speech, gratis di browser) ---------- */
+  const canSpeak = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  let speakingBtn = null;
+  function speak(text, lang, btn) {
+    if (!canSpeak()) { toast('Perangkat ini belum mendukung suara'); return; }
+    const synth = window.speechSynthesis;
+    const wasMe = speakingBtn && speakingBtn === btn && synth.speaking;
+    synth.cancel();
+    if (speakingBtn) speakingBtn.classList.remove('talking');
+    speakingBtn = null;
+    if (wasMe) return;
+    const u = new SpeechSynthesisUtterance(String(text).replace(/_{2,}/g, ' blank ').replace(/\s+/g, ' ').trim());
+    u.lang = lang === 'en' ? 'en-US' : 'id-ID';
+    const pre = u.lang.slice(0, 2);
+    const voices = synth.getVoices();
+    const v = voices.find(x => x.lang && x.lang.replace('_', '-') === u.lang) || voices.find(x => x.lang && x.lang.toLowerCase().startsWith(pre));
+    if (v) u.voice = v;
+    u.rate = lang === 'en' ? .9 : 1;
+    if (btn) { btn.classList.add('talking'); speakingBtn = btn; u.onend = u.onerror = () => { btn.classList.remove('talking'); if (speakingBtn === btn) speakingBtn = null; }; }
+    synth.speak(u);
+  }
+  const stopSpeak = () => { if (canSpeak()) window.speechSynthesis.cancel(); if (speakingBtn) speakingBtn.classList.remove('talking'); speakingBtn = null; };
 
   /* ---------- pemeriksaan jawaban ---------- */
   function parseNum(s) {
@@ -367,6 +428,17 @@
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
     power: '<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M12 2v10"/>',
     dup: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
+    shapes: '<path d="M8.5 3 3 12h11z"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><circle cx="7.5" cy="17.5" r="3.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    menu: '<path d="M4 7h16M8 12h12M4 17h16"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/>',
+    cards: '<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
     flame: '<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-3 5-3 8 0 4 4 7 8 7Z"/>'
   };
   const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -376,6 +448,7 @@
     TYPES, THEMES, LEVELS, DIFFS, DEFAULT_SCORING, DEFAULT_REWARD,
     normalizeQuestion, normalizeQuiz, normalizeReward, isActive, isExpired,
     checkAnswer, describe, matchText,
+    TOOLS, normalizeLesson, normalizeCards, normalizeSection, normalizeCard, hasContentQ, speak, stopSpeak, canSpeak,
     utf8ToB64, b64ToUtf8, packQuiz, unpackQuiz,
     fmtClock, fmtDur, fmtDate, timerLabel,
     mascot, toast, openSheet, closeSheet, confirmSheet, copyText, confetti
