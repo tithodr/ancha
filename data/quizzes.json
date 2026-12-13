@@ -1,6 +1,601 @@
 {
-  "updatedAt": "2026-12-13T04:20:03.420Z",
+  "updatedAt": "2026-12-13T08:19:45.157Z",
   "quizzes": [
+    {
+      "id": "kevdstjet",
+      "title": "Math",
+      "subject": "Math",
+      "level": "SD Kelas 4–6",
+      "description": "",
+      "emoji": "📘",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-13T07:54:21.125Z",
+      "updatedAt": "2026-12-13T08:19:11.410Z",
+      "publishedAt": "2026-12-13T08:19:41.840Z",
+      "spec": {
+        "prompt": "Mathematics Grade 5 – ASAS 1 Review (Al Azhar 27 Islamic Primary School style)\nBuat soal yang mirip gaya dan tingkat kesulitannya dengan lembar latihan ASAS 1 Math kelas 5. Gunakan konteks sehari-hari dan nama tokoh yang akrab bagi siswa (misalnya Upin, Ipin, Reiko, Nadia, Rafi, Mr. Zaenal, Mr. Fatih, Inara).\n\nKISI-KISI\n1. Triangles: classify triangles by sides/angles (scalene, isosceles, equilateral; equilateral = 3 angles of 60°).\n2. Types of angles: acute (<90°), right (90°), obtuse (90°–180°), straight (180°), reflex (>180° and <360°); ordering angles from greatest to smallest.\n3. Angles on a straight line: sum = 180°; find the missing angle (e.g. 46° + y + 59° = 180°) and name its type.\n4. Area & perimeter of rectangles and squares: find area, perimeter, a missing length from area (e.g. area 96 m², width 8 m → length), compare two shapes (same perimeter, different area).\n5. Compound/L-shaped figures: total area from two rectangles, total outer perimeter, missing side length.\n6. Prime & composite numbers: definitions, 1 is neither, smallest prime, prime between two numbers (riddle style), list/count factors (e.g. 28, 36), correct a student's wrong claim (e.g. 33 and 39 are not prime).\n7. Divisibility by 4: rule of the last two digits; choose which numbers in a list are divisible by 4.\n8. Decimals: place value (tenths, hundredths), value of a digit, ordering decimals (e.g. running times 2.34, 1.08, 2.4, 1.85 minutes), decomposing money (e.g. $74.65 = $50 + $24 + $0.65).\n9. Order of operations: multiplication/division before addition/subtraction, brackets first (e.g. 25 − 4 × 3; 70 − (12 + 8) ÷ 5 × 2 + 4).\n10. Laws of addition: commutative and associative.\n11. Time: duration between two times (timetables, bus/cinema schedules), finding start or end time from duration, converting hours ↔ minutes (incl. 0.5 hours), elapsed seconds, seconds → milliseconds (7.4 s = 7,400 ms).\n\nATURAN PENTING\n- Portal tidak bisa menampilkan gambar. Kalau soal butuh gambar (sudut, bangun L, jam), jelaskan ukurannya lengkap dalam kalimat, misalnya \"An L-shape is made of a rectangle 10 m × 6 m and a rectangle 7 m × 5 m…\".\n- Soal isian hanya boleh punya SATU titik-titik/jawaban. Soal di lembar asli yang punya beberapa titik-titik dipecah menjadi beberapa soal terpisah.\n- Jawaban isian harus pendek (angka atau 1–2 kata). Untuk angka, tulis angkanya saja tanpa satuan di kunci utama, lalu tambahkan variasi dengan satuan (contoh: \"32\", \"32 m\").\n- Untuk jawaban waktu, terima variasi \"10:50\", \"10.50\", dan \"10:50 am\" bila sesuai.\n- Untuk soal urutan (ordering), pakai pilihan ganda supaya siswa memilih urutan yang benar.\n- Pembahasan menunjukkan langkah hitung singkat dan jelas, sesuai anak kelas 5.\n- Pastikan semua angka dan kunci jawaban benar; cek ulang setiap perhitungan.",
+        "count": 40,
+        "types": [
+          "pg",
+          "isian"
+        ],
+        "optionCount": 4,
+        "difficulty": "sulit",
+        "language": "en",
+        "explanation": true,
+        "extra": ""
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "sv1quwtd9",
+          "type": "pg",
+          "question": "Mr. Fatih draws a triangle on the board with angle measurements of 35° and 55°. Rafi wants to classify this triangle by both its angles and its sides. Which of the following is the correct classification?",
+          "explanation": "The third angle is 180° − (35° + 55°) = 90°, making it a right-angled triangle. Because all three angles (35°, 55°, 90°) are different, all sides have different lengths, so it is also a scalene triangle.",
+          "difficulty": "sulit",
+          "options": [
+            "Acute-angled scalene triangle",
+            "Right-angled isosceles triangle",
+            "Right-angled scalene triangle",
+            "Obtuse-angled scalene triangle"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s2qbi8td9",
+          "type": "pg",
+          "question": "During a physical education sprint trial, Nadia, Reiko, Inara, and Rafi recorded their running times in minutes: Nadia took 2.34 minutes, Reiko took 2.09 minutes, Inara took 2.4 minutes, and Rafi took 2.15 minutes. Which option lists the students in order from the fastest runner to the slowest runner?",
+          "explanation": "The fastest runner has the smallest time. Comparing the decimals gives 2.09 < 2.15 < 2.34 < 2.40, which corresponds to Reiko, Rafi, Nadia, and Inara.",
+          "difficulty": "sulit",
+          "options": [
+            "Reiko, Rafi, Nadia, Inara",
+            "Inara, Nadia, Rafi, Reiko",
+            "Reiko, Nadia, Rafi, Inara",
+            "Rafi, Reiko, Inara, Nadia"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sjxbnltd9",
+          "type": "pg",
+          "question": "Upin claims that all odd numbers greater than 1 are prime numbers, citing 27, 33, 39, and 51 as examples. Ipin argues that Upin's claim is incorrect. Which explanation best supports Ipin's argument?",
+          "explanation": "A prime number has only two distinct factors: 1 and itself. Since 27, 33, 39, and 51 are all divisible by 3, they have more than two factors and are composite numbers.",
+          "difficulty": "sulit",
+          "options": [
+            "Prime numbers must always end with 1, 3, or 7.",
+            "All four numbers have more than two factors because each is divisible by 3, making them composite.",
+            "Odd numbers can never be prime numbers.",
+            "Only even numbers can be composite numbers."
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s48cy2td9",
+          "type": "pg",
+          "question": "Mr. Zaenal sets a 4-digit secret code 573B for the school locker. The code must be divisible by 4. Which digit can replace B so that the code is divisible by 4?",
+          "explanation": "A number is divisible by 4 if its last two digits form a number divisible by 4. Replacing B with 2 gives 32, which is divisible by 4 (32 ÷ 4 = 8).",
+          "difficulty": "sulit",
+          "options": [
+            "4",
+            "0",
+            "8",
+            "2"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sxo2yktd9",
+          "type": "pg",
+          "question": "Inara solves a mathematical challenge on the board: 84 − (15 + 9) ÷ 6 × 4 + 8. What is the correct result of this calculation?",
+          "explanation": "Following the order of operations: calculate inside brackets first (15 + 9 = 24), then division and multiplication from left to right (24 ÷ 6 = 4, then 4 × 4 = 16), and finally subtraction and addition from left to right (84 − 16 + 8 = 76).",
+          "difficulty": "sulit",
+          "options": [
+            "76",
+            "48",
+            "64",
+            "92"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "s2l3phtd9",
+          "type": "isian",
+          "question": "Two adjacent angles, Angle A and Angle B, lie on a straight line. Angle A is three times as large as Angle B. What is the size of the smaller angle, Angle B, in degrees?",
+          "explanation": "Angles on a straight line add up to 180°. Since Angle A = 3 × Angle B, together they make 4 equal parts (180° ÷ 4 = 45°).",
+          "difficulty": "sulit",
+          "answer": [
+            "45",
+            "45°",
+            "45 degrees"
+          ]
+        },
+        {
+          "id": "s302zitd9",
+          "type": "isian",
+          "question": "Mr. Zaenal has two plots of land. Plot X is a square with an area of 64 m². Plot Y is a rectangular plot that has the same perimeter as Plot X. If Plot Y has a width of 6 m, find the area of Plot Y in square meters.",
+          "explanation": "Square X has side length √64 = 8 m, so its perimeter is 4 × 8 = 32 m. Plot Y has the same perimeter, so length + width = 32 ÷ 2 = 16 m, making its length 16 − 6 = 10 m. The area of Plot Y is 10 × 6 = 60 m².",
+          "difficulty": "sulit",
+          "answer": [
+            "60",
+            "60 m²",
+            "60 sq m",
+            "60 square meters"
+          ]
+        },
+        {
+          "id": "s3mbj3td9",
+          "type": "isian",
+          "question": "An L-shaped garden is formed by cutting a rectangular corner measuring 4 m by 3 m out of a larger rectangular plot measuring 12 m by 9 m. What is the total perimeter of this L-shaped garden in meters?",
+          "explanation": "Cutting an inner rectangular corner leaves the total outer perimeter unchanged because the new indented edges equal the removed outer edges. The perimeter is 2 × (12 + 9) = 42 m.",
+          "difficulty": "sulit",
+          "answer": [
+            "42",
+            "42 m",
+            "42 meters"
+          ]
+        },
+        {
+          "id": "sn1jkttd9",
+          "type": "isian",
+          "question": "A science documentary film at the cinema starts at 13:45. The film runs for 1 hour and 50 minutes, followed immediately by a 25-minute question-and-answer session. At what time does the entire event end?",
+          "explanation": "Total duration is 1 hour 50 minutes + 25 minutes = 2 hours 15 minutes. Adding 2 hours 15 minutes to 13:45 results in 16:00.",
+          "difficulty": "sulit",
+          "answer": [
+            "16:00",
+            "16.00",
+            "4:00 pm",
+            "4.00 pm",
+            "4:00 PM"
+          ]
+        },
+        {
+          "id": "sibtmytd9",
+          "type": "isian",
+          "question": "I am a 2-digit prime number between 60 and 80. The sum of my tens digit and ones digit is 10. What number am I?",
+          "explanation": "The prime numbers between 60 and 80 are 61, 67, 71, 73, and 79. Among these, only 73 has digits that sum to 10 (7 + 3 = 10).",
+          "difficulty": "sulit",
+          "answer": [
+            "73"
+          ]
+        },
+        {
+          "id": "sghyh93r3",
+          "type": "pg",
+          "question": "Mr. Fatih asks Reiko to arrange four different angles in order from greatest to smallest: Angle P = 215°, Angle Q = a straight angle, Angle R = 95°, and Angle S = an acute angle of 48°. Which of the following is the correct order?",
+          "explanation": "Angle P is a reflex angle (215°), Angle Q is a straight angle (180°), Angle R is an obtuse angle (95°), and Angle S is acute (48°). Arranged from greatest to smallest, the order is P, Q, R, S.",
+          "difficulty": "sulit",
+          "options": [
+            "Angle P, Angle Q, Angle R, Angle S",
+            "Angle Q, Angle P, Angle R, Angle S",
+            "Angle P, Angle R, Angle Q, Angle S",
+            "Angle S, Angle R, Angle Q, Angle P"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sk6szv3r3",
+          "type": "pg",
+          "question": "Nadia has four number cards: 3,428, 5,114, 7,236, and 8,050. She wants to group only the numbers that are divisible by 4. Which pair of numbers should Nadia choose?",
+          "explanation": "A number is divisible by 4 if its last two digits form a number divisible by 4. For 3,428 (28 ÷ 4 = 7) and 7,236 (36 ÷ 4 = 9), both are divisible by 4, whereas 14 and 50 are not.",
+          "difficulty": "sulit",
+          "options": [
+            "5,114 and 8,050",
+            "3,428 and 7,236",
+            "3,428 and 8,050",
+            "5,114 and 7,236"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sw28yo3r3",
+          "type": "pg",
+          "question": "Rafi decomposes the decimal number 84.35 by its place values as: 84.35 = 80 + 4 + (3 × p) + (5 × q). Which values of p and q make his equation correct?",
+          "explanation": "In 84.35, the digit 3 is in the tenths place (3 × 0.1 = 0.3) and the digit 5 is in the hundredths place (5 × 0.01 = 0.05). Thus, p = 0.1 and q = 0.01.",
+          "difficulty": "sulit",
+          "options": [
+            "p = 10 and q = 100",
+            "p = 0.01 and q = 0.1",
+            "p = 0.1 and q = 0.01",
+            "p = 1 and q = 0.1"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sp2vm23r3",
+          "type": "pg",
+          "question": "Mr. Zaenal demonstrates a mental math strategy on the board:\n(47 + 89) + 53 = (89 + 47) + 53 = 89 + (47 + 53) = 89 + 100 = 189.\nWhich addition properties did Mr. Zaenal apply in order?",
+          "explanation": "Changing (47 + 89) to (89 + 47) reorders the addends using the commutative property. Then regrouping to 89 + (47 + 53) uses the associative property.",
+          "difficulty": "sulit",
+          "options": [
+            "Associative property first, then distributive property",
+            "Distributive property first, then commutative property",
+            "Only the associative property",
+            "Commutative property first, then associative property"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "s9iizk3r3",
+          "type": "pg",
+          "question": "In triangle XYZ, the measure of angle X is 60° and the measure of angle Y is 60°. Which statement is completely correct about triangle XYZ?",
+          "explanation": "The sum of angles in a triangle is 180°, so angle Z = 180° − (60° + 60°) = 60°. Since all three angles are 60°, it is an equilateral triangle with three equal sides.",
+          "difficulty": "sulit",
+          "options": [
+            "It is an acute isosceles triangle with only two equal sides.",
+            "It is an equilateral triangle and all three sides are equal in length.",
+            "It is a scalene triangle because the third angle cannot be determined.",
+            "It is an obtuse triangle with one angle measuring 120°."
+          ],
+          "answer": 1
+        },
+        {
+          "id": "shlpti3r3",
+          "type": "isian",
+          "question": "Three adjacent angles lie on a straight line: an angle of 52°, an unknown angle k, and an angle of 63°. What is the size of angle k in degrees?",
+          "explanation": "Angles on a straight line sum to 180°. Therefore, angle k = 180° − (52° + 63°) = 180° − 115° = 65°.",
+          "difficulty": "sulit",
+          "answer": [
+            "65",
+            "65°",
+            "65 degrees"
+          ]
+        },
+        {
+          "id": "sqassn3r3",
+          "type": "isian",
+          "question": "Upin is designing a rectangular banner that has an area of 108 m² and a width of 9 m. What is the perimeter of the banner in meters?",
+          "explanation": "Length = Area ÷ Width = 108 ÷ 9 = 12 m. Perimeter = 2 × (Length + Width) = 2 × (12 + 9) = 2 × 21 = 42 m.",
+          "difficulty": "sulit",
+          "answer": [
+            "42",
+            "42 m",
+            "42 meters"
+          ]
+        },
+        {
+          "id": "svt69l3r3",
+          "type": "isian",
+          "question": "An L-shaped room is formed by combining two rectangles without overlapping. Rectangle A measures 8 m by 5 m, and Rectangle B measures 6 m by 4 m. What is the total area of the room in square meters?",
+          "explanation": "Area of Rectangle A = 8 × 5 = 40 m². Area of Rectangle B = 6 × 4 = 24 m². Total area = 40 + 24 = 64 m².",
+          "difficulty": "sulit",
+          "answer": [
+            "64",
+            "64 m²",
+            "64 sq m"
+          ]
+        },
+        {
+          "id": "spob993r3",
+          "type": "isian",
+          "question": "Mr. Fatih asks Ipin to list all the positive factors of the composite number 36. How many factors does the number 36 have in total?",
+          "explanation": "The factors of 36 are 1, 2, 3, 4, 6, 9, 12, 18, and 36. In total, there are 9 factors.",
+          "difficulty": "sulit",
+          "answer": [
+            "9",
+            "nine"
+          ]
+        },
+        {
+          "id": "s6rqvn3r3",
+          "type": "isian",
+          "question": "During a robotics race, Rafi's robot completed the track in 8.3 seconds. How many milliseconds did the robot take to complete the track?",
+          "explanation": "Since 1 second = 1,000 milliseconds, 8.3 seconds = 8.3 × 1,000 = 8,300 milliseconds.",
+          "difficulty": "sulit",
+          "answer": [
+            "8300",
+            "8,300",
+            "8300 ms",
+            "8,300 ms"
+          ]
+        },
+        {
+          "id": "sklr69fgt",
+          "type": "pg",
+          "question": "Upin and Ipin take a train from Jakarta to Bandung. The train departs at 08:35. It travels for 2 hours and 45 minutes, then stops for a 15-minute maintenance check, and finally travels for another 0.5 hours to reach the destination. What time does the train arrive?",
+          "explanation": "08:35 + 2 hours 45 minutes = 11:20. Adding 15 minutes gives 11:35, and adding 0.5 hours (30 minutes) gives 12:05.",
+          "difficulty": "sulit",
+          "options": [
+            "11:55",
+            "12:05",
+            "12:15",
+            "12:25"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sp1edufgt",
+          "type": "pg",
+          "question": "Inara is analyzing a diagram where three adjacent angles lie on a straight line: Angle P, Angle Q, and Angle R. Angle P is twice as large as Angle Q, and Angle R measures 48°. What type of angle is Angle P?",
+          "explanation": "The sum of angles on a straight line is 180°, so Angle P + Angle Q = 180° − 48° = 132°. Since P = 2Q, 3Q = 132°, which gives Q = 44° and P = 88°. An angle measuring 88° is less than 90°, making it an acute angle.",
+          "difficulty": "sulit",
+          "options": [
+            "Right angle",
+            "Obtuse angle",
+            "Acute angle",
+            "Reflex angle"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s71q28fgt",
+          "type": "pg",
+          "question": "Mr. Zaenal writes four mathematical statements on the board:\n(1) A number is divisible by 4 if the sum of all its digits is divisible by 4.\n(2) The smallest prime number is an even number.\n(3) Every composite number has at least 3 distinct factors.\n(4) The number 1 is a prime number because it can only be divided by 1.\n\nWhich two statements are completely correct?",
+          "explanation": "Statement 2 is true because 2 is the smallest prime and even. Statement 3 is true by definition of composite numbers. Statement 1 is false (divisibility by 4 depends on the last two digits), and Statement 4 is false (1 is neither prime nor composite).",
+          "difficulty": "sulit",
+          "options": [
+            "Statements 1 and 2",
+            "Statements 2 and 3",
+            "Statements 3 and 4",
+            "Statements 1 and 4"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sbv4g6fgt",
+          "type": "pg",
+          "question": "Reiko and Rafi each have a piece of wire measuring 48 cm in length. Reiko bends her wire into a square, while Rafi bends his wire into a rectangle with a length of 14 cm. What is the difference in area between Reiko's square and Rafi's rectangle?",
+          "explanation": "Reiko's square has side length 48 ÷ 4 = 12 cm, so its area is 12 × 12 = 144 cm². Rafi's rectangle has width (48 − 2 × 14) ÷ 2 = 10 cm, so its area is 14 × 10 = 140 cm². The difference is 144 − 140 = 4 cm².",
+          "difficulty": "sulit",
+          "options": [
+            "4 cm²",
+            "8 cm²",
+            "12 cm²",
+            "16 cm²"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sxdi2mfgt",
+          "type": "pg",
+          "question": "During a track race, four runners recorded their finishing times in seconds: Inara took 14.08 seconds, Nadia took 14.8 seconds, Reiko took 14.17 seconds, and Rafi took 14.75 seconds. Which option lists the runners in order from fastest to slowest?",
+          "explanation": "Comparing running times from smallest (fastest) to largest (slowest): 14.08 s (Inara) < 14.17 s (Reiko) < 14.75 s (Rafi) < 14.80 s (Nadia).",
+          "difficulty": "sulit",
+          "options": [
+            "Nadia, Rafi, Reiko, Inara",
+            "Reiko, Inara, Rafi, Nadia",
+            "Inara, Reiko, Nadia, Rafi",
+            "Inara, Reiko, Rafi, Nadia"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "srldjkfgt",
+          "type": "isian",
+          "question": "An L-shaped playground has a vertical left side of 14 m, a horizontal top side of 6 m, an inner vertical side going down 8 m, an inner horizontal side going right 9 m, a vertical right side of 6 m, and a horizontal bottom side of 15 m. What is the total perimeter of the playground in meters?",
+          "explanation": "Adding all outer and inner boundary edges: 14 + 6 + 8 + 9 + 6 + 15 = 58 m.",
+          "difficulty": "sulit",
+          "answer": [
+            "58",
+            "58 m",
+            "58 meters"
+          ]
+        },
+        {
+          "id": "slq3uefgt",
+          "type": "isian",
+          "question": "Evaluate the following mathematical expression: 95 − (18 + 6) ÷ 4 × 5 + 12.",
+          "explanation": "Solve brackets first: 18 + 6 = 24. Then divide and multiply from left to right: 24 ÷ 4 = 6; 6 × 5 = 30. Finally subtract and add: 95 − 30 + 12 = 77.",
+          "difficulty": "sulit",
+          "answer": [
+            "77"
+          ]
+        },
+        {
+          "id": "sz5jjlfgt",
+          "type": "isian",
+          "question": "In an isosceles triangle PQR, the vertex angle between the two sides of equal length measures 40°. What is the measure, in degrees, of each of the other two base angles?",
+          "explanation": "The sum of angles in a triangle is 180°. Subtracting the vertex angle gives 180° − 40° = 140°. Since the base angles are equal, each measures 140° ÷ 2 = 70°.",
+          "difficulty": "sulit",
+          "answer": [
+            "70",
+            "70°",
+            "70 degrees"
+          ]
+        },
+        {
+          "id": "sasbivfgt",
+          "type": "isian",
+          "question": "Upin saves a total of $85.75. He decomposes this amount into bills and coins as follows: $85.75 = $50 + $30 + $5 + $0.70 + k. What is the decimal value of k?",
+          "explanation": "The sum of the known parts is 50 + 30 + 5 + 0.70 = 85.70. Therefore, k = 85.75 − 85.70 = 0.05.",
+          "difficulty": "sulit",
+          "answer": [
+            "0.05",
+            "$0.05",
+            "0.05 dollars"
+          ]
+        },
+        {
+          "id": "szucm3fgt",
+          "type": "isian",
+          "question": "I am a 2-digit prime number less than 50. The sum of my tens digit and ones digit is 8, and my ones digit is larger than my tens digit. What number am I?",
+          "explanation": "The 2-digit numbers less than 50 whose digits add up to 8 are 17, 26, 35, and 44. Among these, only 17 is a prime number, and its ones digit (7) is greater than its tens digit (1).",
+          "difficulty": "sulit",
+          "answer": [
+            "17"
+          ]
+        },
+        {
+          "id": "sy3zoig6o",
+          "type": "pg",
+          "question": "Mr. Zaenal presents four mathematical statements about prime and composite numbers to his class:\nI. The sum of any two prime numbers is always an even number.\nII. The number 1 is neither prime nor composite because it has only one factor.\nIII. All composite numbers have more than two factors.\nIV. Every two-digit odd number ending in 7 is a prime number.\n\nWhich of the statements are completely correct?",
+          "explanation": "Statement I is false because 2 + 3 = 5 (odd). Statement II is true because 1 has only 1 factor. Statement III is true by definition of composite numbers. Statement IV is false because 27, 57, and 77 are composite numbers. Thus, only statements II and III are correct.",
+          "difficulty": "sulit",
+          "options": [
+            "II and III only",
+            "I and II only",
+            "II and IV only",
+            "I, III, and IV"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "styrd9g6o",
+          "type": "pg",
+          "question": "Mr. Fatih writes a 5-digit number, 46,7N2, on the whiteboard. He explains that N represents the tens digit and the entire 5-digit number is divisible by 4. How many possible digits can replace N?",
+          "explanation": "A number is divisible by 4 if its last two digits form a number divisible by 4. The possible two-digit numbers ending in 2 divisible by 4 are 12, 32, 52, 72, and 92. Therefore, N can be 1, 3, 5, 7, or 9, which gives 5 possible digits.",
+          "difficulty": "sulit",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sia1tug6o",
+          "type": "pg",
+          "question": "Reiko has a square garden with an area of 144 m². Mr. Zaenal builds a rectangular garden that has the exact same perimeter as Reiko's garden. If the length of Mr. Zaenal's garden is 18 m, how much smaller is the area of Mr. Zaenal's garden compared to Reiko's garden?",
+          "explanation": "The side of the square garden is 12 m (since 12 × 12 = 144), so its perimeter is 4 × 12 = 48 m. For the rectangle with perimeter 48 m, length + width = 24 m. Since length = 18 m, width = 6 m. Area of the rectangle = 18 × 6 = 108 m². The difference in area is 144 − 108 = 36 m².",
+          "difficulty": "sulit",
+          "options": [
+            "18 m²",
+            "24 m²",
+            "36 m²",
+            "48 m²"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "snkkx1g6o",
+          "type": "pg",
+          "question": "Upin is challenged to insert a pair of brackets into the expression below to make the calculation equal to 18:\n40 − 16 ÷ 4 + 6 × 2\n\nWhich expression gives the correct result?",
+          "explanation": "Evaluating (40 − 16) ÷ 4 + 6 × 2: first compute the brackets (40 − 16 = 24), then division and multiplication (24 ÷ 4 = 6 and 6 × 2 = 12), and finally addition (6 + 12 = 18).",
+          "difficulty": "sulit",
+          "options": [
+            "40 − (16 ÷ 4) + 6 × 2",
+            "(40 − 16) ÷ 4 + 6 × 2",
+            "40 − 16 ÷ (4 + 6) × 2",
+            "(40 − 16 ÷ 4) + 6 × 2"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "saig6bg6o",
+          "type": "pg",
+          "question": "Mr. Zaenal organizes a school field trip schedule for Grade 5 students:\n• The bus departs from school at 07:15.\n• The journey to the museum takes 1 hour and 35 minutes.\n• The students explore the museum for 2.5 hours.\n• Immediately after, they take a 45-minute lunch and prayer break.\n\nAt what time does the lunch and prayer break finish?",
+          "explanation": "Arrival at the museum is 07:15 + 1 h 35 min = 08:50. The tour finishes after 2.5 hours (2 hours 30 minutes) at 08:50 + 2:30 = 11:20. The lunch and prayer break finishes after 45 minutes: 11:20 + 45 min = 12:05.",
+          "difficulty": "sulit",
+          "options": [
+            "11:55",
+            "12:05",
+            "12:15",
+            "12:25"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "swb66ug6o",
+          "type": "isian",
+          "question": "A straight angle measuring 180° is divided into three adjacent angles: Angle A, Angle B, and Angle C. Angle A measures 65° and Angle B is a right angle. What is the measure of Angle C in degrees?",
+          "explanation": "A right angle measures 90°. The sum of angles on a straight line is 180°, so Angle C = 180° − 65° − 90° = 25°.",
+          "difficulty": "sulit",
+          "answer": [
+            "25",
+            "25°",
+            "25 degrees"
+          ]
+        },
+        {
+          "id": "s03qn7g6o",
+          "type": "isian",
+          "question": "Mr. Zaenal constructs an L-shaped wooden terrace by joining two non-overlapping rectangular sections. Section A measures 9 m by 7 m, and Section B measures 6 m by 4 m. What is the total area of the terrace in square meters?",
+          "explanation": "Area of Section A = 9 × 7 = 63 m². Area of Section B = 6 × 4 = 24 m². Total area = 63 + 24 = 87 m².",
+          "difficulty": "sulit",
+          "answer": [
+            "87",
+            "87 m²",
+            "87 sq m"
+          ]
+        },
+        {
+          "id": "s33bx4g6o",
+          "type": "isian",
+          "question": "Nadia asks Rafi to list all the positive factors of the composite number 28. How many factors does the number 28 have in total?",
+          "explanation": "The positive factors of 28 are 1, 2, 4, 7, 14, and 28. Therefore, the number 28 has 6 factors in total.",
+          "difficulty": "sulit",
+          "answer": [
+            "6",
+            "6 factors"
+          ]
+        },
+        {
+          "id": "sas6vpg6o",
+          "type": "isian",
+          "question": "Mr. Fatih parked his car in the school parking lot from 09:40 until 12:15. For how many minutes was his car parked?",
+          "explanation": "From 09:40 to 10:00 is 20 minutes; from 10:00 to 12:00 is 120 minutes (2 hours); from 12:00 to 12:15 is 15 minutes. Total time = 20 + 120 + 15 = 155 minutes.",
+          "difficulty": "sulit",
+          "answer": [
+            "155",
+            "155 minutes",
+            "155 mins"
+          ]
+        },
+        {
+          "id": "scf0pxg6o",
+          "type": "isian",
+          "question": "Inara draws a triangle where each of its three interior angles measures exactly 60°. Based on the lengths of its sides, what type of triangle did Inara draw?",
+          "explanation": "A triangle with three equal interior angles of 60° has three sides of equal length, which is classified as an equilateral triangle.",
+          "difficulty": "sulit",
+          "answer": [
+            "Equilateral",
+            "equilateral triangle",
+            "Equilateral triangle"
+          ]
+        }
+      ]
+    },
     {
       "id": "kl4imw58k",
       "title": "English ASAS",
