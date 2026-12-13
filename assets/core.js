@@ -120,10 +120,10 @@
 
   /* ---------- materi & flashcard ---------- */
   const TOOLS = {
-    sudut: { name: 'Sudut', emoji: '📐', desc: 'Putar garis dan lihat jenis sudutnya' },
-    luas: { name: 'Luas & keliling', emoji: '🟨', desc: 'Ubah panjang & lebar persegi panjang' },
-    jam: { name: 'Jam & durasi', emoji: '⏰', desc: 'Hitung lama waktu dari jam ke jam' },
-    prima: { name: 'Bilangan prima', emoji: '🔢', desc: 'Cari prima, komposit, dan faktor' }
+    sudut: { name: 'Sudut', icon: 'angle', emoji: '', desc: 'Putar garis dan lihat jenis sudutnya' },
+    luas: { name: 'Luas & keliling', icon: 'square', emoji: '', desc: 'Ubah panjang dan lebar bangun datar' },
+    jam: { name: 'Jam & durasi', icon: 'clock', emoji: '', desc: 'Hitung lama waktu dari jam ke jam' },
+    prima: { name: 'Bilangan prima', icon: 'hash', emoji: '', desc: 'Cari prima, komposit, dan faktor' }
   };
   const TOOL_ALIAS = { sudut: 'sudut', angle: 'sudut', angles: 'sudut', luas: 'luas', area: 'luas', keliling: 'luas', perimeter: 'luas', jam: 'jam', time: 'jam', waktu: 'jam', clock: 'jam', durasi: 'jam', prima: 'prima', prime: 'prima', faktor: 'prima', factors: 'prima' };
   const strList = v => (Array.isArray(v) ? v : String(v ?? '').split('\n')).map(x => String(x ?? '').replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
@@ -286,46 +286,42 @@
     return 'Tanpa batas waktu';
   }
 
-  /* ---------- maskot (karakter orisinal "Ancha") ---------- */
-  let mid = 0;
+  /* ---------- tanda Ancha (logo & status, garis halus) ---------- */
   function mascot(mood = 'happy', size = 80) {
-    const id = 'mg' + (++mid);
-    const ink = '#2A2440';
-    let eyes, mouth, extra = '';
-    switch (mood) {
-      case 'cheer':
-        eyes = `<path d="M33 55 q5 -6 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M57 55 q5 -6 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-        mouth = `<path d="M42 64 q8 11 16 0 z" fill="${ink}"/><path d="M46 68 q4 3 8 0" fill="#FF8A8A"/>`;
-        extra = `<path d="M14 30 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z" fill="#F5B93A"/><path d="M82 22 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#6E5BEF"/>`;
-        break;
-      case 'think':
-        eyes = `<circle cx="39" cy="55" r="4.6" fill="${ink}"/><circle cx="63" cy="55" r="4.6" fill="${ink}"/><circle cx="40.6" cy="53.2" r="1.6" fill="#fff"/><circle cx="64.6" cy="53.2" r="1.6" fill="#fff"/>`;
-        mouth = `<path d="M46 68 q5 -3 9 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-        extra = `<circle cx="84" cy="30" r="3" fill="#C9C1EE"/><circle cx="90" cy="20" r="4.5" fill="#C9C1EE"/>`;
-        break;
-      case 'sad':
-        eyes = `<circle cx="38" cy="57" r="4.4" fill="${ink}"/><circle cx="62" cy="57" r="4.4" fill="${ink}"/><path d="M33 49 l9 2" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><path d="M67 49 l-9 2" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
-        mouth = `<path d="M45 70 q5 -5 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-        break;
-      case 'wow':
-        eyes = `<circle cx="38" cy="55" r="5.2" fill="${ink}"/><circle cx="62" cy="55" r="5.2" fill="${ink}"/><circle cx="39.8" cy="53" r="1.8" fill="#fff"/><circle cx="63.8" cy="53" r="1.8" fill="#fff"/>`;
-        mouth = `<ellipse cx="50" cy="68" rx="4.2" ry="5" fill="${ink}"/>`;
-        break;
-      default:
-        eyes = `<circle cx="38" cy="56" r="4.6" fill="${ink}"/><circle cx="62" cy="56" r="4.6" fill="${ink}"/><circle cx="39.6" cy="54.2" r="1.6" fill="#fff"/><circle cx="63.6" cy="54.2" r="1.6" fill="#fff"/>`;
-        mouth = `<path d="M44 65 q6 7 12 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-    }
-    return `<svg class="mascot" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
-      <defs><radialGradient id="${id}" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFE1D3"/><stop offset=".6" stop-color="#FFB79F"/><stop offset="1" stop-color="#FF9A82"/></radialGradient></defs>
-      <ellipse cx="50" cy="93" rx="27" ry="4" fill="${ink}" opacity=".07"/>
-      <path d="M50 25 C50 18 47 13 41 11 C40 18 44 23 50 25Z" fill="#46C89A"/>
-      <path d="M50 25 C51 16 56 10 64 9 C64 17 58 23 50 25Z" fill="#2FB384"/>
-      <path d="M50 24 C77 24 89 43 89 61 C89 79 73 89 50 89 C27 89 11 79 11 61 C11 43 23 24 50 24Z" fill="url(#${id})"/>
-      <ellipse cx="34" cy="38" rx="9" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 34 38)"/>
-      <ellipse cx="28" cy="66" rx="6.5" ry="3.8" fill="#FF6F86" opacity=".35"/>
-      <ellipse cx="72" cy="66" rx="6.5" ry="3.8" fill="#FF6F86" opacity=".35"/>
-      ${eyes}${mouth}${extra}
-    </svg>`;
+    const glyph = {
+      happy: '<path d="M12 18.5c-3.6 0-6-2.6-6-6.1C6 8.7 9 6 12 6s6 2.7 6 6.4c0 3.5-2.4 6.1-6 6.1Z"/><path d="M12 6c0-1.6.8-2.8 2.4-3.3"/><path d="M12 6c-.6-1.2-1.7-1.9-3-2"/>',
+      cheer: '<path d="m7.5 12.5 3 3 6-6.5"/>',
+      sad: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+      think: '<circle cx="8" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>',
+      wow: '<path d="M12 5v4M12 15v4M5 12h4M15 12h4"/>'
+    }[mood] || '';
+    const s = Math.round(size * .62);
+    return `<span class="mark mark-${mood}" style="width:${size}px;height:${size}px" aria-hidden="true"><svg viewBox="0 0 24 24" width="${Math.round(s * .62)}" height="${Math.round(s * .62)}">${glyph}</svg></span>`;
+  }
+  function logo(size = 30) {
+    return `<span class="logo" style="width:${size}px;height:${size}px" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20c-4.2 0-7-3-7-7.1C5 8.6 8.4 5.6 12 5.6s7 3 7 7.3c0 4.1-2.8 7.1-7 7.1Z"/><path d="M12 5.6c0-1.9 1-3.2 2.8-3.7"/></svg></span>`;
+  }
+  // ikon per mata pelajaran (pengganti emoji)
+  function subjectIcon(q) {
+    const t = `${q.subject || ''} ${q.title || ''}`.toLowerCase();
+    if (/math|matemat|mtk|hitung/.test(t)) return 'sigma';
+    if (/english|inggris/.test(t)) return 'type';
+    if (/ipa|sains|science|fisika|kimia|biologi/.test(t)) return 'flask';
+    if (/ips|sejarah|geografi|pkn|pancasila|sosial/.test(t)) return 'globe';
+    if (/arab|agama|quran|islam/.test(t)) return 'moon';
+    return 'book';
+  }
+  function reviewHTML(qs, answers, showExp) {
+    return `<div class="review">${qs.map((x, i) => {
+      const a = answers[i] || { resp: null, ok: false };
+      const st = a.ok ? 'ok' : a.resp == null ? 'skip' : 'no';
+      return `<div class="rv"><div class="rv-head"><span class="rv-dot ${st}">${icon(a.ok ? 'check' : a.resp == null ? 'minus' : 'close', 'xs')}</span><div class="rv-q"><span class="rv-n">Soal ${(x._i != null ? x._i : i) + 1}</span>${nl2br(x.question)}</div></div>
+          <div class="rv-a">
+            ${!a.ok ? `<div><span class="lab">Jawaban:</span>${esc(describe(x, a.resp))}</div>` : ''}
+            <div><span class="lab">${a.ok ? 'Jawaban benar:' : 'Kunci:'}</span><b>${esc(describe(x, a.ok ? a.resp : x.answer))}</b></div>
+          </div>
+          ${showExp && x.explanation ? `<div class="rv-exp">${nl2br(x.explanation)}</div>` : ''}</div>`;
+    }).join('')}</div>`;
   }
 
   /* ---------- UI kecil: toast, sheet, confetti, clipboard ---------- */
@@ -348,6 +344,8 @@
     document.body.classList.add('no-scroll');
     requestAnimationFrame(() => wrap.classList.add('open'));
     wrap.addEventListener('click', e => { if (e.target.closest('[data-close]')) { closeSheet(); opts.onClose && opts.onClose(); } });
+    const esc = e => { if (e.key === 'Escape' && document.body.contains(wrap)) { document.removeEventListener('keydown', esc); closeSheet(); opts.onClose && opts.onClose(); } };
+    document.addEventListener('keydown', esc);
     return wrap.querySelector('.sheet');
   }
   function closeSheet() {
@@ -381,7 +379,7 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = innerWidth, H = innerHeight;
     c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
-    const colors = ['#6E5BEF', '#FF9A82', '#22B07D', '#F5B93A', '#4BA3E8', '#E8546A'];
+    const colors = ['#1F4D3A', '#3E7A60', '#9CC2AE', '#C9A646', '#E6DCC3'];
     const parts = Array.from({ length: Math.min(160, Math.round(W / 4)) }, () => ({
       x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35,
       vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4,
@@ -439,6 +437,21 @@
     play: '<path d="M7 4.5v15l12-7.5z"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+    sigma: '<path d="M17 5H7l6 7-6 7h10"/>',
+    type: '<path d="M4 18 8.5 6h1L14 18M5.6 14h6.8"/><path d="M20 18v-4.5a2.5 2.5 0 0 0-5 0M15 15.5c0 1.5 1 2.5 2.4 2.5S20 17 20 15.5"/>',
+    flask: '<path d="M9 3h6M10 3v6L4.8 18.2A1.9 1.9 0 0 0 6.5 21h11a1.9 1.9 0 0 0 1.7-2.8L14 9V3"/><path d="M7.5 15h9"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+    angle: '<path d="M4 20h16M4 20 15 6"/><path d="M10 20a6 6 0 0 0-2-4.5"/>',
+    square: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h16M12 4v16" opacity=".5"/>',
+    hash: '<path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/>',
+    logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
+    medal: '<circle cx="12" cy="14" r="5.5"/><path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5"/>',
+    minus: '<path d="M6 12h12"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+    activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    dot: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
     flame: '<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-3 5-3 8 0 4 4 7 8 7Z"/>'
   };
   const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -451,6 +464,6 @@
     TOOLS, normalizeLesson, normalizeCards, normalizeSection, normalizeCard, hasContentQ, speak, stopSpeak, canSpeak,
     utf8ToB64, b64ToUtf8, packQuiz, unpackQuiz,
     fmtClock, fmtDur, fmtDate, timerLabel,
-    mascot, toast, openSheet, closeSheet, confirmSheet, copyText, confetti
+    mascot, logo, subjectIcon, reviewHTML, toast, openSheet, closeSheet, confirmSheet, copyText, confetti
   };
 })();

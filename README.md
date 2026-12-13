@@ -40,6 +40,18 @@ Tempel API key, lalu klik *Tes koneksi AI*. Nama model bisa diganti kalau layana
 > API key dan token **hanya disimpan di browser perangkat itu**, tidak pernah ikut diterbitkan.
 > Jangan isi di komputer umum. Kalau perangkat dipakai bersama, gunakan *Hapus semua data lokal* setelah selesai.
 
+## Login siswa & pantauan orang tua (opsional, Firebase)
+
+Tanpa langkah ini portal tetap jalan tanpa login, dan riwayat hanya tersimpan di perangkat masing-masing.
+Dengan Firebase:
+- anak login dengan **username + PIN** (akun dibuat admin di CMS),
+- progres, flashcard, dan riwayat **tersinkron antar perangkat**,
+- admin bisa **memantau secara langsung** (sedang mengerjakan soal ke berapa, benar/salah) dan melihat **riwayat lengkap** per anak di tab **Pantau**.
+
+Cara mengaktifkan: buka CMS → **Pantau** (atau Pengaturan → *Login siswa & pantauan* → Aktifkan), lalu ikuti 6 langkah yang tertera
+(membuat project Firebase, menyalakan Email/Password, menambah domain, membuat Firestore, menempel aturan keamanan, dan menempel `firebaseConfig`).
+Setelah itu buat **akun admin**, lalu **Tambah anak**.
+
 ## Alur membuat latihan
 
 1. **Topik & kisi-kisi**: isi mata pelajaran, jenjang, lalu poin kisi-kisi atau prompt bebas.

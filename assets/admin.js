@@ -80,13 +80,14 @@
   function shell() {
     root.innerHTML = `
     <header class="topbar wide-bar"><div class="topbar-inner">
-      <a class="brand" href="./" target="_blank" rel="noopener">${mascot('happy', 38)}<div><b>Ancha <span class="badge-cms">CMS</span></b><small>Pembuat latihan soal</small></div></a>
+      <a class="brand" href="./" target="_blank" rel="noopener">${A.logo(30)}<div><b>Ancha <span class="badge-cms">CMS</span></b><small>Pembuat latihan soal</small></div></a>
       <div class="spacer"></div>
       <a class="btn btn-soft btn-sm" href="./" target="_blank" rel="noopener">${icon('eye', 'sm')}<span>Lihat portal</span></a>
     </div>
     <div class="admin-tabs"><div class="tabs" role="tablist">
       <button data-tab="create">${icon('sparkle', 'sm')}Buat</button>
       <button data-tab="list">${icon('list', 'sm')}Kuis saya</button>
+      <button data-tab="monitor">${icon('activity', 'sm')}Pantau</button>
       <button data-tab="settings">${icon('settings', 'sm')}Pengaturan</button>
     </div></div></header>
     <main class="wrap wide" id="view"></main>`;
@@ -94,11 +95,12 @@
   function render() {
     $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === U.tab));
     const v = $('#view');
-    v.innerHTML = U.tab === 'create' ? viewEditor() : U.tab === 'list' ? viewList() : viewSettings();
+    v.innerHTML = U.tab === 'create' ? viewEditor() : U.tab === 'list' ? viewList() : U.tab === 'monitor' ? viewMonitor() : viewSettings();
   }
   function goTab(t) {
     U.tab = t; render(); window.scrollTo({ top: 0 });
     if (t === 'list') loadList();
+    if (t === 'monitor') monStart();
   }
 
   /* ================= editor ================= */
@@ -163,7 +165,7 @@
           <button class="btn btn-primary btn-lg" data-act="generate" ${hasKey ? '' : 'disabled'}>${icon('sparkle')}<span id="genLabel">${n ? 'Buat soal lagi' : `Buat ${A.clamp(+sp.count || 10, 1, 50)} soal otomatis`}</span></button>
           <div class="small muted">${hasKey ? `Mesin: <b style="color:var(--ink)">${pv.name}</b> · ${esc(ST.models[ST.provider])} · <button class="link-btn small" data-act="tab" data-v="settings">ganti</button>` : ''}</div>
         </div>
-        ${hasKey ? '' : `<div class="notice warn">🔑 <div>Masukkan API key AI dulu supaya soal bisa dibuat otomatis. <button class="link-btn" data-act="tab" data-v="settings">Buka Pengaturan →</button></div></div>`}
+        ${hasKey ? '' : `<div class="notice warn"><div>Masukkan API key AI dulu supaya soal bisa dibuat otomatis. <button class="link-btn" data-act="tab" data-v="settings">Buka Pengaturan →</button></div></div>`}
       </div>
     </section>
 
@@ -202,7 +204,7 @@
 
     ${details('reward', '6', 'Reward', 'Opsional — lencana, pesan, dan kode hadiah sesuai nilai', `
       <div class="stack">
-        <div>${sw('reward.enabled', 'Aktifkan reward', 'Lencana muncul di halaman hasil', rw.enabled)}${rw.enabled ? sw('reward.confetti', 'Efek konfeti 🎉', 'Saat siswa lulus KKM', rw.confetti) : ''}</div>
+        <div>${sw('reward.enabled', 'Aktifkan reward', 'Penghargaan muncul di halaman hasil', rw.enabled)}${rw.enabled ? sw('reward.confetti', 'Efek konfeti', 'Saat siswa lulus KKM', rw.confetti) : ''}</div>
         ${rw.enabled ? `<p class="help" style="margin:0">Siswa mendapat tingkat tertinggi yang nilainya terpenuhi. Kode hadiah (opsional) bisa ditukar ke guru/panitia.</p>
         <div class="stack">${rw.tiers.map((t, i) => `
           <div class="tier-edit">
@@ -218,11 +220,8 @@
         <button class="btn btn-soft btn-sm" data-act="tier-add">${icon('plus', 'sm')} Tambah tingkat</button>` : ''}
       </div>`)}
 
-    ${details('look', '7', 'Tampilan & masa aktif', 'Ikon, warna kartu, deskripsi, dan tanggal berakhir', `
+    ${details('look', '7', 'Deskripsi & masa aktif', 'Keterangan singkat dan tanggal berakhir', `
       <div class="stack">
-        <div class="field"><span class="lbl">Ikon</span><div class="emoji-row">${EMOJIS.map(e => `<button class="emoji-btn ${E.emoji === e ? 'on' : ''}" data-act="emoji" data-v="${e}">${e}</button>`).join('')}
-          <input class="input" style="width:64px;text-align:center;padding:9px" maxlength="4" data-k="emoji" value="${esc(E.emoji)}" aria-label="Ikon kustom"></div></div>
-        <div class="field"><span class="lbl">Warna kartu</span><div class="swatches">${THEMES.map(t => `<button class="sw t-${t} ${E.theme === t ? 'on' : ''}" data-act="theme" data-v="${t}" aria-label="${t}"></button>`).join('')}</div></div>
         <label class="field"><span class="lbl">Deskripsi singkat <span class="lbl-opt">(opsional)</span></span><textarea class="textarea" style="min-height:70px" data-k="description" placeholder="mis. Latihan persiapan ulangan harian Bab 3.">${esc(E.description)}</textarea></label>
         <div class="grid2">
           <label class="field"><span class="lbl">Aktif sampai <span class="lbl-opt">(kosong = tanpa batas)</span></span><input class="input" type="date" data-k="expiresAt" value="${esc(E.expiresAt)}"></label>
@@ -245,7 +244,7 @@
     return `<section class="card sec rise" id="lsec" style="animation-delay:100ms">
       <div class="sec-head"><span class="sec-num">4</span><div class="grow"><h2>Materi & flashcard</h2><p>Opsional. Dibuat dari kisi-kisi yang sama, tampil sebelum latihan soal.</p></div></div>
 
-      <div class="cms-sub"><h3>📖 Ringkasan materi ${L.length ? `<span class="pill brand">${L.length} bagian</span>` : ''}</h3></div>
+      <div class="cms-sub"><h3>Ringkasan materi ${L.length ? `<span class="pill brand">${L.length} bagian</span>` : ''}</h3></div>
       <p class="help" style="margin:-4px 0 10px">Satu bagian untuk tiap poin kisi-kisi: konsep inti, contoh soal dengan langkah, jebakan, dan peraga interaktif bila cocok.</p>
       ${L.length ? `<div class="qlist">${L.map(lItemHTML).join('')}</div>` : ''}
       <div class="row gap flexwrap" style="margin-top:12px">
@@ -253,7 +252,7 @@
         <button class="btn btn-soft btn-sm" data-act="l-add">${icon('plus', 'sm')} Tambah bagian</button>
       </div>
 
-      <div class="cms-sub" style="margin-top:26px"><h3>🃏 Flashcard ${C.length ? `<span class="pill brand">${C.length} kartu</span>` : ''}</h3></div>
+      <div class="cms-sub" style="margin-top:26px"><h3>Flashcard ${C.length ? `<span class="pill brand">${C.length} kartu</span>` : ''}</h3></div>
       <p class="help" style="margin:-4px 0 10px">Istilah, rumus, kosakata, dan fakta yang perlu dihafal. Siswa membalik kartu, lalu menandai sudah atau belum hafal.</p>
       ${C.length ? `<div class="stack" id="fclist">${C.map(fcRowHTML).join('')}</div>` : ''}
       <div class="row gap flexwrap" style="margin-top:12px;align-items:center">
@@ -262,7 +261,7 @@
         <button class="btn btn-soft btn-sm" data-act="fc-add">${icon('plus', 'sm')} Tambah kartu</button>
         ${C.length ? `<button class="btn btn-ghost btn-sm" data-act="fc-clear">${icon('trash', 'sm')} Kosongkan</button>` : ''}
       </div>
-      ${hasKey ? '' : `<div class="notice warn" style="margin-top:12px">🔑 <div>Masukkan API key AI di <button class="link-btn" data-act="tab" data-v="settings">Pengaturan</button> untuk membuat materi & flashcard otomatis.</div></div>`}
+      ${hasKey ? '' : `<div class="notice warn" style="margin-top:12px"><div>Masukkan API key AI di <button class="link-btn" data-act="tab" data-v="settings">Pengaturan</button> untuk membuat materi & flashcard otomatis.</div></div>`}
     </section>`;
   }
   function lItemHTML(m, i) {
@@ -288,8 +287,8 @@
       </div>` : `<div class="li-body">
         ${m.summary ? `<div>${esc(m.summary)}</div>` : ''}
         ${(m.points || []).length ? `<ul>${m.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-        ${ex.question ? `<div>✏️ <i>${esc(ex.question)}</i>${ex.answer ? ` → <b>${esc(ex.answer)}</b>` : ''}</div>` : ''}
-        ${m.tip ? `<div>⚠️ ${esc(m.tip)}</div>` : ''}
+        ${ex.question ? `<div>Contoh: <i>${esc(ex.question)}</i>${ex.answer ? ` → <b>${esc(ex.answer)}</b>` : ''}</div>` : ''}
+        ${m.tip ? `<div>Perhatikan: ${esc(m.tip)}</div>` : ''}
         ${m.tool && A.TOOLS[m.tool] ? `<div><span class="pill">${A.TOOLS[m.tool].emoji} Peraga: ${esc(A.TOOLS[m.tool].name)}</span></div>` : ''}
       </div>`}
     </div>`;
@@ -569,7 +568,7 @@ ${ex.join(',\n')}
     if (!E.title.trim()) E.title = autoTitle();
     persist(); render();
     setTimeout(() => $('#qsec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    if (!err) toast(`${out.length} soal siap ✨ Silakan diperiksa`, 'ok');
+    if (!err) toast(`${out.length} soal siap. Silakan diperiksa.`, 'ok');
   }
   function errorSheet(msg, partial, unit = 'soal') {
     A.openSheet(`<div class="sheet-center">${mascot('sad', 72)}<h3>Gagal membuat ${unit}</h3><p class="muted small">${esc(msg)}</p>
@@ -638,7 +637,7 @@ FORMAT OUTPUT:
       E.lesson = got.map(m => ({ ...m, id: A.uid('m') }));
       persist(); hideLoader(); U.ctrl = null; refreshStudy();
       $('#lsec')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast(`${got.length} bagian materi siap ✨ Silakan diperiksa`, 'ok');
+      toast(`${got.length} bagian materi siap. Silakan diperiksa.`, 'ok');
     } catch (e) {
       hideLoader(); U.ctrl = null;
       if (e.name === 'AbortError') toast('Dibatalkan'); else errorSheet(e.message, 0, 'materi');
@@ -679,7 +678,7 @@ FORMAT OUTPUT:
     if (!out.length) return;
     E.cards = [...E.cards, ...out];
     persist(); refreshStudy();
-    if (!err) toast(`${out.length} flashcard siap ✨`, 'ok');
+    if (!err) toast(`${out.length} flashcard siap`, 'ok');
   }
 
   async function regenOne(id) {
@@ -771,10 +770,10 @@ FORMAT OUTPUT:
     const hasTok = !!ST.gh.token.trim();
     const s = A.openSheet(`<h3 style="margin-bottom:4px">Bagikan ke siswa</h3><p class="muted small" style="margin-bottom:14px">“${esc(quiz.title)}”: ${[quiz.questions.length ? quiz.questions.length + ' soal' : '', quiz.lesson.length ? quiz.lesson.length + ' bagian materi' : '', quiz.cards.length ? quiz.cards.length + ' flashcard' : ''].filter(Boolean).join(', ')}</p>
       <div style="display:grid;gap:10px">
-        <button class="pub-opt" data-pub="site"><span class="pi">🌐</span><div><b>Terbitkan ke portal</b><span>${hasTok ? `Muncul di daftar latihan · link pendek` : 'Perlu token GitHub di Pengaturan'}</span></div></button>
-        <button class="pub-opt" data-pub="direct"><span class="pi">🔗</span><div><b>Salin link langsung</b><span>Tanpa terbit — soal tersimpan di dalam link (link panjang)</span></div></button>
-        <button class="pub-opt" data-pub="preview"><span class="pi">👀</span><div><b>Coba sebagai siswa</b><span>Buka pratinjau di tab baru</span></div></button>
-        <button class="pub-opt" data-pub="json"><span class="pi">⬇️</span><div><b>Unduh quizzes.json</b><span>Untuk diunggah manual ke folder data/ di repo</span></div></button>
+        <button class="pub-opt" data-pub="site"><span class="pi">${icon('globe')}</span><div><b>Terbitkan ke portal</b><span>${hasTok ? `Muncul di daftar latihan · link pendek` : 'Perlu token GitHub di Pengaturan'}</span></div></button>
+        <button class="pub-opt" data-pub="direct"><span class="pi">${icon('link')}</span><div><b>Salin link langsung</b><span>Tanpa terbit — soal tersimpan di dalam link (link panjang)</span></div></button>
+        <button class="pub-opt" data-pub="preview"><span class="pi">${icon('eye')}</span><div><b>Coba sebagai siswa</b><span>Buka pratinjau di tab baru</span></div></button>
+        <button class="pub-opt" data-pub="json"><span class="pi">${icon('download')}</span><div><b>Unduh quizzes.json</b><span>Untuk diunggah manual ke folder data/ di repo</span></div></button>
       </div>`);
     s.addEventListener('click', async e => {
       const b = e.target.closest('[data-pub]'); if (!b) return;
@@ -795,13 +794,13 @@ FORMAT OUTPUT:
           E.publishedAt = quiz.publishedAt; E.title = quiz.title;
           const d = drafts(); d[E.id] = E; LS.set('ancha.drafts', d);
           A.closeSheet(); render(); successSheet(quiz);
-        } catch (er) { b.disabled = false; b.querySelector('.pi').textContent = '🌐'; toast(er.message, 'error'); }
+        } catch (er) { b.disabled = false; b.querySelector('.pi').innerHTML = icon('globe'); toast(er.message, 'error'); }
       }
     });
   }
   function successSheet(quiz) {
     const link = shortLink(quiz.id);
-    const s = A.openSheet(`<div class="sheet-center">${mascot('cheer', 84)}<h3>Terbit! 🎉</h3>
+    const s = A.openSheet(`<div class="sheet-center">${mascot('cheer', 84)}<h3>Sudah terbit</h3>
       <p class="muted small">Bagikan link ini ke siswa. GitHub Pages butuh sekitar 1 menit untuk memperbarui portal.</p>
       <div class="linkbox"><code>${esc(link)}</code><button class="btn btn-dark btn-sm" id="cpl">${icon('copy', 'sm')} Salin</button></div>
       <div class="row gap"><a class="btn btn-mint grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Yuk kerjakan latihan "${quiz.title}" ✨ ${link}`)}">WhatsApp</a>
@@ -848,9 +847,9 @@ FORMAT OUTPUT:
   function viewList() {
     const items = listItems();
     const head = `<div class="section-title" style="margin-top:14px"><h2>Kuis saya</h2><div class="row gap"><button class="btn btn-ghost btn-sm" data-act="reload-list">${icon('refresh', 'sm')}</button><button class="btn btn-primary btn-sm" data-act="new">${icon('plus', 'sm')} Baru</button></div></div>`;
-    const src = U.listSrc === 'site' && !U.listLoading ? `<div class="notice" style="margin-bottom:12px">ℹ️ <div>Mode baca saja. Isi token GitHub di <button class="link-btn" data-act="tab" data-v="settings">Pengaturan</button> untuk menonaktifkan atau menghapus latihan yang sudah terbit dari sini.</div></div>` : '';
+    const src = U.listSrc === 'site' && !U.listLoading ? `<div class="notice" style="margin-bottom:12px"><div>Mode baca saja. Isi token GitHub di <button class="link-btn" data-act="tab" data-v="settings">Pengaturan</button> untuk menonaktifkan atau menghapus latihan yang sudah terbit dari sini.</div></div>` : '';
     if (U.listLoading && !U.list) return head + `<div class="stack">${'<div class="skel" style="height:80px"></div>'.repeat(3)}</div>`;
-    return head + src + (U.listErr ? `<div class="notice warn" style="margin-bottom:12px">⚠️ <div>${esc(U.listErr)}</div></div>` : '') +
+    return head + src + (U.listErr ? `<div class="notice warn" style="margin-bottom:12px"><div>${esc(U.listErr)}</div></div>` : '') +
       (items.length ? `<div class="stack">${items.map(rowHTML).join('')}</div>` : `<div class="empty card">${mascot('think', 80)}<h3>Belum ada latihan</h3><p class="muted small">Buat latihan pertamamu dari kisi-kisi.</p><button class="btn btn-primary" data-act="tab" data-v="create">${icon('sparkle', 'sm')} Buat latihan</button></div>`);
   }
   function rowHTML(it) {
@@ -865,7 +864,7 @@ FORMAT OUTPUT:
     } else badges.push('<span class="pill">Draf</span>');
     const count = (q.questions || []).length, lc = (q.lesson || []).length, cc = (q.cards || []).length;
     return `<div class="qz-row t-${esc(q.theme || 'lavender')}" data-id="${esc(q.id)}">
-      <div class="qc-emoji">${esc(q.emoji || '📘')}</div>
+      <div class="qc-emoji">${icon(A.subjectIcon(q))}</div>
       <div class="grow" style="min-width:0"><h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.title || '(tanpa judul)')}</h3>
         <div class="row">${badges.join('')}<span class="pill">${count} soal</span>${lc ? `<span class="pill">${lc} materi</span>` : ''}${cc ? `<span class="pill">${cc} kartu</span>` : ''}${q.expiresAt ? `<span class="pill">s/d ${esc(A.fmtDate(q.expiresAt))}</span>` : ''}</div></div>
       <div class="qz-actions">
@@ -911,12 +910,344 @@ FORMAT OUTPUT:
     }
   }
 
+  /* ================= PANTAU (Firebase) ================= */
+  const C = window.AnchaCloud;
+  const M = { st: 'idle', err: '', user: null, students: [], sessions: [], activity: [], kid: null, sess: null, unsub: [], setup: false, showPin: {}, authMode: 'login', loaded: { s: false, x: false, a: false } };
+  const fbLocal = () => LS.get('ancha.fbconfig', null);
+  const ONLINE_MS = 90000, LIVE_MS = 5 * 60000;
+  const minsAgo = t => { if (!t) return 'belum pernah'; const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'baru saja'; if (m < 60) return m + ' menit lalu'; const h = Math.round(m / 60); if (h < 24) return h + ' jam lalu'; const d = Math.round(h / 24); return d + ' hari lalu'; };
+  const fmtWhen = t => t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+  const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+  const isOnline = k => k.lastSeen && Date.now() - k.lastSeen < ONLINE_MS;
+  const VIEW_LABEL = { home: 'di beranda', hub: 'membuka topik', lesson: 'membaca ringkasan materi', cards: 'menghafal flashcard', play: 'mengerjakan latihan', result: 'melihat hasil', tools: 'membuka peraga', tool: 'memakai peraga', history: 'melihat riwayat', hdetail: 'melihat pembahasan', login: 'di halaman login', boot: 'membuka aplikasi' };
+  const scoreCls = p => p >= 75 ? 'good' : p >= 50 ? 'mid' : 'low';
+  let monTick = null, monT = null;
+
+  async function monStart() {
+    if (M.st === 'ready' || M.st === 'loading') return render();
+    let cfg = fbLocal();
+    if (!cfg) cfg = await C.loadSiteConfig();
+    if (!cfg) { M.st = 'nocfg'; return render(); }
+    M.st = 'loading'; render();
+    try { await C.init(cfg); } catch (e) { M.st = 'nocfg'; M.err = 'Konfigurasi Firebase tidak bisa dimuat: ' + e.message; return render(); }
+    C.onAuth(user => { if (!M.creating) handleAdmin(user); });
+  }
+  async function handleAdmin(user) {
+    monStop();
+    if (!user) { M.user = null; M.st = 'login'; return render(); }
+    if (C.isStudentEmail(user.email)) { M.err = 'Itu akun siswa. Masuk dengan akun admin.'; await C.signOut(); return; }
+    try {
+      const own = await C.ownerInfo();
+      if (!own || own.uid !== user.uid) { M.err = own ? 'Akun ini bukan admin Ancha.' : 'Akun admin belum terdaftar.'; await C.signOut(); return; }
+    } catch (e) { M.err = e.message; M.st = 'login'; await C.signOut(); return render(); }
+    M.user = user; M.err = ''; M.st = 'ready'; M.loaded = { s: false, x: false, a: false };
+    const onErr = e => { M.err = e.message; monRender(); };
+    M.unsub.push(C.watchStudents(l => { M.students = l; M.loaded.s = true; monRender(); }, onErr));
+    M.unsub.push(C.watchSessions(l => { M.sessions = l; M.loaded.x = true; monRender(); }, 200, onErr));
+    M.unsub.push(C.watchActivity(l => { M.activity = l; M.loaded.a = true; monRender(); }, 200, onErr));
+    clearInterval(monTick); monTick = setInterval(() => monRender(), 30000);
+    render();
+  }
+  function monStop() { M.unsub.forEach(f => { try { f(); } catch (e) { } }); M.unsub = []; clearInterval(monTick); }
+  function monRender() {
+    if (U.tab !== 'monitor') return;
+    clearTimeout(monT);
+    monT = setTimeout(render, 120);
+  }
+
+  function viewMonitor() {
+    if (M.setup || M.st === 'nocfg') return viewSetup();
+    if (M.st === 'idle' || M.st === 'loading') return `<div class="card empty" style="margin-top:14px"><span class="spinner"></span><p class="muted small">Menghubungkan ke Firebase…</p></div>`;
+    if (M.st === 'login') return viewAdminLogin();
+    if (M.kid) return M.sess ? viewSession() : viewKid();
+    return viewDash();
+  }
+
+  /* ---------- setup Firebase ---------- */
+  function viewSetup() {
+    const cur = fbLocal();
+    const host = location.hostname || 'tithodr.github.io';
+    return `<section class="card sec">
+      <div class="sec-head"><span class="sec-num">${icon('lock')}</span><div><h2>Aktifkan login & pantauan</h2><p>Sekali saja, sekitar 5 menit. Gratis untuk pemakaian keluarga.</p></div></div>
+      ${M.err ? `<div class="notice bad" style="margin-bottom:14px"><div>${esc(M.err)}</div></div>` : ''}
+      <ol class="setup-steps">
+        <li>Buka <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, masuk dengan akun Google, lalu <b>Create a project</b> (nama bebas, mis. <i>ancha</i>). Google Analytics boleh dimatikan.</li>
+        <li>Menu <b>Build → Authentication → Get started</b>. Di tab <b>Sign-in method</b>, aktifkan <b>Email/Password</b>.</li>
+        <li>Masih di Authentication, tab <b>Settings → Authorized domains → Add domain</b>: isi <code>${esc(host)}</code>.</li>
+        <li>Menu <b>Build → Firestore Database → Create database</b>. Pilih lokasi <b>asia-southeast2 (Jakarta)</b> dan <b>production mode</b>.</li>
+        <li>Di Firestore, buka tab <b>Rules</b>, ganti semua isinya dengan aturan di bawah, lalu klik <b>Publish</b>.
+          <div class="codebox" style="margin-top:8px"><pre>${esc(C.RULES)}</pre><button class="btn btn-soft btn-sm" data-act="copy-rules">${icon('copy', 'sm')} Salin</button></div></li>
+        <li>Klik ikon roda gigi <b>Project settings</b> → bagian <b>Your apps</b> → ikon <b>&lt;/&gt;</b> (Web). Beri nama, klik <b>Register app</b>, lalu salin kode <code>firebaseConfig</code> dan tempel di bawah.</li>
+      </ol>
+      <label class="field" style="margin-top:16px"><span class="lbl">Konfigurasi Firebase</span>
+        <textarea class="textarea" id="fbcfg" style="min-height:140px;font-size:13px" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};">${cur ? esc(JSON.stringify(cur, null, 2)) : ''}</textarea>
+        <p class="help">Konfigurasi ini memang publik (bukan kata sandi) dan akan disimpan di <code>data/config.json</code> supaya portal siswa bisa memakai login. Keamanan data dijaga oleh aturan di langkah 5.</p></label>
+      <div class="row gap flexwrap" style="margin-top:14px">
+        <button class="btn btn-primary" data-act="fb-save">${icon('check', 'sm')} Simpan & terbitkan</button>
+        ${M.setup ? '<button class="btn btn-ghost" data-act="fb-cancel">Batal</button>' : ''}
+      </div>
+    </section>`;
+  }
+  async function saveFbConfig() {
+    const cfg = C.parseConfig($('#fbcfg').value);
+    if (!cfg || !cfg.apiKey || !cfg.projectId) { toast('Konfigurasi tidak terbaca. Tempel seluruh blok firebaseConfig.', 'error'); return; }
+    const clean = { apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, storageBucket: cfg.storageBucket, messagingSenderId: cfg.messagingSenderId, appId: cfg.appId };
+    LS.set('ancha.fbconfig', clean);
+    let published = false;
+    if (ST.gh.token.trim()) {
+      try { await ghPutFile('data/config.json', JSON.stringify({ firebase: clean }, null, 2) + '\n', 'Aktifkan login Firebase'); published = true; }
+      catch (e) { toast('Tersimpan di perangkat ini, tapi gagal terbit: ' + e.message, 'error'); }
+    }
+    if (!published && !ST.gh.token.trim()) download('config.json', JSON.stringify({ firebase: clean }, null, 2));
+    toast(published ? 'Konfigurasi terbit. Portal siswa memakai login dalam ±1 menit.' : 'Tersimpan. Unggah config.json ke folder data/ di repo.', 'ok');
+    M.setup = false; M.err = ''; M.st = 'idle';
+    if (C.ready()) location.reload(); else monStart();
+  }
+  async function ghPutFile(path, text, message) {
+    const enc = path.split('/').map(encodeURIComponent).join('/');
+    const r = await ghFetch(`/contents/${enc}?ref=${encodeURIComponent(ST.gh.branch)}`);
+    const d = r.ok ? await r.json() : null;
+    const body = { message, content: A.utf8ToB64(text), branch: ST.gh.branch };
+    if (d && d.sha) body.sha = d.sha;
+    const w = await ghFetch(`/contents/${enc}`, { method: 'PUT', body: JSON.stringify(body) });
+    if (!w.ok) { const x = await w.json().catch(() => ({})); throw new Error(ghErr(w.status, x.message)); }
+  }
+
+  /* ---------- login admin ---------- */
+  function viewAdminLogin() {
+    const create = M.authMode === 'create';
+    return `<section class="card sec" style="max-width:440px;margin:24px auto 0">
+      <div class="sec-head"><span class="sec-num">${icon('lock')}</span><div><h2>${create ? 'Buat akun admin' : 'Masuk sebagai admin'}</h2><p>${create ? 'Hanya bisa sekali. Akun ini yang bisa memantau semua anak.' : 'Pakai email & kata sandi admin Ancha.'}</p></div></div>
+      ${M.err ? `<div class="notice bad" style="margin-bottom:14px"><div>${esc(M.err)}</div></div>` : ''}
+      <form id="adminForm" class="stack">
+        ${create ? `<label class="field"><span class="lbl">Nama kamu</span><input class="input" id="adName" autocomplete="name" placeholder="mis. Bunda / Ayah / Pak Guru"></label>` : ''}
+        <label class="field"><span class="lbl">Email</span><input class="input" id="adEmail" type="email" autocomplete="email" required></label>
+        <label class="field"><span class="lbl">Kata sandi</span><input class="input" id="adPw" type="password" autocomplete="${create ? 'new-password' : 'current-password'}" minlength="6" required>${create ? '<p class="help">Minimal 6 karakter.</p>' : ''}</label>
+        <button class="btn btn-primary btn-block" id="adBtn">${create ? 'Buat akun admin' : 'Masuk'}</button>
+      </form>
+      <div class="row gap flexwrap" style="justify-content:space-between;margin-top:14px">
+        <button class="link-btn" data-act="ad-mode">${create ? 'Sudah punya akun? Masuk' : 'Belum punya akun admin? Buat'}</button>
+        <button class="link-btn" data-act="fb-setup" style="color:var(--muted)">Ubah konfigurasi</button>
+      </div>
+    </section>`;
+  }
+  async function adminSubmit(e) {
+    e.preventDefault();
+    const email = $('#adEmail').value, pw = $('#adPw').value, btn = $('#adBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; M.err = '';
+    try {
+      if (M.authMode === 'create') {
+        M.creating = true;
+        try { await C.createOwner(email, pw, ($('#adName') || {}).value || ''); } finally { M.creating = false; }
+        handleAdmin(C.currentUser());
+      } else await C.signInAdmin(email, pw);
+    } catch (x) {
+      M.err = x.code === 'permission-denied' && M.authMode === 'create' ? 'Akun admin sudah ada. Masuk dengan akun admin yang terdaftar.' : x.message;
+      render();
+    }
+  }
+
+  /* ---------- dasbor ---------- */
+  function kidSessions(uid) { return M.sessions.filter(s => s.uid === uid); }
+  function liveSession(uid) { return kidSessions(uid).find(s => s.status === 'playing' && Date.now() - (s.updatedMs || 0) < LIVE_MS); }
+  function dotsHTML(s) {
+    return `<div class="ansdots">${Array.from({ length: s.total || 0 }, (_, i) => { const a = (s.ans || [])[i]; return `<i class="${a ? (a.ok ? 'ok' : a.resp == null ? 'skip' : 'no') : s.status === 'playing' && i === (s.ans || []).filter(Boolean).length ? 'cur' : ''}"></i>`; }).join('')}</div>`;
+  }
+  function liveHTML(s) {
+    return `<div class="kid-now">
+      <div class="row gap"><span class="livedot"></span><span class="t grow">${esc(s.title)}</span><span class="pill">${(s.ans || []).filter(Boolean).length}/${s.total}</span></div>
+      <span class="s">Mengerjakan soal ${Math.min((s.ans || []).filter(Boolean).length + 1, s.total)} dari ${s.total} · ${s.correct || 0} benar · ${s.wrong || 0} salah · ${s.points || 0} poin · diperbarui ${minsAgo(s.updatedMs)}</span>
+      ${dotsHTML(s)}
+    </div>`;
+  }
+  function kidStats(k) {
+    const done = kidSessions(k.id).filter(s => s.status === 'done');
+    const last = done.slice(0, 5);
+    const avg = last.length ? Math.round(last.reduce((a, s) => a + (s.percent || 0), 0) / last.length) : null;
+    const act = M.activity.filter(a => a.uid === k.id);
+    const lessons = new Set(act.filter(a => a.type === 'lesson').map(a => a.quizId)).size;
+    const cards = act.filter(a => a.type === 'cards').length;
+    return { done: done.length, avg, lessons, cards };
+  }
+  function nowText(k) {
+    if (!isOnline(k)) return `Terakhir aktif ${minsAgo(k.lastSeen)}`;
+    const n = k.now || {};
+    if (n.view === 'play' && liveSession(k.id)) return 'Online · sedang mengerjakan latihan';
+    return `Online · ${VIEW_LABEL[n.view] || 'membuka Ancha'}${n.title ? `: ${n.title}` : ''}${n.detail ? ` (${n.detail})` : ''}`;
+  }
+  function viewDash() {
+    const kids = M.students.slice().sort((a, b) => (isOnline(b) - isOnline(a)) || String(a.name).localeCompare(b.name));
+    const feed = [
+      ...M.sessions.map(s => ({ t: s.status === 'done' ? (s.finishedMs || s.updatedMs) : s.startedMs, k: s.status === 'done' ? 'done' : 'start', s })),
+      ...M.activity.filter(a => a.type !== 'login').map(a => ({ t: a.atMs, k: a.type, a }))
+    ].filter(x => x.t).sort((a, b) => b.t - a.t).slice(0, 40);
+    return `
+    <div class="row gap flexwrap mon-top">
+      <div class="grow"><h2 style="font-size:22px">Pantau belajar</h2><p class="muted small">${esc(M.user.email)} · diperbarui otomatis</p></div>
+      <button class="btn btn-primary btn-sm" data-act="kid-add">${icon('plus', 'sm')} Tambah anak</button>
+      <button class="btn btn-ghost btn-sm" data-act="ad-logout">${icon('logout', 'sm')} Keluar</button>
+    </div>
+    ${M.err ? `<div class="notice bad" style="margin-top:12px"><div>${esc(M.err)}</div></div>` : ''}
+    <div class="mon-grid">
+      <section class="card">
+        <div class="mon-h"><h2>Anak</h2><span class="muted small">${kids.filter(isOnline).length} online</span></div>
+        ${!M.loaded.s ? '<div class="skel" style="height:120px"></div>' : kids.length ? kids.map((k, i) => {
+          const live = liveSession(k.id), st = kidStats(k);
+          return `<div class="kid ${i === 0 ? 'first' : ''}">
+            <button class="kid-top" data-act="kid-open" data-id="${esc(k.id)}" style="border:0;background:none;padding:0;text-align:left;width:100%">
+              <span class="avatar lg">${esc(initials(k.name))}</span>
+              <span class="grow"><b>${esc(k.name)}${k.active === false ? ' <span class="pill">nonaktif</span>' : ''}</b><span class="sub"><span class="livedot ${isOnline(k) ? '' : 'off'}"></span>${esc(nowText(k))}</span></span>
+              ${icon('chev', 'sm')}
+            </button>
+            ${live ? liveHTML(live) : ''}
+            <div class="kid-stats"><div><b>${st.done}</b><span>latihan</span></div><div><b>${st.avg != null ? st.avg : '–'}</b><span>rata-rata</span></div><div><b>${st.lessons}</b><span>materi</span></div><div><b>${st.cards}</b><span>sesi kartu</span></div></div>
+          </div>`;
+        }).join('') : `<div class="empty">${mascot('happy', 48)}<p class="muted small">Belum ada akun anak. Tambahkan supaya mereka bisa login.</p><button class="btn btn-primary btn-sm" data-act="kid-add">${icon('plus', 'sm')} Tambah anak</button></div>`}
+      </section>
+      <section class="card">
+        <div class="mon-h"><h2>Aktivitas terbaru</h2><span class="livedot"></span></div>
+        ${feed.length ? `<div class="feed">${feed.map(feedRow).join('')}</div>` : `<p class="muted small" style="padding:10px 0">Aktivitas anak akan muncul di sini secara langsung.</p>`}
+      </section>
+    </div>`;
+  }
+  function feedRow(x) {
+    if (x.s) {
+      const s = x.s;
+      if (x.k === 'done') return `<button class="feed-row" data-act="sess-open" data-id="${esc(s.id)}" data-kid="${esc(s.uid)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left">
+        <span class="tile">${icon('check')}</span><span class="grow"><b>${esc(s.name)}</b> menyelesaikan <b>${esc(s.title)}</b><span class="sub">Nilai ${s.percent} · ${s.correct}/${s.total} benar · ${A.fmtDur(s.dur || 0)}</span></span><span class="score ${scoreCls(s.percent)}">${s.percent}</span></button>`;
+      return `<div class="feed-row"><span class="tile">${icon('pencil')}</span><span class="grow"><b>${esc(s.name)}</b> mulai latihan <b>${esc(s.title)}</b><span class="sub">${s.status === 'playing' ? `${(s.ans || []).filter(Boolean).length} dari ${s.total} soal dijawab` : s.status === 'paused' ? 'Dijeda' : s.status === 'abandoned' ? 'Diulang dari awal' : ''}</span></span><span class="when">${fmtWhen(x.t)}</span></div>`;
+    }
+    const a = x.a;
+    if (a.type === 'lesson') return `<div class="feed-row"><span class="tile">${icon('book')}</span><span class="grow"><b>${esc(a.name)}</b> membaca ringkasan <b>${esc(a.title)}</b></span><span class="when">${fmtWhen(x.t)}</span></div>`;
+    if (a.type === 'cards') return `<div class="feed-row"><span class="tile">${icon('cards')}</span><span class="grow"><b>${esc(a.name)}</b> berlatih flashcard <b>${esc(a.title)}</b><span class="sub">${a.known} hafal, ${a.again} belum · total ${a.mastered}/${a.total} hafal</span></span><span class="when">${fmtWhen(x.t)}</span></div>`;
+    return '';
+  }
+
+  /* ---------- detail anak ---------- */
+  function viewKid() {
+    const k = M.students.find(x => x.id === M.kid);
+    if (!k) { M.kid = null; return viewDash(); }
+    const sess = kidSessions(k.id), live = liveSession(k.id), st = kidStats(k);
+    const act = M.activity.filter(a => a.uid === k.id && a.type !== 'login').slice(0, 30);
+    return `
+    <button class="btn btn-ghost btn-sm" data-act="kid-back" style="margin:14px 0 0 -10px">${icon('back', 'sm')} Semua anak</button>
+    <section class="card" style="margin-top:6px">
+      <div class="kid-top"><span class="avatar lg">${esc(initials(k.name))}</span>
+        <div class="grow"><b style="font-size:19px">${esc(k.name)}</b><span class="sub"><span class="livedot ${isOnline(k) ? '' : 'off'}"></span>${esc(nowText(k))}</span></div>
+      </div>
+      <div class="kid-stats" style="margin-top:14px"><div><b>${st.done}</b><span>latihan selesai</span></div><div><b>${st.avg != null ? st.avg : '–'}</b><span>rata-rata 5 terakhir</span></div><div><b>${st.lessons}</b><span>materi dibaca</span></div><div><b>${st.cards}</b><span>sesi flashcard</span></div></div>
+      <div class="row gap flexwrap" style="margin-top:14px;font-size:14px">
+        <span class="muted">Username</span><b>${esc(k.username)}</b>
+        <span class="muted" style="margin-left:10px">PIN</span><b class="pinbox">${M.showPin[k.id] ? esc(k.pin) : '••••••'}</b>
+        <button class="link-btn" data-act="pin-toggle" data-id="${esc(k.id)}">${M.showPin[k.id] ? 'Sembunyikan' : 'Lihat'}</button>
+        <span class="spacer"></span>
+        <button class="btn btn-outline btn-sm" data-act="kid-share" data-id="${esc(k.id)}">${icon('share', 'sm')} Kirim info login</button>
+        <button class="btn btn-ghost btn-sm" data-act="kid-toggle" data-id="${esc(k.id)}">${icon('power', 'sm')} ${k.active === false ? 'Aktifkan' : 'Nonaktifkan'}</button>
+      </div>
+    </section>
+    ${live ? `<section class="card" style="margin-top:14px"><div class="mon-h"><h2>Sedang mengerjakan</h2><button class="btn btn-soft btn-sm" data-act="sess-open" data-id="${esc(live.id)}" data-kid="${esc(k.id)}">Lihat jawaban</button></div>${liveHTML(live)}</section>` : ''}
+    <div class="mon-grid">
+      <section class="card">
+        <div class="mon-h"><h2>Riwayat latihan</h2><span class="muted small">${sess.length}</span></div>
+        ${sess.length ? sess.map(s => `<button class="sess" data-act="sess-open" data-id="${esc(s.id)}" data-kid="${esc(k.id)}">
+          ${s.status === 'done' ? `<span class="score ${scoreCls(s.percent)}">${s.percent}</span>` : `<span class="pill ${s.status === 'playing' ? 'mint' : ''}">${s.status === 'playing' ? 'berjalan' : s.status === 'paused' ? 'dijeda' : 'batal'}</span>`}
+          <span class="grow"><b>${esc(s.title)}</b><span>${fmtWhen(s.finishedMs || s.updatedMs)} · ${s.status === 'done' ? `${s.correct}/${s.total} benar · ${A.fmtDur(s.dur || 0)}` : `${(s.ans || []).filter(Boolean).length}/${s.total} dijawab`}</span></span>
+          ${icon('chev', 'sm')}</button>`).join('') : '<p class="muted small" style="padding:8px 0">Belum ada latihan.</p>'}
+      </section>
+      <section class="card">
+        <div class="mon-h"><h2>Aktivitas belajar</h2></div>
+        ${act.length ? `<div class="feed">${act.map(a => feedRow({ t: a.atMs, k: a.type, a })).join('')}</div>` : '<p class="muted small" style="padding:8px 0">Belum ada aktivitas materi atau flashcard.</p>'}
+      </section>
+    </div>`;
+  }
+  function viewSession() {
+    const s = M.sessions.find(x => x.id === M.sess);
+    if (!s) { M.sess = null; return viewKid(); }
+    const ans = (s.qs || []).map((_, i) => (s.ans || [])[i] || { resp: null, ok: false });
+    const answered = (s.ans || []).map((a, i) => a ? i : -1).filter(i => i >= 0);
+    const playing = s.status === 'playing';
+    const qs = playing ? answered.map(i => ({ ...s.qs[i], _i: i })) : (s.qs || []);
+    const as = playing ? answered.map(i => s.ans[i]) : ans;
+    return `
+    <button class="btn btn-ghost btn-sm" data-act="sess-back" style="margin:14px 0 0 -10px">${icon('back', 'sm')} ${esc(s.name)}</button>
+    <section class="card" style="margin-top:6px;display:grid;gap:12px">
+      <div class="row gap"><div class="grow"><span class="eyebrow">${fmtWhen(s.startedMs)}${playing ? ' · sedang berjalan' : ''}</span><h2>${esc(s.title)}</h2></div>${s.status === 'done' ? `<span class="score lg ${scoreCls(s.percent)}">${s.percent}</span>` : '<span class="livedot"></span>'}</div>
+      <div class="kv4"><div><b class="ok">${s.correct || 0}</b><span>Benar</span></div><div><b class="bad">${s.wrong || 0}</b><span>Salah</span></div><div><b>${s.skipped || 0}</b><span>Kosong</span></div><div><b>${s.total}</b><span>Soal</span></div></div>
+      ${dotsHTML(s)}
+      <p class="muted small">${s.status === 'done' ? `${s.pass ? 'Lulus' : 'Belum lulus'} KKM ${s.passingScore} · ${s.points} poin · ${A.fmtDur(s.dur || 0)}` : `${answered.length} dari ${s.total} soal sudah dijawab · diperbarui ${minsAgo(s.updatedMs)}`}</p>
+    </section>
+    <div class="section-title"><h2>${playing ? 'Jawaban sejauh ini' : 'Jawaban & pembahasan'}</h2></div>
+    ${qs.length ? A.reviewHTML(qs, as, true) : '<p class="muted small">Belum ada jawaban.</p>'}`;
+  }
+
+  /* ---------- tambah anak ---------- */
+  function kidAddSheet() {
+    const pin = String(Math.floor(100000 + Math.random() * 900000));
+    const s = A.openSheet(`<h3 style="margin-bottom:4px">Tambah akun anak</h3><p class="muted small" style="margin-bottom:16px">Anak login di portal dengan username dan PIN ini.</p>
+      <form id="kidForm" class="stack">
+        <label class="field"><span class="lbl">Nama</span><input class="input" id="kdName" required placeholder="mis. Ancha"></label>
+        <label class="field"><span class="lbl">Username</span><input class="input" id="kdUser" required autocapitalize="off" spellcheck="false" placeholder="mis. ancha"><p class="help">Huruf kecil, angka, titik, atau garis bawah. Minimal 3 karakter.</p></label>
+        <label class="field"><span class="lbl">PIN (6 angka)</span><input class="input pinbox" id="kdPin" required inputmode="numeric" maxlength="6" value="${pin}"></label>
+        <p class="form-err" id="kdErr"></p>
+        <button class="btn btn-primary btn-block" id="kdBtn">Buat akun</button>
+      </form>`);
+    const nm = $('#kdName', s), us = $('#kdUser', s), pn = $('#kdPin', s);
+    let touched = false;
+    nm.addEventListener('input', () => { if (!touched) us.value = C.cleanUser(nm.value.split(/\s+/)[0]); });
+    us.addEventListener('input', () => { touched = true; us.value = C.cleanUser(us.value); });
+    pn.addEventListener('input', () => { pn.value = pn.value.replace(/\D/g, '').slice(0, 6); });
+    setTimeout(() => nm.focus(), 200);
+    $('#kidForm', s).addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('#kdBtn', s), err = $('#kdErr', s); err.textContent = '';
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+      try {
+        const k = await C.createStudent({ name: nm.value, username: us.value, pin: pn.value });
+        A.closeSheet(); setTimeout(() => shareLogin(k, true), 250);
+      } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Buat akun'; }
+    });
+  }
+  function loginText(k) { return `Akun belajar Ancha untuk ${k.name}\nBuka: ${portalBase()}\nUsername: ${k.username}\nPIN: ${k.pin}`; }
+  function shareLogin(k, fresh) {
+    const t = loginText(k);
+    const s = A.openSheet(`<div class="sheet-center">${mascot('cheer', 52)}<h3>${fresh ? 'Akun dibuat' : 'Info login'}</h3>
+      <div class="card" style="width:100%;text-align:left;font-size:14.5px;display:grid;gap:4px"><span class="muted small">${esc(portalBase())}</span><div>Username: <b>${esc(k.username)}</b></div><div>PIN: <b class="pinbox">${esc(k.pin)}</b></div></div>
+      <div class="row gap"><a class="btn btn-primary grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">WhatsApp</a><button class="btn btn-outline grow" id="cpLogin">${icon('copy', 'sm')} Salin</button></div></div>`);
+    $('#cpLogin', s).onclick = async () => { await A.copyText(t); toast('Tersalin', 'ok'); };
+  }
+
+  async function monAction(act, el) {
+    switch (act) {
+      case 'copy-rules': await A.copyText(C.RULES); toast('Aturan tersalin', 'ok'); break;
+      case 'fb-save': saveFbConfig(); break;
+      case 'fb-setup': M.setup = true; render(); break;
+      case 'fb-cancel': M.setup = false; render(); break;
+      case 'ad-mode': M.authMode = M.authMode === 'create' ? 'login' : 'create'; M.err = ''; render(); break;
+      case 'ad-logout': monStop(); await C.signOut(); M.kid = null; M.sess = null; break;
+      case 'kid-add': kidAddSheet(); break;
+      case 'kid-open': M.kid = el.dataset.id; M.sess = null; render(); window.scrollTo({ top: 0 }); break;
+      case 'kid-back': M.kid = null; M.sess = null; render(); break;
+      case 'sess-open': M.kid = el.dataset.kid; M.sess = el.dataset.id; render(); window.scrollTo({ top: 0 }); break;
+      case 'sess-back': M.sess = null; render(); break;
+      case 'pin-toggle': M.showPin[el.dataset.id] = !M.showPin[el.dataset.id]; render(); break;
+      case 'kid-share': { const k = M.students.find(x => x.id === el.dataset.id); if (k) shareLogin(k); break; }
+      case 'kid-toggle': {
+        const k = M.students.find(x => x.id === el.dataset.id); if (!k) break;
+        const to = k.active === false;
+        if (!to && !(await A.confirmSheet({ title: `Nonaktifkan ${k.name}?`, text: 'Anak tidak bisa login sampai diaktifkan lagi. Riwayatnya tetap tersimpan.', ok: 'Nonaktifkan', danger: true }))) break;
+        try { await C.updateStudent(k.id, { active: to }); toast(to ? 'Akun diaktifkan' : 'Akun dinonaktifkan', 'ok'); } catch (e) { toast(e.message, 'error'); }
+        break;
+      }
+    }
+  }
+  root.addEventListener('submit', e => { if (e.target.id === 'adminForm') adminSubmit(e); });
+
   /* ================= pengaturan ================= */
   function viewSettings() {
     const p = ST.provider, pv = PROVIDERS[p], g = ST.gh;
     return `
     <section class="card sec rise">
-      <div class="sec-head"><span class="sec-num">🤖</span><div><h2>Mesin AI pembuat soal</h2><p>Pilih layanan AI dan masukkan API key milikmu.</p></div></div>
+      <div class="sec-head"><span class="sec-num">${icon('sparkle')}</span><div><h2>Mesin AI pembuat soal</h2><p>Pilih layanan AI dan masukkan API key milikmu.</p></div></div>
       <div class="stack">
         <div class="provider-cards">${Object.entries(PROVIDERS).map(([k, v]) => `<button data-act="provider" data-v="${k}" class="${k === p ? 'on' : ''}"><b>${v.name}</b><span>${v.by}</span></button>`).join('')}</div>
         <div class="grid2">
@@ -925,12 +1256,12 @@ FORMAT OUTPUT:
             <p class="help"><a href="${pv.keyUrl}" target="_blank" rel="noopener">Dapatkan API key ${pv.name} ↗</a></p></label>
         </div>
         <div class="row gap flexwrap"><button class="btn btn-dark btn-sm" data-act="test-ai">Tes koneksi AI</button><span class="small" id="aiTest"></span></div>
-        <div class="notice">🔒 <div>API key hanya disimpan di browser perangkat ini dan tidak pernah ikut diterbitkan ke portal.</div></div>
+        <div class="notice"><div>API key hanya disimpan di browser perangkat ini dan tidak pernah ikut diterbitkan ke portal.</div></div>
       </div>
     </section>
 
     <section class="card sec rise" style="animation-delay:40ms">
-      <div class="sec-head"><span class="sec-num">🌐</span><div><h2>Penerbitan ke GitHub Pages</h2><p>Supaya tombol “Terbitkan” langsung memperbarui portal.</p></div></div>
+      <div class="sec-head"><span class="sec-num">${icon('globe')}</span><div><h2>Penerbitan ke GitHub Pages</h2><p>Supaya tombol “Terbitkan” langsung memperbarui portal.</p></div></div>
       <div class="stack">
         <div class="grid3">
           <label class="field"><span class="lbl">Pemilik (owner)</span><input class="input" data-s="gh.owner" value="${esc(g.owner)}" autocapitalize="off"></label>
@@ -941,12 +1272,19 @@ FORMAT OUTPUT:
         <label class="field"><span class="lbl">Token GitHub (fine-grained)</span><div class="row gap"><input class="input" type="password" autocomplete="off" data-s="gh.token" id="ghTok" value="${esc(g.token)}" placeholder="github_pat_…"><button class="btn btn-soft btn-icon" data-act="peek" data-for="ghTok" aria-label="Tampilkan">${icon('eye', 'sm')}</button></div>
           <p class="help">Buat di <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Fine-grained tokens ↗</a>. Pilih <b>Only select repositories</b> → repo <b>${esc(g.repo)}</b>, lalu izin <b>Contents: Read and write</b>.</p></label>
         <div class="row gap flexwrap"><button class="btn btn-dark btn-sm" data-act="test-gh">Tes koneksi GitHub</button><span class="small" id="ghTest"></span></div>
-        <div class="notice warn">⚠️ <div>Token disimpan di browser ini saja. Jangan isi token di komputer umum/bersama.</div></div>
+        <div class="notice warn"><div>Token disimpan di browser ini saja. Jangan isi token di komputer umum/bersama.</div></div>
       </div>
     </section>
 
+    <section class="card sec">
+      <div class="sec-head"><span class="sec-num">${icon('lock')}</span><div><h2>Login siswa & pantauan</h2><p>Firebase: akun anak, sinkron antar perangkat, dan pantauan realtime.</p></div></div>
+      ${fbLocal() ? `<div class="notice"><div>Terhubung ke project <b>${esc(fbLocal().projectId)}</b>. Kelola akun anak di tab <button class="link-btn" data-act="tab" data-v="monitor">Pantau</button>.</div></div>
+        <div class="row gap" style="margin-top:12px"><button class="btn btn-outline btn-sm" data-act="fb-setup-go">Ubah konfigurasi</button></div>`
+        : `<p class="small muted" style="margin-bottom:12px">Belum aktif. Tanpa ini, portal tetap bisa dipakai tanpa login dan riwayat hanya tersimpan di masing-masing perangkat.</p><button class="btn btn-primary btn-sm" data-act="fb-setup-go">Aktifkan</button>`}
+    </section>
+
     <section class="card sec rise" style="animation-delay:80ms">
-      <div class="sec-head"><span class="sec-num">🧹</span><div><h2>Data di perangkat ini</h2><p>Draf tersimpan otomatis di browser.</p></div></div>
+      <div class="sec-head"><span class="sec-num">${icon('trash')}</span><div><h2>Data di perangkat ini</h2><p>Draf tersimpan otomatis di browser.</p></div></div>
       <div class="row gap flexwrap">
         <button class="btn btn-soft btn-sm" data-act="export-drafts">${icon('download', 'sm')} Cadangkan draf</button>
         <button class="btn btn-ghost btn-sm" data-act="wipe" style="color:var(--rose)">${icon('trash', 'sm')} Hapus semua data lokal</button>
@@ -1037,6 +1375,8 @@ FORMAT OUTPUT:
     const qi = el.closest('[data-qid]'); const q = qi ? qById(qi.dataset.qid) : null;
     switch (act) {
       case 'tab': goTab(el.dataset.v); break;
+      case 'fb-setup-go': M.setup = true; goTab('monitor'); break;
+      case 'copy-rules': case 'fb-save': case 'fb-setup': case 'fb-cancel': case 'ad-mode': case 'ad-logout': case 'kid-add': case 'kid-open': case 'kid-back': case 'sess-open': case 'sess-back': case 'pin-toggle': case 'kid-share': case 'kid-toggle': monAction(act, el); break;
       case 'tpl': {
         const t = TEMPLATES[+el.dataset.i];
         if (E.spec.prompt.trim() && !(await A.confirmSheet({ title: 'Ganti isi kisi-kisi?', text: 'Teks yang sudah ditulis akan diganti template.', ok: 'Ganti' }))) return;

@@ -1,18 +1,25 @@
-/* Ancha — portal siswa: belajar (ringkasan, flashcard, peraga) + latihan soal */
+/* Ancha — portal siswa: login, belajar (ringkasan, flashcard, peraga), latihan, sinkron & pantauan */
 (function () {
   'use strict';
-  const A = window.Ancha;
+  const A = window.Ancha, C = window.AnchaCloud;
   const { $, $$, esc, nl2br, LS, icon, mascot, toast, LETTERS, TYPES, TOOLS } = A;
   const app = document.getElementById('app');
 
   const S = {
     quizzes: [], loaded: false, loadError: false,
+    cloud: false, user: null, cloudHist: [], booting: true,
     name: LS.get('ancha.name', ''),
     view: 'home', quiz: null, run: null, result: null, hsel: null, hfilter: 'all',
     filter: 'Semua', search: '',
     deck: null, tool: 'sudut', T: { angle: 50, p: 6, l: 4, shape: 'rect', p2: 3, l2: 2, start: '07:20', end: '08:45', pick: 12, showPrime: false }
   };
   let timerId = null;
+
+  /* ================= penyimpanan per akun ================= */
+  // di perangkat bersama, data tiap anak dipisah berdasarkan akun
+  const K = name => S.user ? `ancha.u.${S.user.uid}.${name}` : `ancha.${name}`;
+  const lget = (n, d) => LS.get(K(n), d);
+  const lset = (n, v) => LS.set(K(n), v);
 
   /* ================= data ================= */
   async function loadQuizzes() {
@@ -26,20 +33,19 @@
     S.loaded = true;
   }
   const lang = q => (q && q.spec && q.spec.language === 'en') ? 'en' : 'id';
-  const PALETTE = ['lemon', 'sky', 'rose', 'peach', 'mint', 'lavender'];
   function hashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  // tema bawaan (lavender) diganti warna per mata pelajaran supaya beranda berwarna-warni
-  const themeOf = q => (q.theme && q.theme !== 'lavender') ? q.theme : PALETTE[parseInt(hashStr((q.subject || q.title || '').toLowerCase()), 36) % PALETTE.length];
+  const subjIc = q => icon(A.subjectIcon(q));
+  const strip = o => JSON.parse(JSON.stringify(o));
 
   /* ---------- riwayat ---------- */
-  const history = () => LS.get('ancha.history', []);
+  const history = () => S.cloud && S.user ? S.cloudHist : lget('history', []);
   const HIST_MAX = 60, HIST_DETAIL_MAX = 30;
   function saveHistory(h) {
     h = h.slice(0, HIST_MAX);
     h.forEach((x, i) => { if (i >= HIST_DETAIL_MAX && x.detail) delete x.detail; });
     for (let keep = HIST_DETAIL_MAX; keep >= 0; keep = keep > 5 ? keep - 5 : keep - 1) {
       h.forEach((x, i) => { if (i >= keep && x.detail) delete x.detail; });
-      try { localStorage.setItem('ancha.history', JSON.stringify(h)); return true; } catch (e) { }
+      try { localStorage.setItem(K('history'), JSON.stringify(h)); return true; } catch (e) { }
       if (keep === 0) break;
     }
     return false;
@@ -49,24 +55,34 @@
     history().forEach(h => { if (m[h.quizId] == null || h.percent > m[h.quizId]) m[h.quizId] = h.percent; });
     return m;
   }
+  const sessionToHist = s => ({
+    quizId: s.quizId, title: s.title, subject: s.subject, level: s.level, name: s.name, sid: s.id,
+    percent: s.percent || 0, points: s.points || 0, correct: s.correct || 0, wrong: s.wrong || 0, skipped: s.skipped || 0, total: s.total,
+    pass: !!s.pass, passingScore: s.passingScore, dur: s.dur, at: s.finishedMs || s.updatedMs, tier: s.tier || null, bestStreak: s.bestStreak || 0,
+    detail: s.qs ? { showExp: !!s.showExp, qs: s.qs, ans: (s.ans || []).map(a => a || { resp: null, ok: false }) } : null
+  });
 
   /* ---------- progres belajar (materi dibaca, kartu dihafal) ---------- */
-  const readMap = () => LS.get('ancha.read', {});
-  const markRead = q => { const m = readMap(); m[q.id] = Date.now(); LS.set('ancha.read', m); };
-  const boxes = q => (LS.get('ancha.cards', {})[q.id]) || {};
-  function setBox(q, cardId, box) { const all = LS.get('ancha.cards', {}); all[q.id] = all[q.id] || {}; all[q.id][cardId] = box; LS.set('ancha.cards', all); }
+  const readMap = () => lget('read', {});
+  const boxesAll = () => lget('cards', {});
+  const boxes = q => boxesAll()[q.id] || {};
+  function markRead(q) {
+    const m = readMap(); const first = !m[q.id]; m[q.id] = Date.now(); lset('read', m); syncState();
+    if (S.cloud && S.user && first) C.logActivity({ uid: S.user.uid, name: S.user.name, type: 'lesson', quizId: q.id, title: q.title, count: q.lesson.length });
+  }
+  function setBox(q, cardId, box) { const all = boxesAll(); all[q.id] = all[q.id] || {}; all[q.id][cardId] = box; lset('cards', all); syncState(); }
   const mastered = q => { const b = boxes(q); return (q.cards || []).filter(c => (b[c.id] || 0) >= 1).length; };
 
   /* ---------- progres latihan tersimpan (lanjutkan) ---------- */
-  const PROG_KEY = 'ancha.progress', PROG_TTL = 14 * 86400000, PROG_MAX = 6;
+  const PROG_TTL = 14 * 86400000, PROG_MAX = 6;
   const progKey = q => q._direct ? 'd' + hashStr(q.title + '|' + q.questions.map(x => x.question).join('|')) : q.id;
   function progAll() {
-    const m = LS.get(PROG_KEY, {}), now = Date.now();
+    const m = lget('progress', {}), now = Date.now();
     Object.keys(m).forEach(k => { if (!m[k] || !m[k].run || now - (m[k].savedAt || 0) > PROG_TTL) delete m[k]; });
     return m;
   }
   function progGet(q) { return q ? progAll()[progKey(q)] || null : null; }
-  function progDel(q, key) { const m = progAll(); delete m[key || progKey(q)]; LS.set(PROG_KEY, m); }
+  function progDel(q, key) { const m = progAll(); delete m[key || progKey(q)]; lset('progress', m); syncState(); }
   function saveProgress() {
     const R = S.run, q = S.quiz;
     if (!R || !q || S.view !== 'play' || R.idx >= R.qs.length) return;
@@ -78,13 +94,14 @@
       run: { ...R, elapsed: now - R.startedAt, qElapsed: now - R.qStart, remaining: R.deadline ? Math.max(0, R.deadline - now) : null }
     };
     Object.keys(m).sort((a, b) => m[b].savedAt - m[a].savedAt).slice(PROG_MAX).forEach(k => delete m[k]);
-    try { localStorage.setItem(PROG_KEY, JSON.stringify(m)); } catch (e) { }
+    try { localStorage.setItem(K('progress'), JSON.stringify(m)); } catch (e) { }
+    syncState();
   }
   function resumeQuiz(p) {
     const now = Date.now(), r = p.run;
     if (!r.pkey && S.quiz) r.pkey = progKey(S.quiz);
     if (!S.quiz) { S.quiz = A.normalizeQuiz({ ...p.quiz, questions: r.qs }); if (p.quiz._direct) S.quiz._direct = true; }
-    if (p.name) { S.name = p.name; LS.set('ancha.name', p.name); }
+    if (p.name && !S.user) { S.name = p.name; LS.set('ancha.name', p.name); }
     S.run = {
       ...r,
       startedAt: now - (r.elapsed || 0),
@@ -96,9 +113,10 @@
       S.run.idx++; S.run.sel = null; S.run.revealed = false; S.run.qStart = now;
       if (S.run.idx >= S.run.qs.length) { S.view = 'play'; return finish(); }
     }
+    if (S.cloud && S.user) { if (S.run.sid) cloudSession({ status: 'playing' }); else openSession(); }
     go('play', { push: false });
     startTimer();
-    toast(`Lanjut dari soal ${S.run.idx + 1} 👍`);
+    toast(`Lanjut dari soal ${S.run.idx + 1}`);
   }
   function pendingList() {
     const m = progAll();
@@ -108,8 +126,8 @@
       return { key: k, p };
     }).filter(Boolean).sort((a, b) => b.p.savedAt - a.p.savedAt);
   }
-  window.addEventListener('pagehide', saveProgress);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveProgress(); });
+  window.addEventListener('pagehide', () => { saveProgress(); flushState(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { saveProgress(); flushState(); } else presence(true); });
   const progDone = p => p.run.answers.filter(Boolean).length;
   const progNext = p => Math.min(p.run.qs.length, (p.run.revealed ? p.run.idx + 2 : p.run.idx + 1));
   function ago(t) {
@@ -119,7 +137,58 @@
     return Math.round(h / 24) + ' hari lalu';
   }
 
-  /* ================= router (alamat bisa di-refresh & dibagikan) ================= */
+  /* ================= cloud: sinkron & pantauan ================= */
+  let stateT = null;
+  function syncState() {
+    if (!S.cloud || !S.user) return;
+    clearTimeout(stateT);
+    stateT = setTimeout(flushState, 1500);
+  }
+  function flushState() {
+    if (!S.cloud || !S.user || !stateT) return;
+    clearTimeout(stateT); stateT = null;
+    C.saveState(S.user.uid, strip({ read: readMap(), cards: boxesAll(), progress: progAll() }));
+  }
+  function mergeState(st) {
+    const read = { ...(st.read || {}), ...readMap() };
+    const cards = { ...(st.cards || {}) };
+    Object.entries(boxesAll()).forEach(([q, b]) => { cards[q] = { ...(cards[q] || {}), ...b }; });
+    const prog = { ...(st.progress || {}) };
+    Object.entries(progAll()).forEach(([k, p]) => { if (!prog[k] || (p.savedAt || 0) > (prog[k].savedAt || 0)) prog[k] = p; });
+    lset('read', read); lset('cards', cards); lset('progress', prog);
+  }
+  function presenceNow() {
+    const q = S.quiz, R = S.run;
+    const base = { view: S.view, quizId: q ? q.id : null, title: q ? q.title : null };
+    if (S.view === 'play' && R) return { ...base, detail: `Soal ${R.idx + 1} dari ${R.qs.length}` };
+    if (S.view === 'tool') return { ...base, title: TOOLS[S.tool] ? TOOLS[S.tool].name : null, quizId: null };
+    if (S.view === 'cards' && S.deck) return { ...base, detail: `Kartu ${Math.min(S.deck.idx + 1, S.deck.ids.length)} dari ${S.deck.ids.length}` };
+    return base;
+  }
+  function presence(force) { if (S.cloud && S.user && document.visibilityState !== 'hidden') C.touch(S.user.uid, presenceNow(), force); }
+  setInterval(() => presence(true), 45000);
+
+  function sessionAnswers(R) { return R.qs.map((_, i) => { const a = R.answers[i]; return a ? { resp: a.resp == null ? null : a.resp, ok: !!a.ok } : null; }); }
+  function openSession() {
+    const R = S.run, q = S.quiz;
+    if (!S.cloud || !S.user || !R) return;
+    R.sidP = C.startSession(strip({
+      uid: S.user.uid, name: S.user.name, quizId: q.id, title: q.title, subject: q.subject, level: q.level,
+      total: R.qs.length, status: 'playing', current: R.idx, correct: R.correct, wrong: R.wrong, skipped: R.skipped, points: R.points,
+      passingScore: q.scoring.passingScore, showExp: !!q.scoring.showExplanation,
+      qs: R.qs.map(x => ({ type: x.type, question: x.question, options: x.options || null, answer: x.answer, explanation: q.scoring.showExplanation ? (x.explanation || '') : '' })),
+      ans: sessionAnswers(R)
+    })).then(id => { R.sid = id; delete R.sidP; saveProgress(); return id; });
+  }
+  async function cloudSession(extra = {}) {
+    const R = S.run;
+    if (!S.cloud || !S.user || !R) return;
+    const id = R.sid || (R.sidP && await R.sidP);
+    if (!id) return;
+    C.updateSession(id, strip({ current: R.idx, correct: R.correct, wrong: R.wrong, skipped: R.skipped, points: R.points, bestStreak: R.bestStreak, ans: sessionAnswers(R), ...extra }));
+  }
+
+  /* ================= router ================= */
   const URL_VIEWS = { hub: '', lesson: 'materi', cards: 'kartu', tools: 'peraga', tool: 'peraga', history: 'riwayat', hdetail: 'riwayat' };
   function buildUrl(view) {
     const url = new URL(location.href);
@@ -143,6 +212,7 @@
     }
     render();
     if (!opts.keepScroll) window.scrollTo(0, 0);
+    presence(true);
   }
   function fromUrl() {
     const p = new URLSearchParams(location.search);
@@ -158,14 +228,14 @@
     if (S.view === 'cards') startDeck(false);
   }
   window.addEventListener('popstate', async () => {
+    if (S.view === 'login') return;
     if (S.view === 'play') {
-      // tetap di halaman soal sampai siswa memilih keluar
       try { window.history.pushState({ view: 'play' }, '', buildUrl('hub')); } catch (e) { }
-      if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Tenang, jawabanmu sudah tersimpan. Kamu bisa lanjutkan nanti dari soal ini.', ok: 'Keluar', mood: 'sad' })) { saveProgress(); stopTimer(); go('hub', { replace: true }); }
+      if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Jawabanmu sudah tersimpan. Kamu bisa melanjutkan nanti dari soal ini.', ok: 'Keluar' })) quitPlay();
       return;
     }
     A.stopSpeak(); stopTimer();
-    fromUrl(); render();
+    fromUrl(); render(); presence(true);
   });
 
   /* ================= render ================= */
@@ -178,143 +248,156 @@
 
   /* ---------- potongan UI bersama ---------- */
   const speakBtn = (text, lg, cls = '') => A.canSpeak() ? `<button class="speak ${cls}" data-act="speak" data-lang="${lg}" data-text="${esc(text)}" aria-label="Dengarkan">${icon('volume', 'sm')}</button>` : '';
-  function homeHeader() {
-    return `<header class="hello">
-      <button class="avatar" data-act="edit-name" aria-label="Ganti nama">${mascot('happy', 46)}</button>
-      <button class="hello-txt" data-act="edit-name"><span>Halo 👋</span><b>${S.name ? esc(S.name) : 'Isi namamu'}</b></button>
-      <div class="spacer"></div>
-      <button class="round" data-act="menu" aria-label="Menu">${icon('menu')}</button>
+  const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+  function greet() {
+    const h = new Date().getHours();
+    return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+  }
+  function topBar() {
+    return `<header class="appbar">
+      <a class="brand" href="./" data-act="nav" data-to="home">${A.logo(28)}<b>Ancha</b></a>
+      <button class="avatar" data-act="menu" aria-label="Akun & menu">${esc(initials(S.name))}</button>
     </header>`;
   }
   function subHeader(title, back, right = '') {
     return `<header class="subhead">
-      <button class="round" data-act="nav" data-to="${back}" aria-label="Kembali">${icon('back')}</button>
+      <button class="iconbtn" data-act="nav" data-to="${back}" aria-label="Kembali">${icon('back')}</button>
       <h1>${esc(title)}</h1>
-      ${right || '<span class="round ghost"></span>'}
+      <div class="subhead-r">${right}</div>
     </header>`;
   }
-  function bottomNav(active) {
-    const items = [['home', 'home', 'Beranda'], ['tools', 'shapes', 'Peraga'], ['history', 'history', 'Riwayat'], ['me', 'user', 'Nama']];
-    return `<nav class="bnav" aria-label="Navigasi"><div class="bnav-in">${items.map(([k, ic, lb]) => `<button class="${k === active ? 'on' : ''}" data-act="${k === 'me' ? 'edit-name' : 'nav'}" data-to="${k}" aria-label="${lb}" ${k === active ? 'aria-current="page"' : ''}>${icon(ic)}<span>${lb}</span></button>`).join('')}</div></nav>`;
+  function tabBar(active) {
+    const items = [['home', 'home', 'Beranda'], ['tools', 'shapes', 'Peraga'], ['history', 'history', 'Riwayat'], ['me', 'user', 'Akun']];
+    return `<nav class="tabbar" aria-label="Navigasi"><div class="tabbar-in">${items.map(([k, ic, lb]) => `<button class="${k === active ? 'on' : ''}" data-act="${k === 'me' ? 'menu' : 'nav'}" data-to="${k}" ${k === active ? 'aria-current="page"' : ''}>${icon(ic)}<span>${lb}</span></button>`).join('')}</div></nav>`;
   }
-  const scoreBg = p => p >= 75 ? 'var(--mint-soft)' : p >= 50 ? 'var(--sun-soft)' : 'var(--rose-soft)';
+  const scoreCls = p => p >= 75 ? 'good' : p >= 50 ? 'mid' : 'low';
   const fmtAt = t => new Date(t).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const fmtShort = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  /* ================= LOGIN ================= */
+  VIEWS.login = function () {
+    return `<main class="login">
+      <div class="login-box">
+        ${A.logo(44)}
+        <h1>Masuk ke Ancha</h1>
+        <p class="muted">Pakai username dan PIN dari orang tua atau gurumu.</p>
+        <form id="loginForm" class="login-form" autocomplete="on">
+          <label class="field"><span class="lbl">Username</span><input class="input" id="lgUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+          <label class="field"><span class="lbl">PIN</span><input class="input pin" id="lgPin" name="password" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label>
+          <p class="form-err" id="lgErr" role="alert"></p>
+          <button class="btn btn-primary btn-lg btn-block" id="lgBtn">Masuk</button>
+        </form>
+        <p class="tiny muted center">Lupa PIN? Tanyakan ke orang tua atau gurumu.</p>
+      </div>
+      <a class="login-foot" href="admin.html">${icon('lock', 'sm')} Masuk sebagai admin</a>
+    </main>`;
+  };
+  VIEWS.boot = () => `<main class="login"><div class="login-box">${A.logo(44)}<span class="spinner" style="margin-top:14px"></span></div></main>`;
 
   /* ================= BERANDA ================= */
   VIEWS.home = function () {
     const active = S.quizzes.filter(A.isActive);
     const subjects = ['Semua', ...new Set(active.map(q => q.subject).filter(Boolean))];
     if (!subjects.includes(S.filter)) S.filter = 'Semua';
-    return `<main class="wrap has-nav">
-      ${homeHeader()}
-      <h1 class="big-title">Siap belajar<br>hari ini?</h1>
-      ${subjects.length > 2 ? `<div class="scroll-x chips" role="tablist">${subjects.map(s => `<button class="chip ${s === S.filter ? 'on' : ''}" data-act="filter" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
-      <div id="feat">${featureHTML(active)}</div>
-      ${active.length > 6 ? `<label class="search"><span class="sr">Cari topik</span>${icon('search')}<input class="input" id="search" type="search" placeholder="Cari topik…" value="${esc(S.search)}" autocomplete="off"></label>` : ''}
+    const first = (S.name || '').trim().split(/\s+/)[0];
+    return `${topBar()}<main class="wrap has-tabs">
+      <section class="greet">
+        <h1>${greet()}${first ? `, ${esc(first)}` : ''}</h1>
+        <p>${S.loaded && active.length ? `${active.length} topik siap dipelajari.` : 'Persiapan ujian, sedikit demi sedikit.'}</p>
+      </section>
+      <div id="feat">${continueHTML()}</div>
+      ${subjects.length > 2 ? `<div class="scroll-x seg-tabs" role="tablist">${subjects.map(s => `<button class="${s === S.filter ? 'on' : ''}" data-act="filter" data-v="${esc(s)}" role="tab" aria-selected="${s === S.filter}">${esc(s)}</button>`).join('')}</div>` : ''}
+      ${active.length > 6 ? `<label class="search"><span class="sr">Cari topik</span>${icon('search', 'sm')}<input class="input" id="search" type="search" placeholder="Cari topik" value="${esc(S.search)}" autocomplete="off"></label>` : ''}
       <div id="grid">${gridHTML()}</div>
-      <button class="tease" data-act="nav" data-to="tools">
-        <span class="tease-ic">${icon('shapes')}</span>
-        <span class="grow"><b>Peraga interaktif</b><span>Putar sudut, ubah luas bangun, hitung durasi jam, dan cari bilangan prima.</span></span>
-        <span class="tease-go">${icon('play', 'sm')}</span>
+      <button class="row-link card" data-act="nav" data-to="tools">
+        <span class="tile">${icon('shapes')}</span>
+        <span class="grow"><b>Peraga interaktif</b><span>Sudut, luas & keliling, durasi waktu, bilangan prima</span></span>
+        ${icon('chev', 'sm')}
       </button>
-      <footer class="foot"><a href="admin.html">Masuk CMS</a></footer>
-    </main>${bottomNav('home')}`;
+    </main>${tabBar('home')}`;
   };
-  function featureHTML(active) {
-    if (!S.loaded) return '<div class="skel" style="height:230px;border-radius:32px"></div>';
+  function continueHTML() {
+    if (!S.loaded) return '<div class="skel" style="height:132px"></div>';
     const pend = pendingList()[0];
-    if (pend) {
-      const p = pend.p, done = progDone(p), n = p.run.qs.length;
-      return `<section class="feature t-${themeOf(p.quiz)}">
-        <div class="feature-txt">
-          <h2>Lanjutkan ${esc(p.quiz.title)}</h2>
-          <ul class="ticks"><li>Sudah ${done} dari ${n} soal</li><li>Terakhir ${esc(ago(p.savedAt))}</li><li>Jawabanmu aman tersimpan</li></ul>
-        </div>
-        <div class="feature-art">${mascot('cheer', 130)}</div>
-        <div class="progress dark"><i style="width:${done / n * 100}%"></i></div>
-        <button class="cta" data-act="resume-key" data-k="${esc(pend.key)}"><span class="cta-dot">${icon('play', 'sm')}</span><span>Lanjutkan soal ${progNext(p)}</span><span class="cta-arrows">›››</span></button>
-      </section>`;
-    }
-    const pool = active.filter(q => S.filter === 'Semua' || q.subject === S.filter);
-    const q = pool.slice().sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))[0];
-    if (!q) return '';
-    return `<section class="feature t-${themeOf(q)}">
-      <div class="feature-txt">
-        <h2>Persiapan ${esc(q.title)}</h2>
-        <ul class="ticks">
-          ${q.lesson.length ? `<li>${q.lesson.length} ringkasan materi</li>` : ''}
-          ${q.cards.length ? `<li>${q.cards.length} flashcard</li>` : ''}
-          ${q.questions.length ? `<li>${q.questions.length} soal latihan</li>` : ''}
-        </ul>
-      </div>
-      <div class="feature-art"><span class="feature-emoji">${esc(q.emoji)}</span>${mascot('happy', 104)}</div>
-      <button class="cta" data-act="open" data-id="${esc(q.id)}"><span class="cta-dot">${icon('play', 'sm')}</span><span>Mulai belajar</span><span class="cta-arrows">›››</span></button>
+    if (!pend) return '';
+    const p = pend.p, done = progDone(p), n = p.run.qs.length;
+    return `<section class="card cont">
+      <div class="cont-top"><span class="eyebrow">Belum selesai</span><span class="muted tiny">${esc(ago(p.savedAt))}</span></div>
+      <h2>${esc(p.quiz.title)}</h2>
+      <div class="meter"><div class="progress"><i style="width:${done / n * 100}%"></i></div><span>${done} / ${n}</span></div>
+      <button class="btn btn-primary btn-block" data-act="resume-key" data-k="${esc(pend.key)}">Lanjutkan soal ${progNext(p)}</button>
     </section>`;
   }
   function gridHTML() {
-    if (!S.loaded) return `<div class="topic-list">${'<div class="skel" style="height:150px;border-radius:28px"></div>'.repeat(3)}</div>`;
+    if (!S.loaded) return `<div class="card list">${'<div class="skel" style="height:64px;margin:6px 0"></div>'.repeat(3)}</div>`;
     const active = S.quizzes.filter(A.isActive);
     const best = bestScores();
     const term = S.search.trim().toLowerCase();
     const list = active.filter(q => (S.filter === 'Semua' || q.subject === S.filter) && (!term || `${q.title} ${q.subject} ${q.level}`.toLowerCase().includes(term)));
-    if (!active.length) return `<div class="empty card">${mascot('think', 90)}<h3>${S.loadError ? 'Topik belum bisa dimuat' : 'Belum ada topik aktif'}</h3>
-      <p class="muted small">${S.loadError ? 'Periksa koneksi internet, lalu coba lagi.' : 'Topik baru muncul di sini setelah gurumu menerbitkannya.'}</p>
-      ${S.loadError ? `<button class="btn btn-primary" data-act="reload">${icon('refresh', 'sm')} Coba lagi</button>` : ''}</div>`;
-    if (!list.length) return `<div class="empty">${mascot('think', 72)}<p class="muted">Tidak ada topik yang cocok.</p></div>`;
-    return `<h2 class="list-title">${S.filter === 'Semua' ? 'Semua topik' : esc(S.filter)}</h2>
-    <div class="topic-list">${list.map(q => `
-      <button class="topic t-${themeOf(q)}" data-act="open" data-id="${esc(q.id)}">
-        <span class="topic-ic">${esc(q.emoji)}</span>
-        <span class="topic-body">
-          <b>${esc(q.title)}</b>
-          <span class="topic-sub">${esc([q.subject, q.level].filter(Boolean).join(', ') || 'Latihan')}</span>
-          <span class="tags">
-            ${q.lesson.length ? '<span>Materi</span>' : ''}${q.cards.length ? '<span>Flashcard</span>' : ''}${q.questions.length ? `<span>${q.questions.length} soal</span>` : ''}
-          </span>
-        </span>
-        ${best[q.id] != null ? `<span class="topic-best">★ ${best[q.id]}</span>` : ''}
-        <span class="topic-big" aria-hidden="true">${esc(q.emoji)}</span>
-      </button>`).join('')}</div>`;
+    if (!active.length) return `<div class="card empty">${mascot('think', 56)}<h3>${S.loadError ? 'Topik belum bisa dimuat' : 'Belum ada topik'}</h3>
+      <p class="muted small">${S.loadError ? 'Periksa koneksi internet, lalu coba lagi.' : 'Topik muncul di sini setelah diterbitkan dari CMS.'}</p>
+      ${S.loadError ? `<button class="btn btn-soft" data-act="reload">${icon('refresh', 'sm')} Coba lagi</button>` : ''}</div>`;
+    if (!list.length) return `<div class="card empty"><p class="muted">Tidak ada topik yang cocok.</p></div>`;
+    const rd = readMap();
+    return `<h2 class="list-title">Topik</h2>
+    <div class="card list">${list.map(q => {
+      const bits = [];
+      if (q.lesson.length) bits.push(rd[q.id] ? 'Materi dibaca' : `${q.lesson.length} bagian materi`);
+      if (q.cards.length) bits.push(`${mastered(q)}/${q.cards.length} kartu`);
+      if (q.questions.length) bits.push(`${q.questions.length} soal`);
+      return `<button class="row" data-act="open" data-id="${esc(q.id)}">
+        <span class="tile">${subjIc(q)}</span>
+        <span class="row-body"><b>${esc(q.title)}</b><span>${esc([q.subject, q.level].filter(Boolean).join(' · '))}</span><span class="row-meta">${esc(bits.join('  ·  '))}</span></span>
+        ${best[q.id] != null ? `<span class="score ${scoreCls(best[q.id])}" title="Nilai terbaik">${best[q.id]}</span>` : ''}
+        ${icon('chev', 'sm')}
+      </button>`;
+    }).join('')}</div>`;
   }
 
-  /* ================= HUB TOPIK: 1 materi → 2 flashcard → 3 latihan ================= */
+  /* ================= HUB TOPIK ================= */
   VIEWS.hub = function () {
     const q = S.quiz, sc = q.scoring;
     const expired = A.isExpired(q), inactive = q.active === false;
     const prog = progGet(q), best = bestScores()[q.id];
     const read = !!readMap()[q.id], mast = mastered(q);
     const steps = [];
-    if (q.lesson.length) steps.push(`<article class="step t-sky">
-        <div class="step-head"><span class="step-ic">${icon('book')}</span><div class="grow"><h3>Ringkasan materi</h3><p>Baca konsep inti, contoh soal, dan jebakan yang sering muncul.</p></div>${read ? '<span class="done">✓</span>' : ''}</div>
-        <div class="tags">${q.lesson.slice(0, 4).map(s => `<span>${esc(s.title)}</span>`).join('')}${q.lesson.length > 4 ? `<span>+${q.lesson.length - 4}</span>` : ''}</div>
-        <button class="pillbtn" data-act="nav" data-to="lesson">${read ? 'Baca lagi' : 'Mulai membaca'} ${icon('arrow', 'sm')}</button>
-      </article>`);
-    if (q.cards.length) steps.push(`<article class="step t-rose">
-        <div class="step-head"><span class="step-ic">${icon('cards')}</span><div class="grow"><h3>Flashcard</h3><p>Ketuk kartu untuk membalik. Kartu yang belum hafal akan muncul lagi.</p></div>${mast === q.cards.length ? '<span class="done">✓</span>' : ''}</div>
-        <div class="meter"><div class="progress"><i style="width:${mast / q.cards.length * 100}%"></i></div><span>${mast}/${q.cards.length} hafal</span></div>
-        <button class="pillbtn" data-act="nav" data-to="cards">${mast ? 'Lanjut menghafal' : 'Mulai menghafal'} ${icon('arrow', 'sm')}</button>
-      </article>`);
-    if (q.questions.length) steps.push(`<article class="step t-lemon">
-        <div class="step-head"><span class="step-ic">${icon('pencil')}</span><div class="grow"><h3>Latihan soal</h3><p>${q.questions.length} soal. ${sc.feedback === 'instant' ? 'Jawaban langsung dicek.' : 'Hasil muncul di akhir.'}</p></div>${best != null ? `<span class="best">★ ${best}</span>` : ''}</div>
-        <div class="tags"><span>${esc(A.timerLabel(sc))}</span><span>KKM ${sc.passingScore}</span>${q.reward.enabled ? '<span>🎁 Ada hadiah</span>' : ''}</div>
-        ${expired || inactive ? `<div class="notice warn">⏰ Latihan ini sudah ${expired ? 'berakhir' : 'ditutup'}.</div>`
-        : prog ? `<div class="resume-line"><div class="progress"><i style="width:${progDone(prog) / prog.run.qs.length * 100}%"></i></div><span>${progDone(prog)}/${prog.run.qs.length} · ${esc(ago(prog.savedAt))}</span></div>
-          <div class="row gap"><button class="pillbtn dark grow" data-act="resume">${icon('play', 'sm')} Lanjutkan soal ${progNext(prog)}</button><button class="pillbtn" data-act="restart">Ulang</button></div>`
-        : `<button class="pillbtn dark" data-act="start">${icon('play', 'sm')} Mulai latihan</button>`}
-      </article>`);
+    if (q.lesson.length) steps.push(`<button class="step" data-act="nav" data-to="lesson">
+        <span class="step-no ${read ? 'done' : ''}">${read ? icon('check', 'xs') : steps.length + 1}</span>
+        <span class="grow"><b>Ringkasan materi</b><span>${q.lesson.length} bagian: konsep, contoh soal, dan jebakan</span></span>
+        <span class="step-go">${read ? 'Baca lagi' : 'Baca'} ${icon('chev', 'xs')}</span>
+      </button>`);
+    if (q.cards.length) steps.push(`<button class="step" data-act="nav" data-to="cards">
+        <span class="step-no ${mast === q.cards.length ? 'done' : ''}">${mast === q.cards.length ? icon('check', 'xs') : steps.length + 1}</span>
+        <span class="grow"><b>Flashcard</b><span>${mast} dari ${q.cards.length} kartu sudah hafal</span>${mast ? `<span class="mini-bar"><i style="width:${mast / q.cards.length * 100}%"></i></span>` : ''}</span>
+        <span class="step-go">${mast ? 'Lanjut' : 'Mulai'} ${icon('chev', 'xs')}</span>
+      </button>`);
+    let quizBlock = '';
+    if (q.questions.length) {
+      const no = steps.length + 1;
+      quizBlock = `<div class="step static">
+        <span class="step-no ${best != null && best >= sc.passingScore ? 'done' : ''}">${best != null && best >= sc.passingScore ? icon('check', 'xs') : no}</span>
+        <span class="grow"><b>Latihan soal</b><span>${q.questions.length} soal · ${esc(A.timerLabel(sc).toLowerCase())} · KKM ${sc.passingScore}${best != null ? ` · terbaik ${best}` : ''}</span></span>
+      </div>
+      <div class="step-action">
+        ${expired || inactive ? `<div class="notice warn">Latihan ini sudah ${expired ? 'berakhir' : 'ditutup'}.</div>`
+        : prog ? `<div class="meter"><div class="progress"><i style="width:${progDone(prog) / prog.run.qs.length * 100}%"></i></div><span>${progDone(prog)} / ${prog.run.qs.length}</span></div>
+          <div class="row gap"><button class="btn btn-primary grow" data-act="resume">Lanjutkan soal ${progNext(prog)}</button><button class="btn btn-outline" data-act="restart">Mulai ulang</button></div>`
+        : `<button class="btn btn-primary btn-block" data-act="start">Mulai latihan</button>`}
+      </div>`;
+    }
     return `<main class="wrap">
-      ${subHeader(q.subject || 'Topik', 'home')}
-      <section class="hub-hero t-${themeOf(q)}">
-        <div class="grow">
-          ${q.level ? `<span class="hub-level">${esc(q.level)}</span>` : ''}
-          <h2>${esc(q.title)}</h2>
-          ${q.description ? `<p>${nl2br(q.description)}</p>` : `<p>${steps.length > 1 ? 'Ikuti langkahnya dari atas ke bawah, ya.' : 'Yuk mulai!'}</p>`}
+      ${subHeader('', 'home')}
+      <section class="hub-head">
+        <span class="tile lg">${subjIc(q)}</span>
+        <div>
+          <span class="eyebrow">${esc([q.subject, q.level].filter(Boolean).join(' · ') || 'Topik')}</span>
+          <h1>${esc(q.title)}</h1>
+          ${q.description ? `<p class="muted">${nl2br(q.description)}</p>` : ''}
         </div>
-        <span class="hub-emoji">${esc(q.emoji)}</span>
       </section>
-      <div class="steps ${steps.length > 1 ? 'numbered' : ''}">${steps.join('')}</div>
-      ${q.reward.enabled && q.questions.length ? `<details class="card rewards"><summary><b>🎁 Hadiah latihan</b><span class="chev">${icon('down', 'sm')}</span></summary>
-        <div class="tiers">${q.reward.tiers.map(t => `<div class="tier"><span class="e">${esc(t.emoji)}</span><b>${esc(t.title)}</b>${t.code ? '<span class="pill sun">+ kode hadiah</span>' : ''}<span class="min">nilai ≥ ${t.min}</span></div>`).join('')}</div></details>` : ''}
+      ${steps.length || quizBlock ? `<h2 class="list-title">${steps.length ? 'Langkah belajar' : 'Latihan'}</h2><div class="card steps">${steps.join('')}${quizBlock}</div>` : ''}
+      ${q.reward.enabled && q.questions.length ? `<details class="card rewards"><summary><span>${icon('medal', 'sm')} Penghargaan nilai</span>${icon('down', 'sm')}</summary>
+        <div class="tiers">${q.reward.tiers.map(t => `<div class="tier"><b>${esc(t.title)}</b>${t.code ? '<span class="pill">kode hadiah</span>' : ''}<span class="min">nilai ≥ ${t.min}</span></div>`).join('')}</div></details>` : ''}
     </main>`;
   };
 
@@ -324,27 +407,25 @@
     return `<main class="wrap">
       ${subHeader('Ringkasan materi', 'hub')}
       <p class="lead">${esc(q.title)}</p>
-      ${q.lesson.length > 1 ? `<div class="scroll-x chips toc">${q.lesson.map((s, i) => `<button class="chip" data-act="jump" data-i="${i}">${i + 1}. ${esc(s.title)}</button>`).join('')}</div>` : ''}
+      ${q.lesson.length > 1 ? `<nav class="toc card"><span class="eyebrow">Isi</span>${q.lesson.map((s, i) => `<button data-act="jump" data-i="${i}"><span>${i + 1}</span>${esc(s.title)}</button>`).join('')}</nav>` : ''}
       <div class="lesson">${q.lesson.map((s, i) => `
-        <article class="sec-card" id="sec${i}">
-          <div class="sec-top"><span class="sec-no">${i + 1}</span><h2>${esc(s.title)}</h2>${speakBtn([s.title, s.summary, ...s.points].filter(Boolean).join('. '), lg)}</div>
+        <article class="sec-card card" id="sec${i}">
+          <header class="sec-top"><span class="sec-no">${i + 1}</span><h2>${esc(s.title)}</h2>${speakBtn([s.title, s.summary, ...s.points].filter(Boolean).join('. '), lg)}</header>
           ${s.summary ? `<p class="sec-sum">${nl2br(s.summary)}</p>` : ''}
           ${s.points.length ? `<ul class="points">${s.points.map(p => `<li>${nl2br(p)}</li>`).join('')}</ul>` : ''}
           ${s.example ? `<div class="example">
-            <div class="ex-lab">${icon('pencil', 'sm')} Contoh</div>
+            <span class="eyebrow">Contoh soal</span>
             <p class="ex-q">${nl2br(s.example.question)}</p>
             ${s.example.steps.length ? `<ol>${s.example.steps.map(x => `<li>${nl2br(x)}</li>`).join('')}</ol>` : ''}
             ${s.example.answer ? `<p class="ex-a">Jawaban: <b>${nl2br(s.example.answer)}</b></p>` : ''}
           </div>` : ''}
-          ${s.tip ? `<div class="trap">${icon('bulb', 'sm')}<p><b>Awas jebakan:</b> ${nl2br(s.tip)}</p></div>` : ''}
-          ${s.tool && TOOLS[s.tool] ? `<button class="pillbtn" data-act="tool" data-t="${s.tool}">${TOOLS[s.tool].emoji} Coba peraga ${esc(TOOLS[s.tool].name.toLowerCase())}</button>` : ''}
+          ${s.tip ? `<div class="trap">${icon('bulb', 'sm')}<p><b>Perhatikan:</b> ${nl2br(s.tip)}</p></div>` : ''}
+          ${s.tool && TOOLS[s.tool] ? `<button class="btn btn-outline btn-sm fit" data-act="tool" data-t="${s.tool}">${icon(TOOLS[s.tool].icon, 'sm')} Coba peraga ${esc(TOOLS[s.tool].name.toLowerCase())}</button>` : ''}
         </article>`).join('')}</div>
-      <div class="lesson-end">
-        ${mascot('cheer', 80)}
-        <h3>Materi selesai dibaca!</h3>
-        <div class="row gap" style="width:100%">
-          ${q.cards.length ? `<button class="btn btn-primary btn-lg grow" data-act="read-done" data-next="cards">Lanjut ke flashcard</button>` : q.questions.length ? `<button class="btn btn-primary btn-lg grow" data-act="read-done" data-next="start">Mulai latihan</button>` : `<button class="btn btn-primary btn-lg grow" data-act="read-done" data-next="hub">Selesai</button>`}
-        </div>
+      <div class="end-card card">
+        ${mascot('cheer', 48)}
+        <h3>Selesai membaca</h3>
+        ${q.cards.length ? `<button class="btn btn-primary btn-block" data-act="read-done" data-next="cards">Lanjut ke flashcard</button>` : q.questions.length ? `<button class="btn btn-primary btn-block" data-act="read-done" data-next="start">Mulai latihan</button>` : `<button class="btn btn-primary btn-block" data-act="read-done" data-next="hub">Kembali ke topik</button>`}
       </div>
     </main>`;
   };
@@ -355,7 +436,6 @@
     let cards = q.cards.slice();
     if (onlyUnknown) cards = cards.filter(c => (b[c.id] || 0) < 1);
     if (!cards.length) cards = q.cards.slice();
-    // yang paling belum hafal muncul duluan
     cards = A.shuffle(cards).sort((x, y) => (b[x.id] || 0) - (b[y.id] || 0));
     S.deck = { ids: cards.map(c => c.id), idx: 0, flipped: false, known: 0, again: 0, done: false };
   }
@@ -365,14 +445,12 @@
       const mast = mastered(q);
       return `<main class="wrap">
         ${subHeader('Flashcard', 'hub')}
-        <section class="card deck-end">
-          ${mascot(D.again ? 'happy' : 'cheer', 96)}
-          <h2>${D.again ? 'Bagus, terus ulangi!' : 'Semua kartu hafal!'}</h2>
-          <p class="muted">Sesi ini: ${D.known} hafal, ${D.again} belum.<br>Total hafal ${mast} dari ${q.cards.length} kartu.</p>
-          <div class="stack" style="width:100%">
-            ${mast < q.cards.length ? `<button class="btn btn-primary btn-lg btn-block" data-act="deck-again">Ulangi yang belum hafal</button>` : `<button class="btn btn-soft btn-lg btn-block" data-act="deck-all">Ulangi semua kartu</button>`}
-            ${q.questions.length ? `<button class="btn btn-soft btn-lg btn-block" data-act="start">${icon('pencil', 'sm')} Mulai latihan soal</button>` : ''}
-          </div>
+        <section class="card end-card">
+          ${mascot(D.again ? 'happy' : 'cheer', 56)}
+          <h2>${D.again ? 'Sesi selesai' : 'Semua kartu hafal'}</h2>
+          <div class="kv3"><div><b>${D.known}</b><span>hafal</span></div><div><b>${D.again}</b><span>belum</span></div><div><b>${mast}/${q.cards.length}</b><span>total hafal</span></div></div>
+          ${mast < q.cards.length ? `<button class="btn btn-primary btn-block" data-act="deck-again">Ulangi yang belum hafal</button>` : `<button class="btn btn-outline btn-block" data-act="deck-all">Ulangi semua kartu</button>`}
+          ${q.questions.length ? `<button class="btn btn-outline btn-block" data-act="start">Mulai latihan soal</button>` : ''}
         </section>
       </main>`;
     }
@@ -380,13 +458,13 @@
     const fl = c.frontLang || lg, bl = c.backLang || lg;
     const box = boxes(q)[c.id] || 0;
     return `<main class="wrap deck-wrap">
-      ${subHeader('Flashcard', 'hub', `<span class="count-pill">${D.idx + 1}/${D.ids.length}</span>`)}
+      ${subHeader('Flashcard', 'hub', `<span class="count">${D.idx + 1} / ${D.ids.length}</span>`)}
       <div class="progress thin"><i style="width:${D.idx / D.ids.length * 100}%"></i></div>
-      <div class="flip ${D.flipped ? 'flipped' : ''} t-${themeOf(q)}" data-act="flip" role="button" tabindex="0" aria-label="Balik kartu">
+      <div class="flip ${D.flipped ? 'flipped' : ''}" data-act="flip" role="button" tabindex="0" aria-label="Balik kartu">
         <div class="face front">
-          <span class="face-lab">${box >= 1 ? '✓ sudah hafal' : 'Ingat-ingat…'}</span>
+          <span class="face-lab">${box >= 1 ? 'Sudah hafal sebelumnya' : 'Pertanyaan'}</span>
           <div class="face-txt">${nl2br(c.front)}</div>
-          <span class="face-hint">Ketuk untuk membalik</span>
+          <span class="face-hint">Ketuk untuk melihat jawaban</span>
           ${speakBtn(c.front, fl, 'on-card')}
         </div>
         <div class="face back">
@@ -397,10 +475,10 @@
         </div>
       </div>
       <div class="deck-actions ${D.flipped ? '' : 'wait'}">
-        <button class="btn btn-lg deck-no" data-act="deck-no" ${D.flipped ? '' : 'disabled'}>${icon('refresh', 'sm')} Belum hafal</button>
-        <button class="btn btn-lg deck-yes" data-act="deck-yes" ${D.flipped ? '' : 'disabled'}>${icon('check', 'sm')} Sudah hafal</button>
+        <button class="btn btn-outline btn-lg" data-act="deck-no" ${D.flipped ? '' : 'disabled'}>Belum hafal</button>
+        <button class="btn btn-primary btn-lg" data-act="deck-yes" ${D.flipped ? '' : 'disabled'}>Sudah hafal</button>
       </div>
-      <p class="tiny muted center">${D.flipped ? 'Jujur, ya: kartu yang belum hafal akan muncul lagi.' : 'Pikirkan jawabannya dulu, lalu ketuk kartu.'}</p>
+      <p class="tiny muted center deck-hint">${D.flipped ? 'Kartu yang belum hafal akan muncul lagi.' : 'Pikirkan jawabannya dulu, lalu ketuk kartu.'}</p>
     </main>`;
   };
   function deckMark(ok) {
@@ -408,20 +486,24 @@
     setBox(q, id, ok ? Math.min(5, b + 1) : 0);
     ok ? D.known++ : D.again++;
     D.idx++; D.flipped = false;
-    if (D.idx >= D.ids.length) D.done = true;
-    A.stopSpeak(); render();
+    if (D.idx >= D.ids.length) {
+      D.done = true;
+      if (S.cloud && S.user) C.logActivity({ uid: S.user.uid, name: S.user.name, type: 'cards', quizId: q.id, title: q.title, known: D.known, again: D.again, mastered: mastered(q), total: q.cards.length });
+    }
+    A.stopSpeak(); render(); presence();
   }
 
   /* ================= PERAGA ================= */
   VIEWS.tools = function () {
-    return `<main class="wrap has-nav">
-      ${subHeader('Peraga interaktif', 'home')}
-      <p class="lead">Geser, ketuk, dan lihat langsung hasilnya.</p>
-      <div class="tool-grid">${Object.entries(TOOLS).map(([k, t], i) => `
-        <button class="tool-card t-${['lemon', 'sky', 'rose', 'peach'][i % 4]}" data-act="tool" data-t="${k}">
-          <span class="tool-emoji">${t.emoji}</span><b>${esc(t.name)}</b><span>${esc(t.desc)}</span>
+    return `${topBar()}<main class="wrap has-tabs">
+      <section class="greet"><h1>Peraga interaktif</h1><p>Geser, ketuk, dan lihat hasilnya langsung.</p></section>
+      <div class="card list">${Object.entries(TOOLS).map(([k, t]) => `
+        <button class="row" data-act="tool" data-t="${k}">
+          <span class="tile">${icon(t.icon)}</span>
+          <span class="row-body"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></span>
+          ${icon('chev', 'sm')}
         </button>`).join('')}</div>
-    </main>${bottomNav('tools')}`;
+    </main>${tabBar('tools')}`;
   };
   VIEWS.tool = function () {
     const t = TOOLS[S.tool] || TOOLS.sudut;
@@ -487,8 +569,8 @@
         <label><span>Lebar B: <b>${T.l2} cm</b></span><input type="range" class="range" min="1" max="10" value="${T.l2}" data-tool="l2"></label>` : ''}
       </div>
       <div class="calc">
-        <div class="calc-box t-lemon"><span>Luas</span><b>${area} cm²</b><small>${L ? `${T.p} × ${T.l} + ${T.p2} × ${T.l2} = ${area1} + ${area2}` : `panjang × lebar = ${T.p} × ${T.l}`}</small></div>
-        <div class="calc-box t-sky"><span>Keliling</span><b>${per} cm</b><small>${L ? `2 × (${W} + ${H}) — jumlah semua sisi luar` : `2 × (${T.p} + ${T.l})`}</small></div>
+        <div class="calc-box"><span>Luas</span><b>${area} cm²</b><small>${L ? `${T.p} × ${T.l} + ${T.p2} × ${T.l2} = ${area1} + ${area2}` : `panjang × lebar = ${T.p} × ${T.l}`}</small></div>
+        <div class="calc-box alt"><span>Keliling</span><b>${per} cm</b><small>${L ? `2 × (${W} + ${H}), semua sisi luar` : `2 × (${T.p} + ${T.l})`}</small></div>
       </div>
       ${!L && T.p === T.l ? '<div class="tool-note">Panjang = lebar, jadi bangun ini <b>persegi</b>. Luasnya sisi × sisi.</div>' : ''}
       <p class="tiny muted center">Setiap kotak kecil luasnya 1 cm².</p>`;
@@ -523,8 +605,8 @@
       </div>
       ${d > 0 ? `<div class="timeline">${parts.map((p, i) => `<div class="tl-seg c${i % 3}" style="flex:${p[1] - p[0]}"><b>${lab(p)}</b><span>${hhmm(p[0])}–${hhmm(p[1])}</span></div>`).join('')}</div>` : ''}
       <div class="calc">
-        <div class="calc-box t-lemon"><span>Lama waktu</span><b>${hrs ? hrs + ' jam ' : ''}${mins || !hrs ? mins + ' menit' : ''}</b><small>${parts.length > 1 ? parts.map(lab).join(' + ') : 'langsung dari jam mulai ke jam selesai'}</small></div>
-        <div class="calc-box t-sky"><span>Dalam menit</span><b>${d} menit</b><small>${hrs ? `${hrs} × 60 + ${mins} = ${d}` : '1 jam = 60 menit'}</small></div>
+        <div class="calc-box"><span>Lama waktu</span><b>${hrs ? hrs + ' jam ' : ''}${mins || !hrs ? mins + ' menit' : ''}</b><small>${parts.length > 1 ? parts.map(lab).join(' + ') : 'langsung dari jam mulai ke jam selesai'}</small></div>
+        <div class="calc-box alt"><span>Dalam menit</span><b>${d} menit</b><small>${hrs ? `${hrs} × 60 + ${mins} = ${d}` : '1 jam = 60 menit'}</small></div>
       </div>
       ${nextDay ? '<div class="tool-note">Jam selesai lebih kecil dari jam mulai, jadi dihitung sampai <b>hari berikutnya</b>.</div>' : ''}
       <div class="presets"><span class="tiny muted">Coba:</span>${[['06:30', '07:25'], ['09:20', '11:10'], ['04:20', '10:50'], ['07:45', '10:05']].map(([a, b]) => `<button class="chip" data-act="t-time" data-a="${a}" data-b="${b}">${a}–${b}</button>`).join('')}</div>`;
@@ -535,7 +617,7 @@
     const kind = n === 1 ? ['Bukan prima & bukan komposit', 'Angka 1 hanya punya 1 faktor.'] : f.length === 2 ? ['Bilangan prima', 'Faktornya hanya 1 dan dirinya sendiri.'] : ['Bilangan komposit', `Punya ${f.length} faktor (lebih dari 2).`];
     const isP = k => k > 1 && factors(k).length === 2;
     let cells = ''; for (let i = 1; i <= 100; i++) cells += `<button class="pn ${i === n ? 'sel' : ''} ${T.showPrime && isP(i) ? 'prime' : ''} ${T.showPrime && i > 1 && !isP(i) ? 'comp' : ''}" data-act="t-set" data-k="pick" data-v="${i}">${i}</button>`;
-    return `<div class="prime-read t-${f.length === 2 ? 'mint' : n === 1 ? 'lavender' : 'peach'}">
+    return `<div class="prime-read ${f.length === 2 ? 'is-prime' : n === 1 ? 'is-one' : 'is-comp'}">
         <b class="pn-big">${n}</b>
         <div><span class="tr-name">${kind[0]}</span><span class="tr-ds">${kind[1]}</span>
         <span class="factors">${f.map(x => `<i>${x}</i>`).join('')}</span></div>
@@ -599,9 +681,15 @@
       deadline: sc.timerMode === 'total' ? Date.now() + sc.timerTotal * 60000 : null
     };
     progDel(q);
+    openSession();
     go('play', { push: false });
     saveProgress();
     startTimer();
+  }
+  function quitPlay() {
+    saveProgress(); stopTimer();
+    cloudSession({ status: 'paused' });
+    go('hub', { replace: true });
   }
 
   VIEWS.play = function () {
@@ -610,17 +698,14 @@
     const a = R.answers[R.idx];
     return `<div class="play">
       <div class="play-top"><div class="play-top-inner">
-        <div class="row gap">
-          <button class="round sm" data-act="quit" aria-label="Keluar">${icon('close', 'sm')}</button>
-          <div class="progress grow" aria-hidden="true"><i style="width:${pct}%"></i></div>
-          ${sc.timerMode !== 'none' ? `<span class="pill timer-pill" id="timer">${icon('clock', 'sm')}<span>–:–</span></span>` : ''}
-          ${R.streak >= 2 ? `<span class="pill rose">${icon('flame', 'sm')}${R.streak}</span>` : ''}
-          <span class="pill dark score-pill">★ ${R.points}</span>
-        </div>
+        <button class="iconbtn" data-act="quit" aria-label="Keluar">${icon('close', 'sm')}</button>
+        <div class="progress grow" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        ${sc.timerMode !== 'none' ? `<span class="pill timer-pill" id="timer">${icon('clock', 'sm')}<span>–:–</span></span>` : ''}
+        <span class="pill score-pill">${R.points} poin</span>
       </div></div>
-      <main class="wrap" style="padding-bottom:12px">
-        <section class="q-card t-${themeOf(q)}" key="${R.idx}">
-          <div class="row gap"><span class="q-num">Soal ${R.idx + 1}<span>/${n}</span></span><span class="spacer"></span>${speakBtn(cur.question + ((cur.type === 'pg' || cur.type === 'pgk') ? '. ' + cur.options.map((o, i) => LETTERS[i] + '. ' + o).join('. ') : ''), lang(q))}</div>
+      <main class="wrap play-main">
+        <section class="q-card card" key="${R.idx}">
+          <div class="q-top"><span class="eyebrow">Soal ${R.idx + 1} dari ${n}</span>${R.streak >= 2 ? `<span class="streak">${R.streak} benar beruntun</span>` : ''}<span class="spacer"></span>${speakBtn(cur.question + ((cur.type === 'pg' || cur.type === 'pgk') ? '. ' + cur.options.map((o, i) => LETTERS[i] + '. ' + o).join('. ') : ''), lang(q))}</div>
           <div class="q-text">${nl2br(cur.question)}</div>
           <span class="q-hint">${TYPES[cur.type].hint}</span>
         </section>
@@ -629,12 +714,11 @@
       <div class="play-foot"><div class="play-foot-inner">
         ${R.revealed ? feedbackHTML(cur, a, sc) : ''}
         ${R.revealed
-        ? `<button class="btn btn-primary btn-lg btn-block" data-act="next" id="nextBtn">${R.idx + 1 < n ? 'Lanjut' : 'Lihat hasil 🎉'}</button>`
-        : `<button class="btn btn-primary btn-lg btn-block" data-act="submit" id="submitBtn" ${hasSel(cur, R.sel) ? '' : 'disabled'}>${sc.feedback === 'instant' ? 'Cek jawaban' : (R.idx + 1 < n ? 'Lanjut' : 'Selesai')}</button>`}
+        ? `<button class="btn btn-primary btn-lg btn-block" data-act="next" id="nextBtn">${R.idx + 1 < n ? 'Lanjut' : 'Lihat hasil'}</button>`
+        : `<button class="btn btn-primary btn-lg btn-block" data-act="submit" id="submitBtn" ${hasSel(cur, R.sel) ? '' : 'disabled'}>${sc.feedback === 'instant' ? 'Periksa jawaban' : (R.idx + 1 < n ? 'Lanjut' : 'Selesai')}</button>`}
       </div></div>
     </div>`;
   };
-
   const hasSel = (q, sel) => sel != null && !(Array.isArray(sel) && !sel.length) && !(typeof sel === 'string' && !sel.trim());
   function optState(q, i, R, a) {
     if (!R.revealed) {
@@ -663,8 +747,8 @@
         return a && a.resp === v ? 'wrong' : 'dim';
       };
       return `<div class="bs-grid">
-        <button class="opt bs-btn ${st(true)}" data-act="pick" data-v="1" ${dis}><span class="big">👍</span>Benar</button>
-        <button class="opt bs-btn ${st(false)}" data-act="pick" data-v="0" ${dis}><span class="big">👎</span>Salah</button></div>`;
+        <button class="opt bs-btn ${st(true)}" data-act="pick" data-v="1" ${dis}>${icon('check')}Benar</button>
+        <button class="opt bs-btn ${st(false)}" data-act="pick" data-v="0" ${dis}>${icon('close')}Salah</button></div>`;
     }
     const cls = R.revealed ? (a && a.ok ? 'right' : 'wrong') : '';
     return `<div class="isian-box ${cls}"><input class="input" id="isian" placeholder="Ketik jawabanmu di sini" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(R.revealed ? (a && a.resp) || '' : R.sel || '')}" ${dis}></div>`;
@@ -673,12 +757,12 @@
     const showExp = sc.showExplanation && q.explanation;
     const gain = a.gained ? `<span class="gain">${a.gained > 0 ? '+' : ''}${a.gained}</span>` : '';
     if (a.ok) {
-      const cheers = ['Mantap!', 'Tepat sekali!', 'Keren!', 'Betul!', 'Hebat!'];
-      return `<div class="feedback ok">${mascot('cheer', 46)}<div><h4>${cheers[(S.run.idx) % cheers.length]}${gain}</h4>
+      const cheers = ['Benar', 'Tepat sekali', 'Bagus', 'Betul', 'Hebat'];
+      return `<div class="feedback ok"><span class="fb-ic">${icon('check')}</span><div><h4>${cheers[(S.run.idx) % cheers.length]}${gain}</h4>
         ${a.bonus.length ? `<p><b>${esc(a.bonus.join(' · '))}</b></p>` : ''}${showExp ? `<p>${nl2br(q.explanation)}</p>` : ''}</div></div>`;
     }
     const corr = A.describe(q, q.answer);
-    return `<div class="feedback no">${mascot('sad', 46)}<div><h4>${a.resp == null ? 'Waktu habis' : 'Belum tepat'}${gain}</h4>
+    return `<div class="feedback no"><span class="fb-ic">${icon('close')}</span><div><h4>${a.resp == null ? 'Waktu habis' : 'Belum tepat'}${gain}</h4>
       <p>Jawaban benar: <b>${esc(corr)}</b></p>${showExp ? `<p>${nl2br(q.explanation)}</p>` : ''}</div></div>`;
   }
   function pick(el) {
@@ -700,7 +784,7 @@
     const R = S.run; if (!R || R.revealed) return;
     const q = R.qs[R.idx], sc = S.quiz.scoring;
     const answered = !timeout && hasSel(q, R.sel);
-    if (!answered && !timeout) { toast('Pilih jawaban dulu, ya'); return; }
+    if (!answered && !timeout) { toast('Pilih jawaban dulu'); return; }
     const resp = answered ? (q.type === 'isian' ? String(R.sel).trim() : R.sel) : null;
     const ok = answered && A.checkAnswer(q, resp);
     const elapsed = (Date.now() - R.qStart) / 1000;
@@ -710,15 +794,16 @@
       gained = +sc.pointsCorrect || 0;
       if (sc.speedBonus && sc.timerMode === 'perQuestion') {
         const b = Math.round((+sc.speedBonusMax || 0) * Math.max(0, 1 - elapsed / sc.timerPerQuestion));
-        if (b > 0) { gained += b; bonus.push(`⚡ +${b} cepat`); }
+        if (b > 0) { gained += b; bonus.push(`+${b} cepat`); }
       }
-      if (sc.streakBonus && R.streak >= 3) { gained += +sc.streakBonusPoints || 0; bonus.push(`🔥 streak ${R.streak} +${sc.streakBonusPoints}`); }
+      if (sc.streakBonus && R.streak >= 3) { gained += +sc.streakBonusPoints || 0; bonus.push(`+${sc.streakBonusPoints} beruntun`); }
     } else {
       R.streak = 0;
       if (answered) { R.wrong++; gained = -(+sc.pointsWrong || 0); } else R.skipped++;
     }
     R.points += gained;
     R.answers[R.idx] = { resp, ok, gained, elapsed, bonus };
+    cloudSession({ status: 'playing', lastOk: ok, lastIdx: R.idx });
     if (sc.feedback === 'instant') {
       R.revealed = true;
       if (sc.timerMode === 'perQuestion') stopTimer();
@@ -733,7 +818,7 @@
     R.idx++; R.sel = null; R.revealed = false; R.qStart = Date.now();
     if (R.idx >= R.qs.length) return finish();
     A.stopSpeak(); render();
-    saveProgress();
+    saveProgress(); presence();
     if (S.quiz.scoring.timerMode === 'perQuestion') startTimer();
     window.scrollTo({ top: 0 });
   }
@@ -774,90 +859,70 @@
     const pass = percent >= q.scoring.passingScore;
     const dur = (Date.now() - R.startedAt) / 1000;
     S.result = { percent, points, tier, pass, dur };
-    const h = history();
-    h.unshift({
-      quizId: q.id, title: q.title, emoji: q.emoji, theme: themeOf(q), subject: q.subject, level: q.level, name: S.name,
+    const entry = {
+      quizId: q.id, title: q.title, subject: q.subject, level: q.level, name: S.name,
       percent, points, correct: R.correct, wrong: R.wrong, skipped: R.skipped, bestStreak: R.bestStreak, total: n,
       pass, passingScore: q.scoring.passingScore, dur: Math.round(dur), at: Date.now(),
-      tier: tier ? { emoji: tier.emoji, title: tier.title, code: tier.code || '' } : null,
+      tier: tier ? { title: tier.title, code: tier.code || '' } : null,
       detail: {
         showExp: !!q.scoring.showExplanation,
         qs: R.qs.map(x => ({ type: x.type, question: x.question, options: x.options, answer: x.answer, explanation: q.scoring.showExplanation ? (x.explanation || '') : '' })),
         ans: R.qs.map((_, i) => { const a = R.answers[i]; return a ? { resp: a.resp, ok: !!a.ok } : { resp: null, ok: false }; })
       }
-    });
-    saveHistory(h);
+    };
+    if (S.cloud && S.user) {
+      S.cloudHist.unshift(entry);
+      cloudSession({ status: 'done', current: n, percent, pass, dur: Math.round(dur), finishedMs: Date.now(), tier: entry.tier });
+    } else {
+      const h = lget('history', []); h.unshift(entry); saveHistory(h);
+    }
     go('result', { push: false });
     if (q.reward.enabled && q.reward.confetti && pass) setTimeout(() => A.confetti(), 350);
   }
 
   VIEWS.result = function () {
     const R = S.run, q = S.quiz, res = S.result, n = R.qs.length;
-    const C = 2 * Math.PI * 70;
-    const color = res.percent >= q.scoring.passingScore ? 'var(--mint)' : res.percent >= 50 ? 'var(--sun)' : 'var(--rose)';
-    const mood = res.pass ? 'cheer' : res.percent >= 50 ? 'happy' : 'think';
+    const C2 = 2 * Math.PI * 70;
     const t = res.tier;
     return `<main class="wrap">
       ${subHeader('Hasil latihan', 'hub')}
-      <section class="result-card t-${themeOf(q)} rise">
-        ${mascot(mood, 84)}
-        <h2>${res.pass ? `Selamat, ${esc(S.name)}!` : `Tetap semangat, ${esc(S.name)}!`}</h2>
-        <p class="small">${esc(q.title)}</p>
+      <section class="card result-card">
+        <span class="eyebrow">${esc(q.title)}</span>
         <div class="ring">
-          <svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" stroke="rgba(255,255,255,.7)" stroke-width="14" fill="none"/>
-          <circle class="fg" id="ringfg" cx="84" cy="84" r="70" stroke="${color}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-target="${C * (1 - res.percent / 100)}"/></svg>
+          <svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" class="ring-bg"/>
+          <circle class="fg ${scoreCls(res.percent)}" id="ringfg" cx="84" cy="84" r="70" stroke-dasharray="${C2}" stroke-dashoffset="${C2}" data-target="${C2 * (1 - res.percent / 100)}"/></svg>
           <div class="val"><b>${res.percent}</b><span>nilai</span></div>
         </div>
-        <div class="row gap flexwrap" style="justify-content:center;gap:6px">
-          <span class="pill dark">★ ${res.points} poin</span>
-          <span class="pill ${res.pass ? 'mint' : 'rose'}">${res.pass ? '✓ Lulus' : '✗ Belum lulus'} (KKM ${q.scoring.passingScore})</span>
-        </div>
-        ${t ? `<div class="reward-badge pop"><span class="e">${esc(t.emoji)}</span><div><b>${esc(t.title)}</b><span>${esc(t.message)}</span></div></div>` : ''}
-        ${t && t.code ? `<div class="reward-code"><div class="tiny muted">Kode hadiahmu, tunjukkan ke guru/panitia</div><b>${esc(t.code)}</b></div>` : ''}
-        <div class="stats">
-          <div class="stat"><b style="color:var(--mint)">${R.correct}</b><span>Benar</span></div>
-          <div class="stat"><b style="color:var(--rose)">${R.wrong}</b><span>Salah</span></div>
-          <div class="stat"><b>${R.skipped}</b><span>Kosong</span></div>
-          <div class="stat"><b>${R.bestStreak}</b><span>Streak</span></div>
-        </div>
-        <p class="tiny">Waktu pengerjaan ${A.fmtDur(res.dur)}</p>
+        <h2>${res.pass ? `Bagus, ${esc(S.name)}` : `Terus berlatih, ${esc(S.name)}`}</h2>
+        <p class="muted small">${res.pass ? 'Kamu melewati KKM' : 'Belum mencapai KKM'} ${q.scoring.passingScore} · ${res.points} poin · ${A.fmtDur(res.dur)}</p>
+        ${t ? `<div class="reward-badge">${icon('medal')}<div><b>${esc(t.title)}</b><span>${esc(t.message)}</span></div></div>` : ''}
+        ${t && t.code ? `<div class="reward-code"><span class="tiny muted">Kode hadiah, tunjukkan ke orang tua/guru</span><b>${esc(t.code)}</b></div>` : ''}
+        <div class="kv4"><div><b class="ok">${R.correct}</b><span>Benar</span></div><div><b class="bad">${R.wrong}</b><span>Salah</span></div><div><b>${R.skipped}</b><span>Kosong</span></div><div><b>${R.bestStreak}</b><span>Beruntun</span></div></div>
       </section>
       <div class="row gap result-actions">
         <button class="btn btn-primary grow" data-act="start">${icon('refresh', 'sm')} Ulangi</button>
         <button class="btn btn-outline grow" data-act="share">${icon('share', 'sm')} Bagikan</button>
       </div>
-      ${q.lesson.length && !res.pass ? `<button class="tease" data-act="nav" data-to="lesson"><span class="tease-ic">${icon('book')}</span><span class="grow"><b>Baca lagi ringkasan materinya</b><span>Lihat konsep dan contoh soal sebelum mencoba lagi.</span></span><span class="tease-go">${icon('play', 'sm')}</span></button>` : ''}
-      <div class="section-title"><h2>Pembahasan</h2><span class="muted small">${R.correct}/${n} benar</span></div>
-      ${reviewHTML(R.qs, R.answers, q.scoring.showExplanation)}
+      ${q.lesson.length && !res.pass ? `<button class="row-link card" data-act="nav" data-to="lesson"><span class="tile">${icon('book')}</span><span class="grow"><b>Baca lagi ringkasan materi</b><span>Ulas konsep dan contoh soal sebelum mencoba lagi</span></span>${icon('chev', 'sm')}</button>` : ''}
+      <div class="section-title"><h2>Pembahasan</h2><span class="muted small">${R.correct} dari ${n} benar</span></div>
+      ${A.reviewHTML(R.qs, R.answers, q.scoring.showExplanation)}
     </main>`;
   };
-  function reviewHTML(qs, answers, showExp) {
-    return `<div class="review">${qs.map((x, i) => {
-      const a = answers[i] || { resp: null, ok: false };
-      const st = a.ok ? 'ok' : a.resp == null ? 'skip' : 'no';
-      return `<div class="rv"><div class="rv-head"><span class="rv-dot ${st}">${a.ok ? '✓' : a.resp == null ? '–' : '✕'}</span><div class="rv-q"><span class="rv-n">Soal ${(x._i != null ? x._i : i) + 1}</span>${nl2br(x.question)}</div></div>
-          <div class="rv-a">
-            ${!a.ok ? `<div><span class="lab">Jawabanmu:</span>${esc(A.describe(x, a.resp))}</div>` : ''}
-            <div><span class="lab">${a.ok ? 'Jawabanmu benar:' : 'Kunci:'}</span><b>${esc(A.describe(x, a.ok ? a.resp : x.answer))}</b></div>
-          </div>
-          ${showExp && x.explanation ? `<div class="rv-exp">💡 ${nl2br(x.explanation)}</div>` : ''}</div>`;
-    }).join('')}</div>`;
-  }
 
   /* ================= RIWAYAT ================= */
   VIEWS.history = function () {
     const h = history();
-    return `<main class="wrap has-nav">
-      ${subHeader('Riwayat latihan', 'home', h.length ? `<button class="round" data-act="clear-hist" aria-label="Hapus riwayat">${icon('trash', 'sm')}</button>` : '')}
-      ${h.length ? `<p class="lead">Ketuk salah satu untuk melihat detail dan pembahasan.</p><div class="stack">${h.map((x, i) => `
-        <button class="hist" data-act="hist-open" data-i="${i}">
-          <span class="topic-ic t-${esc(x.theme || 'lavender')}">${esc(x.emoji || '📘')}</span>
-          <span class="grow" style="min-width:0"><b class="ellip">${esc(x.title)}</b>
-          <span class="tiny muted">${esc(x.name)}, ${x.correct}/${x.total} benar, ${new Date(x.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></span>
-          <span class="sc" style="background:${scoreBg(x.percent)}">${x.percent}</span>
-        </button>`).join('')}</div>`
-        : `<div class="empty card">${mascot('think', 80)}<p class="muted">Belum ada riwayat. Hasil latihan yang selesai akan tersimpan di sini.</p><button class="btn btn-primary" data-act="nav" data-to="home">Pilih topik</button></div>`}
-    </main>${bottomNav('history')}`;
+    return `${topBar()}<main class="wrap has-tabs">
+      <section class="greet"><h1>Riwayat</h1><p>${h.length ? 'Ketuk untuk melihat pembahasan.' : 'Hasil latihan yang selesai tersimpan di sini.'}</p></section>
+      ${h.length ? `<div class="card list">${h.map((x, i) => `
+        <button class="row" data-act="hist-open" data-i="${i}">
+          <span class="score ${scoreCls(x.percent)}">${x.percent}</span>
+          <span class="row-body"><b>${esc(x.title)}</b><span>${x.correct} dari ${x.total} benar · ${esc(fmtShort(x.at))}</span></span>
+          ${icon('chev', 'sm')}
+        </button>`).join('')}</div>
+        ${S.cloud ? '' : `<button class="link-btn danger" data-act="clear-hist">Hapus riwayat di perangkat ini</button>`}`
+        : `<div class="card empty">${mascot('think', 56)}<p class="muted">Belum ada latihan yang selesai.</p><button class="btn btn-primary" data-act="nav" data-to="home">Pilih topik</button></div>`}
+    </main>${tabBar('history')}`;
   };
   VIEWS.hdetail = function () {
     const x = history()[S.hsel];
@@ -869,42 +934,27 @@
     const filt = S.hfilter || 'all';
     const qs = [], ans = [];
     if (d) d.qs.forEach((q, i) => {
-      const a = d.ans[i], st = a.ok ? 'ok' : a.resp == null ? 'skip' : 'no';
+      const a = d.ans[i] || { resp: null, ok: false }, st = a.ok ? 'ok' : a.resp == null ? 'skip' : 'no';
       if (filt === 'all' || (filt === 'no' && st !== 'ok') || filt === st) { qs.push({ ...q, _i: i }); ans.push(a); }
     });
     return `<main class="wrap">
       ${subHeader('Detail hasil', 'history')}
-      <section class="hd-card t-${esc(x.theme || 'lavender')}">
+      <section class="card hd-card">
         <div class="hd-top">
-          <span class="topic-ic">${esc(x.emoji || '📘')}</span>
-          <div class="grow" style="min-width:0">
-            <h2>${esc(x.title)}</h2>
-            <span class="tiny">${esc(x.name)}, ${esc(fmtAt(x.at))}</span>
-          </div>
-          <div class="sc big">${x.percent}</div>
+          <div class="grow" style="min-width:0"><span class="eyebrow">${esc(fmtAt(x.at))}</span><h2>${esc(x.title)}</h2></div>
+          <span class="score lg ${scoreCls(x.percent)}">${x.percent}</span>
         </div>
-        <div class="row gap flexwrap" style="gap:6px">
-          <span class="pill dark">★ ${x.points} poin</span>
-          ${x.passingScore != null ? `<span class="pill ${x.pass ? 'mint' : 'rose'}">${x.pass ? '✓ Lulus' : '✗ Belum lulus'} (KKM ${x.passingScore})</span>` : ''}
-          ${x.dur != null ? `<span class="pill">${icon('clock', 'sm')}${esc(A.fmtDur(x.dur))}</span>` : ''}
-          ${x.tier ? `<span class="pill">${esc(x.tier.emoji)} ${esc(x.tier.title)}</span>` : ''}
-        </div>
-        ${x.tier && x.tier.code ? `<div class="reward-code"><div class="tiny muted">Kode hadiah</div><b>${esc(x.tier.code)}</b></div>` : ''}
-        <div class="stats">
-          <div class="stat"><b style="color:var(--mint)">${x.correct}</b><span>Benar</span></div>
-          <div class="stat"><b style="color:var(--rose)">${wrong != null ? wrong : '–'}</b><span>Salah</span></div>
-          <div class="stat"><b>${skipped != null ? skipped : '–'}</b><span>Kosong</span></div>
-          <div class="stat"><b>${n}</b><span>Soal</span></div>
-        </div>
-        ${stillThere ? `<button class="btn btn-primary btn-block" data-act="hist-retry" data-id="${esc(x.quizId)}">${icon('refresh', 'sm')} Buka topik ini lagi</button>` : ''}
+        <p class="muted small">${x.pass ? 'Lulus' : 'Belum lulus'}${x.passingScore != null ? ` KKM ${x.passingScore}` : ''} · ${x.points} poin${x.dur != null ? ` · ${esc(A.fmtDur(x.dur))}` : ''}${x.tier ? ` · ${esc(x.tier.title)}` : ''}</p>
+        <div class="kv4"><div><b class="ok">${x.correct}</b><span>Benar</span></div><div><b class="bad">${wrong != null ? wrong : '–'}</b><span>Salah</span></div><div><b>${skipped != null ? skipped : '–'}</b><span>Kosong</span></div><div><b>${n}</b><span>Soal</span></div></div>
+        ${stillThere ? `<button class="btn btn-outline btn-block" data-act="hist-retry" data-id="${esc(x.quizId)}">Buka topik ini</button>` : ''}
       </section>
       ${d ? `
-      <div class="section-title"><h2>Pembahasan</h2><span class="muted small">${x.correct}/${n} benar</span></div>
-      <div class="scroll-x chips" role="tablist" style="margin-bottom:12px">
-        ${[['all', 'Semua', n], ['no', 'Salah & kosong', n - x.correct], ['ok', 'Benar', x.correct]].map(([k, l, c]) => `<button class="chip ${filt === k ? 'on' : ''}" data-act="hfilter" data-v="${k}">${l} (${c})</button>`).join('')}
+      <div class="section-title"><h2>Pembahasan</h2></div>
+      <div class="seg-tabs" role="tablist" style="margin-bottom:12px">
+        ${[['all', 'Semua', n], ['no', 'Salah & kosong', n - x.correct], ['ok', 'Benar', x.correct]].map(([k, l, c]) => `<button class="${filt === k ? 'on' : ''}" data-act="hfilter" data-v="${k}">${l} <span>${c}</span></button>`).join('')}
       </div>
-      ${qs.length ? reviewHTML(qs, ans, d.showExp) : `<div class="empty">${mascot('cheer', 72)}<p class="muted">Tidak ada soal di kategori ini.</p></div>`}`
-      : `<div class="notice" style="margin-top:16px">Detail per soal tidak tersedia untuk riwayat ini karena dikerjakan sebelum fitur detail ada. Latihan berikutnya akan tersimpan lengkap.</div>`}
+      ${qs.length ? A.reviewHTML(qs, ans, d.showExp) : `<div class="card empty"><p class="muted">Tidak ada soal di kategori ini.</p></div>`}`
+      : `<div class="notice" style="margin-top:16px">Detail per soal tidak tersedia untuk riwayat lama ini.</div>`}
     </main>`;
   };
 
@@ -921,6 +971,12 @@
       if (matchMedia('(min-width: 700px)').matches) is.focus({ preventScroll: true });
     }
     if (S.view === 'tool') mountTool();
+    const lf = $('#loginForm');
+    if (lf) {
+      lf.addEventListener('submit', doLogin);
+      const pin = $('#lgPin'); pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
+      setTimeout(() => $('#lgUser') && $('#lgUser').focus(), 50);
+    }
   }
 
   function nav(to) {
@@ -946,7 +1002,7 @@
       case 'open': S.quiz = S.quizzes.find(x => x.id === el.dataset.id); if (S.quiz) go('hub'); break;
       case 'menu': openMenu(); break;
       case 'speak': e.stopPropagation(); A.speak(el.dataset.text, el.dataset.lang, el); break;
-      case 'jump': { const t = $('#sec' + el.dataset.i); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); break; }
+      case 'jump': { const t = $('#sec' + el.dataset.i); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 76, behavior: 'smooth' }); break; }
       case 'read-done': {
         markRead(S.quiz);
         const n = el.dataset.next;
@@ -954,12 +1010,15 @@
         break;
       }
       case 'tool': S.toolFrom = S.view === 'lesson' ? 'lesson' : 'tools'; S.tool = el.dataset.t; go('tool'); break;
-      case 't-set': {
-        const k = el.dataset.k; let v = el.dataset.v; if (/^\d+$/.test(v)) v = +v;
-        S.T[k] = v; refreshTool(); break;
-      }
+      case 't-set': { const k = el.dataset.k; let v = el.dataset.v; if (/^\d+$/.test(v)) v = +v; S.T[k] = v; refreshTool(); break; }
       case 't-time': S.T.start = el.dataset.a; S.T.end = el.dataset.b; refreshTool(); break;
-      case 'flip': if (!e.target.closest('.speak')) { S.deck.flipped = !S.deck.flipped; A.stopSpeak(); const f = $('.flip'); f && f.classList.toggle('flipped', S.deck.flipped); $$('.deck-actions button').forEach(b => b.disabled = !S.deck.flipped); const da = $('.deck-actions'); da && da.classList.toggle('wait', !S.deck.flipped); const hint = $('.deck-wrap > p'); if (hint) hint.textContent = S.deck.flipped ? 'Jujur, ya: kartu yang belum hafal akan muncul lagi.' : 'Pikirkan jawabannya dulu, lalu ketuk kartu.'; } break;
+      case 'flip': if (!e.target.closest('.speak')) {
+        S.deck.flipped = !S.deck.flipped; A.stopSpeak();
+        const f = $('.flip'); f && f.classList.toggle('flipped', S.deck.flipped);
+        $$('.deck-actions button').forEach(b => b.disabled = !S.deck.flipped);
+        const da = $('.deck-actions'); da && da.classList.toggle('wait', !S.deck.flipped);
+        const hint = $('.deck-hint'); if (hint) hint.textContent = S.deck.flipped ? 'Kartu yang belum hafal akan muncul lagi.' : 'Pikirkan jawabannya dulu, lalu ketuk kartu.';
+      } break;
       case 'deck-yes': deckMark(true); break;
       case 'deck-no': deckMark(false); break;
       case 'deck-again': startDeck(true); render(); window.scrollTo(0, 0); break;
@@ -973,13 +1032,17 @@
         resumeQuiz(p); break;
       }
       case 'restart':
-        if (await A.confirmSheet({ title: 'Mulai dari awal?', text: 'Jawaban yang sudah tersimpan akan dihapus.', ok: 'Mulai ulang', danger: true })) { progDel(S.quiz); startQuiz(); }
+        if (await A.confirmSheet({ title: 'Mulai dari awal?', text: 'Jawaban yang sudah tersimpan akan dihapus.', ok: 'Mulai ulang', danger: true })) {
+          const p = progGet(S.quiz);
+          if (p && p.run.sid && S.cloud) C.updateSession(p.run.sid, { status: 'abandoned' });
+          progDel(S.quiz); startQuiz();
+        }
         break;
       case 'pick': pick(el); break;
       case 'submit': submit(); break;
       case 'next': next(); break;
       case 'quit':
-        if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Tenang, jawabanmu sudah tersimpan. Kamu bisa lanjutkan nanti dari soal ini.', ok: 'Keluar', mood: 'sad' })) { saveProgress(); stopTimer(); go('hub', { replace: true }); }
+        if (await A.confirmSheet({ title: 'Keluar dari latihan?', text: 'Jawabanmu sudah tersimpan. Kamu bisa melanjutkan nanti dari soal ini.', ok: 'Keluar' })) quitPlay();
         break;
       case 'share': share(); break;
       case 'edit-name': editName(); break;
@@ -987,7 +1050,7 @@
       case 'hfilter': S.hfilter = el.dataset.v; render(); break;
       case 'hist-retry': { const q = S.quizzes.find(x => x.id === el.dataset.id); if (q) { S.quiz = q; go('hub'); } break; }
       case 'clear-hist':
-        if (await A.confirmSheet({ title: 'Hapus riwayat?', text: 'Riwayat di perangkat ini akan dihapus.', ok: 'Hapus', danger: true })) { LS.del('ancha.history'); render(); }
+        if (await A.confirmSheet({ title: 'Hapus riwayat?', text: 'Riwayat di perangkat ini akan dihapus.', ok: 'Hapus', danger: true })) { LS.del(K('history')); render(); }
         break;
     }
   });
@@ -1017,19 +1080,25 @@
 
   function openMenu() {
     const s = A.openSheet(`<div class="menu-sheet">
-      <button data-m="name">${icon('user')}<span><b>${S.name ? 'Ganti nama' : 'Isi namamu'}</b><small>${S.name ? esc(S.name) : 'Dipakai di hasil latihan'}</small></span></button>
-      <button data-m="history">${icon('history')}<span><b>Riwayat latihan</b><small>Nilai & pembahasan yang sudah selesai</small></span></button>
-      <button data-m="tools">${icon('shapes')}<span><b>Peraga interaktif</b><small>Sudut, luas, jam, bilangan prima</small></span></button>
-      <a href="admin.html">${icon('settings')}<span><b>Masuk CMS</b><small>Untuk guru / orang tua</small></span></a>
+      <div class="menu-who"><span class="avatar lg">${esc(initials(S.name))}</span><div><b>${esc(S.name || 'Tamu')}</b><span>${S.user ? '@' + esc(S.user.username) : 'Belum login'}</span></div></div>
+      ${S.cloud ? '' : `<button data-m="name">${icon('user')}<span>Ganti nama</span></button>`}
+      <button data-m="history">${icon('history')}<span>Riwayat latihan</span></button>
+      <button data-m="tools">${icon('shapes')}<span>Peraga interaktif</span></button>
+      <a href="admin.html">${icon('settings')}<span>Admin / CMS</span></a>
+      ${S.cloud && S.user ? `<button data-m="logout" class="danger">${icon('logout')}<span>Keluar</span></button>` : ''}
     </div>`);
-    s.addEventListener('click', e => {
+    s.addEventListener('click', async e => {
       const b = e.target.closest('[data-m]'); if (!b) return;
       A.closeSheet();
-      if (b.dataset.m === 'name') editName(); else nav(b.dataset.m);
+      const m = b.dataset.m;
+      if (m === 'name') editName();
+      else if (m === 'logout') { if (await A.confirmSheet({ title: 'Keluar dari akun?', ok: 'Keluar' })) logout(); }
+      else nav(m);
     });
   }
   function editName(after) {
-    const s = A.openSheet(`<div class="sheet-center">${mascot('happy', 72)}<h3>Siapa namamu?</h3>
+    if (S.cloud && S.user) { if (after) after(); return; }
+    const s = A.openSheet(`<div class="sheet-center"><h3>Siapa namamu?</h3>
       <input class="input" id="nm" maxlength="40" placeholder="Nama panggilan" value="${esc(S.name)}" style="text-align:center">
       <button class="btn btn-primary btn-block" id="nmok">Simpan</button></div>`);
     const inp = $('#nm', s); setTimeout(() => inp.focus(), 250);
@@ -1040,12 +1109,58 @@
   async function share() {
     const q = S.quiz, res = S.result;
     const link = q._direct ? location.href : `${location.origin}${location.pathname}?k=${encodeURIComponent(q.id)}`;
-    const text = `${res.tier ? res.tier.emoji + ' ' : ''}${S.name} dapat nilai ${res.percent} (${S.run.correct}/${S.run.qs.length} benar, ${res.points} poin) di latihan "${q.title}"!`;
+    const text = `${S.name} mendapat nilai ${res.percent} (${S.run.correct}/${S.run.qs.length} benar) di latihan "${q.title}".`;
     if (navigator.share) { try { await navigator.share({ title: q.title, text, url: link }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const s = A.openSheet(`<div class="sheet-center"><h3>Bagikan hasil</h3><p class="muted small">${esc(text)}</p>
-      <div class="row gap"><a class="btn btn-mint grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text + ' ' + link)}">WhatsApp</a>
-      <button class="btn btn-soft grow" id="cp">${icon('copy', 'sm')} Salin</button></div></div>`);
-    $('#cp', s).onclick = async () => { await A.copyText(text + ' ' + link); toast('Tersalin ✓', 'ok'); };
+      <div class="row gap"><a class="btn btn-primary grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text + ' ' + link)}">WhatsApp</a>
+      <button class="btn btn-outline grow" id="cp">${icon('copy', 'sm')} Salin</button></div></div>`);
+    $('#cp', s).onclick = async () => { await A.copyText(text + ' ' + link); toast('Tersalin', 'ok'); };
+  }
+
+  /* ================= login & sesi akun ================= */
+  async function doLogin(e) {
+    e.preventDefault();
+    const u = $('#lgUser').value, p = $('#lgPin').value, err = $('#lgErr'), btn = $('#lgBtn');
+    err.textContent = '';
+    if (!u.trim() || p.length < 6) { err.textContent = 'Isi username dan PIN 6 angka.'; return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+    try { await C.signInStudent(u, p); }
+    catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Masuk'; }
+  }
+  async function logout() {
+    flushState(); saveProgress();
+    if (S.user) await C.touch(S.user.uid, null, true);
+    await C.signOut();
+  }
+  async function onUser(user) {
+    if (!user) {
+      S.user = null; S.cloudHist = []; S.name = '';
+      S.view = 'login'; render(); return;
+    }
+    let st = null;
+    try { st = await C.getStudent(user.uid); } catch (e) { st = null; }
+    if (!st || st.active === false) {
+      await C.signOut();
+      S.view = 'login'; render();
+      const err = $('#lgErr'); if (err) err.textContent = !st ? (C.isStudentEmail(user.email) ? 'Akun ini belum terdaftar sebagai siswa.' : 'Ini akun admin. Untuk memantau, buka halaman Admin.') : 'Akun ini sedang dinonaktifkan.';
+      return;
+    }
+    S.user = { uid: user.uid, name: st.name, username: st.username };
+    S.name = st.name;
+    S.view = 'boot'; render();
+    const [state, sessions] = await Promise.all([C.loadState(user.uid), C.sessionsOf(user.uid), S.loaded ? null : loadQuizzes()]);
+    mergeState(state || {});
+    S.cloudHist = sessions.filter(s => s.status === 'done').map(sessionToHist);
+    if (!S.cloudHist.length) {
+      // pindahkan riwayat lama di perangkat ini supaya tetap terlihat
+      const old = LS.get('ancha.history', []);
+      if (old.length) S.cloudHist = old.filter(h => !h.name || h.name === st.name);
+    }
+    if (!state || !state.updatedMs) syncState();
+    C.logActivity({ uid: user.uid, name: st.name, type: 'login' });
+    if (S.quiz && S.quiz._direct) S.view = 'hub'; else fromUrl();
+    try { window.history.replaceState({ view: S.view }, '', location.href); } catch (e) { }
+    render(); presence(true);
   }
 
   /* ================= mulai ================= */
@@ -1058,20 +1173,28 @@
     return false;
   }
   async function boot() {
+    S.view = 'boot'; render();
     const hash = location.hash;
-    if (hash.startsWith('#d=') && await openDirect(hash)) {
-      S.view = 'hub'; render();
-      loadQuizzes();
-      return;
+    const direct = hash.startsWith('#d=') && await openDirect(hash);
+    const cfg = C ? await C.loadSiteConfig() : null;
+    if (cfg) {
+      try {
+        await C.init(cfg);
+        S.cloud = true;
+        loadQuizzes();
+        C.onAuth(u => { onUser(u); });
+        return;
+      } catch (e) { toast('Login belum bisa dimuat. Mode tanpa akun dipakai.', 'error'); S.cloud = false; }
     }
-    render();
+    if (direct) { S.view = 'hub'; render(); loadQuizzes(); return; }
+    S.view = 'home'; render();
     await loadQuizzes();
     fromUrl();
     try { window.history.replaceState({ view: S.view }, '', location.href); } catch (e) { }
     render();
   }
   window.addEventListener('hashchange', async () => {
-    if (!location.hash.startsWith('#d=') || S.view === 'play') return;
+    if (!location.hash.startsWith('#d=') || S.view === 'play' || S.view === 'login') return;
     if (await openDirect(location.hash)) { S.view = 'hub'; render(); window.scrollTo(0, 0); }
   });
   if (A.canSpeak()) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { }; } catch (e) { } }
