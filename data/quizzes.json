@@ -1,6 +1,413 @@
 {
-  "updatedAt": "2026-12-12T15:01:01.363Z",
+  "updatedAt": "2026-12-13T04:20:03.420Z",
   "quizzes": [
+    {
+      "id": "kl4imw58k",
+      "title": "English ASAS",
+      "subject": "English",
+      "level": "SMP",
+      "description": "",
+      "emoji": "📘",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-13T04:12:25.796Z",
+      "updatedAt": "2026-12-13T04:19:54.255Z",
+      "publishedAt": "2026-12-13T04:20:00.314Z",
+      "spec": {
+        "prompt": "🇬🇧 English\nUnit 1\n1. Past continuous to practice speaking about in the past\n2. Reading text to get specific information\nUnit 2\n3. Use rainforest  vocabulary\n4. Reading about Amazon rainforest\n5. Numbers 100- 5.000.000\nUnit 3\n6. Talk about plans using going to\n7. Reading dialog to get information\nUnit 4\n8. To use and learn restaurant vocabulary\n9. Telling proces of making certain dish\nUnit 5\n10. Use wild west vocabulary\n11. To describe objects using made of and used for\n12. To use apostrophe 's or s' to show possession",
+        "count": 25,
+        "types": [
+          "pg",
+          "isian"
+        ],
+        "optionCount": 5,
+        "difficulty": "sulit",
+        "language": "en",
+        "explanation": true,
+        "extra": ""
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "smtcycpby",
+          "type": "pg",
+          "question": "During an investigation, four students gave statements about what they were doing at 3:00 PM yesterday when a fire alarm sounded in the school:\n- Leo: \"I was returning books at the library front desk.\"\n- Nina: \"I was studying quietly on the second floor of the library.\"\n- Oscar: \"I was repairing a printer in the computer lab.\"\n- Maya: \"I was chatting with Leo in the school garden.\"\n\nBased on these statements, which two witnesses provide contradictory accounts of their simultaneous past activities?",
+          "explanation": "Leo claimed he was returning books inside the library at 3:00 PM, whereas Maya claimed she was chatting with Leo in the school garden at that exact same time, creating an impossible contradiction.",
+          "difficulty": "sulit",
+          "options": [
+            "Nina and Oscar",
+            "Leo and Maya",
+            "Leo and Nina",
+            "Oscar and Maya",
+            "Leo and Oscar"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s8h4ripby",
+          "type": "pg",
+          "question": "Read the excerpt about the Amazon rainforest:\n\n\"The Amazon Rainforest spans approximately 5,500,000 square kilometers across South America. In one protected wildlife reserve measuring 1,200 square kilometers, scientists monitored diverse wildlife species. However, illegal logging cleared 150 square kilometers of that reserve last year, while conservationists successfully secured the remainder.\"\n\nBased on the excerpt, how many square kilometers of the reserve remained protected after the illegal logging?",
+          "explanation": "Subtracting the cleared area (150 square kilometers) from the total reserve area (1,200 square kilometers) leaves exactly 1,050 square kilometers protected.",
+          "difficulty": "sulit",
+          "options": [
+            "950 square kilometers",
+            "1,350 square kilometers",
+            "1,050 square kilometers",
+            "1,150 square kilometers",
+            "1,000 square kilometers"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sbz5c6pby",
+          "type": "pg",
+          "question": "Read the dialogue below:\n\nLiam: \"Are you free this Saturday afternoon, Sofia?\"\nSofia: \"Well, I am going to help my brother assemble his bicycle until 2:00 PM. Then, I am going to prepare a family dinner starting promptly at 5:00 PM.\"\nLiam: \"The science club is holding a robotics challenge from 2:30 PM to 4:30 PM, and the astronomy movie screening starts at 6:00 PM.\"\n\nWhich event is Sofia able to attend based on her planned schedule?",
+          "explanation": "Sofia is free between 2:00 PM and 5:00 PM, so she can attend the robotics challenge (2:30 PM–4:30 PM), but not the movie screening which starts during her dinner duties.",
+          "difficulty": "sulit",
+          "options": [
+            "The robotics challenge",
+            "The astronomy movie screening",
+            "Both events",
+            "Neither event",
+            "Dinner with Liam's family"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "s0ykyypby",
+          "type": "pg",
+          "question": "A chef provides the following steps for preparing a signature tomato-cream pasta sauce:\n1. Sauté minced garlic in olive oil over medium heat.\n2. Add crushed plum tomatoes and simmer with fresh basil for 15 minutes.\n3. Stir in heavy cream and grated parmesan cheese until smooth.\n4. Season with salt and black pepper before tossing with pasta.\n\nIf a customer requests a completely dairy-free dish, which step must the chef alter by eliminating the dairy ingredients?",
+          "explanation": "Step 3 contains heavy cream and parmesan cheese, which are both dairy products derived from milk.",
+          "difficulty": "sulit",
+          "options": [
+            "Step 1",
+            "Step 2",
+            "Step 4",
+            "Step 3",
+            "None of the steps"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sy66lipby",
+          "type": "pg",
+          "question": "Read the historical note:\n\n\"In the American Wild West, cowboys wore chaps over their trousers. These sturdy garments were made of thick cowhide leather and were used for protecting the riders' legs from thorny brush, cacti spines, and cattle horns during trail drives.\"\n\nWhich statement accurately identifies the material and intended purpose of chaps?",
+          "explanation": "The text states that chaps are made of leather and are used for protecting riders' legs from thorns, cacti, and horns.",
+          "difficulty": "sulit",
+          "options": [
+            "Made of denim; used for keeping the cowboy warm during harsh desert nights",
+            "Made of wool; used for identifying cowboys from different ranches",
+            "Made of iron; used for securing the saddle firmly onto the horse",
+            "Made of canvas; used for carrying heavy tools and ammunition",
+            "Made of leather; used for shielding the rider's legs from thorny plants and livestock"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "szwtvkpby",
+          "type": "isian",
+          "question": "Complete the sentence with the correct past continuous form of the verb in parentheses:\n\"While the archaeologist ____________ (examine) the ancient pottery, the laboratory lights suddenly went out.\"",
+          "explanation": "The past continuous form for a singular subject (the archaeologist) is 'was' followed by the -ing form 'examining'.",
+          "difficulty": "sedang",
+          "answer": [
+            "was examining"
+          ]
+        },
+        {
+          "id": "sf2hftpby",
+          "type": "isian",
+          "question": "In a tropical rainforest, the dense upper layer formed by mature tree crowns, which absorbs most sunlight and sits just beneath the emergent layer, is called the ____________.",
+          "explanation": "The canopy is the thick ceiling of overlapping leaves and branches in a rainforest beneath the emergent layer.",
+          "difficulty": "sulit",
+          "answer": [
+            "canopy",
+            "canopy layer",
+            "the canopy"
+          ]
+        },
+        {
+          "id": "skx7l7pby",
+          "type": "isian",
+          "question": "Write the numeral (figures with commas) for the number: \"two million four hundred fifty thousand\".",
+          "explanation": "The words represent 2 million (2,000,000) plus 450 thousand (450,000), which equals 2,450,000.",
+          "difficulty": "sedang",
+          "answer": [
+            "2,450,000",
+            "2450000"
+          ]
+        },
+        {
+          "id": "sqtu0spby",
+          "type": "isian",
+          "question": "In restaurant dining, a small dish or beverage served before the main course to stimulate hunger is called an ____________.",
+          "explanation": "An appetizer (or starter) is an introductory dish served prior to the entrée or main course.",
+          "difficulty": "sedang",
+          "answer": [
+            "appetizer",
+            "starter",
+            "appetiser"
+          ]
+        },
+        {
+          "id": "shv43xpby",
+          "type": "isian",
+          "question": "Complete the sentence by typing the correct possessive form of the plural noun 'cowboys':\n\"After trailing the herd all day, the ____________ horses were given water and rest near the saloon.\"",
+          "explanation": "For regular plural nouns ending in -s (cowboys), possession is shown by adding only an apostrophe at the end (cowboys').",
+          "difficulty": "sulit",
+          "answer": [
+            "cowboys'"
+          ]
+        },
+        {
+          "id": "sulfpeaeh",
+          "type": "pg",
+          "question": "Read the conversation between a park ranger and a hiker:\n\nRanger: \"What happened right before the branch snapped?\"\nHiker: \"I was observing a toucan on a branch while heavy rain __________ through the foliage, obscuring my view.\"\n\nChoose the most appropriate verb phrase to complete the hiker's sentence accurately.",
+          "explanation": "'Was pouring' correctly forms the past continuous tense to describe an action occurring simultaneously in the background of another past continuous action.",
+          "difficulty": "sulit",
+          "options": [
+            "was pouring",
+            "has poured",
+            "poured",
+            "had poured",
+            "is pouring"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sfrt3kaeh",
+          "type": "pg",
+          "question": "Read the passage about biodiversity in the Amazon basin:\n\n\"The Amazon basin houses approximately 2,500,000 insect species and over 40,000 distinct plant species. Deforestation, however, threatens endemic flora—species found nowhere else on Earth. While canopy species rely directly on sunlight, understory plants must adapt to less than five percent of direct solar radiation, making their survival highly sensitive to microclimate shifts caused by clear-cutting nearby buffer zones.\"\n\nBased on the text, why are understory plant species particularly vulnerable when surrounding forest areas are logged?",
+          "explanation": "Understory plants survive in delicate low-light environments and are acutely vulnerable to microclimate changes triggered by nearby logging.",
+          "difficulty": "sulit",
+          "options": [
+            "They are unable to reproduce without the 2,500,000 insect species that live strictly above the canopy.",
+            "They cannot survive the abrupt alteration in localized humidity and light conditions caused by habitat disturbance.",
+            "They completely stop receiving any solar radiation once open clear-cutting occurs in adjacent buffers.",
+            "They migrate into the upper emergent layer where competition among endemic flora is substantially lower.",
+            "They produce fewer seeds because direct sunlight instantly destroys their root systems underground."
+          ],
+          "answer": 1
+        },
+        {
+          "id": "skqmogaeh",
+          "type": "pg",
+          "question": "Read the conversation between Maya and her guidance counselor:\n\nCounselor: \"Maya, have you finalized your preparation for the regional science fair?\"\nMaya: \"Yes, Mr. Davis. My partner and I have registered our project, and we __________ our prototype to the judges next Tuesday morning.\"\n\nWhich phrase correctly expresses their planned arrangement?",
+          "explanation": "'Are going to present' is used for prior intentions and confirmed future plans.",
+          "difficulty": "sulit",
+          "options": [
+            "will have presented",
+            "are going to present",
+            "would present",
+            "presented",
+            "were going to present"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s0406caeh",
+          "type": "pg",
+          "question": "Read the recipe steps for preparing a classic vegetable stock:\n\n1. Wash and coarsely chop celery, carrots, and onions.\n2. Heat a tablespoon of vegetable oil in a stockpot and cook the chopped vegetables until lightly browned.\n3. Add cold water, peppercorns, and fresh herbs to the pot.\n4. Bring the liquid to a gentle boil, then reduce heat and simmer uncovered for forty-five minutes.\n5. Strain the liquid through a fine-mesh sieve into a heatproof bowl, discarding the solid vegetables.\n\nWhat is the primary purpose of step 5 in this culinary process?",
+          "explanation": "Straining through a fine-mesh sieve separates the infused liquid stock from the exhausted vegetable pieces.",
+          "difficulty": "sulit",
+          "options": [
+            "To break down remaining plant fibers into a thickened purée.",
+            "To separate the aromatic infused broth from spent vegetable solids.",
+            "To cool the boiling liquid rapidly before serving as a starter.",
+            "To intensify the saltiness of the aromatic herbs and spices.",
+            "To caramelize any surviving onion sugars beneath medium heat."
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s0glnjaeh",
+          "type": "pg",
+          "question": "Examine the following sentence describing historical gear in the 19th-century American frontier:\n\n\"A traditional canteen was __________ tin or pewter and was __________ carrying drinking water across arid territories during long cattle drives.\"\n\nWhich pair of phrases correctly completes the sentence?",
+          "explanation": "'Made of' identifies the material of manufacture, and 'used for' + gerund indicates its functional purpose.",
+          "difficulty": "sulit",
+          "options": [
+            "used for / made of",
+            "made of / used to",
+            "made of / used for",
+            "made from / used as",
+            "used to / made by"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sj35ffaeh",
+          "type": "isian",
+          "question": "In a tropical rainforest, the topmost layer consisting of giant trees that tower far above the continuous canopy is called the ____________ layer.",
+          "explanation": "The emergent layer contains giant trees protruding above the general canopy layer.",
+          "difficulty": "sulit",
+          "answer": [
+            "emergent",
+            "emergent layer"
+          ]
+        },
+        {
+          "id": "s589vyaeh",
+          "type": "isian",
+          "question": "Write the numeral (figures with commas) for the number: 'three million seven hundred five thousand'.",
+          "explanation": "Three million (3,000,000) plus seven hundred five thousand (705,000) equals 3,705,000.",
+          "difficulty": "sulit",
+          "answer": [
+            "3,705,000",
+            "3705000"
+          ]
+        },
+        {
+          "id": "smxsweaeh",
+          "type": "isian",
+          "question": "In a formal restaurant, the person responsible for presenting the bill and receiving payment from patrons at the conclusion of dining is typically called the ____________.",
+          "explanation": "A cashier handles payment transactions, though servers or waiters also present the bill in restaurant settings.",
+          "difficulty": "sulit",
+          "answer": [
+            "cashier",
+            "server",
+            "waiter"
+          ]
+        },
+        {
+          "id": "sr0gn0aeh",
+          "type": "isian",
+          "question": "In Wild West terminology, a public gathering place that served drinks and offered entertainment was known as a ____________.",
+          "explanation": "A saloon was the iconic drinking and social establishment of the American Wild West.",
+          "difficulty": "sulit",
+          "answer": [
+            "saloon",
+            "tavern"
+          ]
+        },
+        {
+          "id": "smczhpaeh",
+          "type": "isian",
+          "question": "Complete the sentence with the correct possessive form of the singular noun in parentheses to indicate ownership:\n\n\"The ____________ (sheriff) badge gleamed under the midday desert sun as he confronted the outlaws.\"",
+          "explanation": "The singular noun 'sheriff' forms its possessive by adding an apostrophe followed by 's' (sheriff's).",
+          "difficulty": "sulit",
+          "answer": [
+            "sheriff's",
+            "sheriffs'"
+          ]
+        },
+        {
+          "id": "svl71dr00",
+          "type": "pg",
+          "question": "Read the dialogue below regarding weekend arrangements:\n\nMarcus: \"Are you and Julian still going to paint the community mural on Saturday morning?\"\nRhea: \"No, Julian is going to attend his sister's graduation ceremony then, so we rescheduled the mural. Instead, I am going to organize the community tool shed from 9:00 AM to 11:30 AM. Right after that, our entire environmental club is going to distribute saplings at the park.\"\nMarcus: \"Sounds productive! I am going to bring the gardening gloves there at noon.\"\n\nBased on the dialogue, which activity is Rhea going to carry out independently before noon?",
+          "explanation": "Rhea explains that the mural was postponed because Julian has a family event, so she is going to organize the community tool shed alone from 9:00 to 11:30 AM before joining her club.",
+          "difficulty": "sulit",
+          "options": [
+            "Paint the community mural with Julian",
+            "Attend a family graduation ceremony",
+            "Deliver gardening gloves to the park",
+            "Organize the community tool shed",
+            "Distribute tree saplings with the club"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sy7k11r00",
+          "type": "pg",
+          "question": "Read the culinary guide for preparing a classic hollandaise sauce:\n\nStep 1: Whisk egg yolks and fresh lemon juice together in a heatproof bowl until the mixture doubles in volume.\nStep 2: Place the bowl over a pot of barely simmering water (a double boiler), ensuring the base of the bowl does not touch the water.\nStep 3: Gradually add warm melted butter, one teaspoon at a time, whisking vigorously after each addition to establish the emulsion.\nStep 4: Once thickened, slowly pour in the rest of the butter in a steady stream while continuing to whisk.\nStep 5: Remove from heat immediately and season with a pinch of cayenne pepper and sea salt.\n\nWhat is the most probable consequence if a cook allows the bowl to make direct contact with the simmering water during Step 2?",
+          "explanation": "Direct contact with boiling water overheats the bowl, causing the delicate egg proteins to coagulate and curdle (forming scrambled eggs) rather than stabilizing into a smooth emulsion.",
+          "difficulty": "sulit",
+          "options": [
+            "The cayenne pepper added at the end will lose its pungent flavor.",
+            "The excessive heat will curdle the egg yolks into scrambled chunks instead of forming a smooth sauce.",
+            "The warm melted butter will evaporate before the emulsion can begin.",
+            "The lemon juice will turn intensely bitter and stop the sauce from thickening in Step 4.",
+            "The sauce will expand uncontrollably and overflow the rim of the bowl."
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sodhp6r00",
+          "type": "pg",
+          "question": "Read the excerpt about life on a nineteenth-century American frontier ranch:\n\n\"Out on the open range, cattle herders depended heavily on reliable equipment. Each morning, the three (wrangler) duties included inspecting broken tack. In particular, they maintained the pack saddles, which were __________ hardwood and __________ carrying heavy camping provisions across rugged mountain trails.\"\n\nWhich option provides the correct possessive form and accurate prepositional phrases to complete the text?",
+          "explanation": "The plural possessive for three wranglers is 'wranglers'', 'made of' describes the unaltered primary material (hardwood), and 'used for' followed by a gerund ('carrying') expresses purpose.",
+          "difficulty": "sulit",
+          "options": [
+            "wranglers' / made of / used for",
+            "wrangler's / made from / used to",
+            "wranglers' / made with / used into",
+            "wranglers / made by / used for",
+            "wranglers's / made of / used in"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sllotgr00",
+          "type": "isian",
+          "question": "A conservation program monitored a 4,800,000-hectare reserve in the Amazon rainforest. Following an uncharacteristic dry spell and illegal burning, one-fourth of the total reserve suffered severe canopy degradation, while the remaining territory remained completely intact.\n\nCalculate the extent of the intact rainforest and write the resulting number in figures using commas (e.g., 1,250,000):",
+          "explanation": "One-fourth of 4,800,000 hectares is 1,200,000 hectares. Subtracting this degraded portion leaves 3,600,000 intact hectares (4,800,000 - 1,200,000 = 3,600,000).",
+          "difficulty": "sulit",
+          "answer": [
+            "3,600,000",
+            "3600000",
+            "3,600,000 hectares"
+          ]
+        },
+        {
+          "id": "sj2ex3r00",
+          "type": "isian",
+          "question": "Read the research vessel log recorded by an oceanographer:\n- 14:00 – Dr. Aris begins calibrating the underwater sonar sensors (scheduled duration: 50 minutes).\n- 14:25 – A pod of pilot whales signals near the hydrophone array.\n- 14:50 – Dr. Aris finishes calibrating the sensors.\n\nBased on the timeline, complete the statement using the correct past continuous form of the verb 'calibrate':\n\"When the pilot whales signaled near the hydrophone array at 14:25, Dr. Aris ____________ the underwater sonar sensors.\"",
+          "explanation": "The calibration began at 14:00 and ended at 14:50, meaning the action was in progress at 14:25. The singular subject 'Dr. Aris' takes 'was calibrating'.",
+          "difficulty": "sulit",
+          "answer": [
+            "was calibrating"
+          ]
+        }
+      ]
+    },
     {
       "id": "kq4j0jc1v",
       "title": "Bahasa Indonesia ASAS",
