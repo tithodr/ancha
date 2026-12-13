@@ -1,0 +1,10 @@
+{
+  "firebase": {
+    "apiKey": "AIzaSyBwrH1QjC36K6L0q1GPCfBwgCqDbxoNqss",
+    "authDomain": "tithodr-lms.firebaseapp.com",
+    "projectId": "tithodr-lms",
+    "storageBucket": "tithodr-lms.firebasestorage.app",
+    "messagingSenderId": "426664997403",
+    "appId": "1:426664997403:web:61defd401f535af3d93ebe"
+  }
+}
