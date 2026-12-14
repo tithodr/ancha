@@ -1,6 +1,657 @@
 {
-  "updatedAt": "2026-12-14T06:34:51.640Z",
+  "updatedAt": "2026-12-14T07:18:23.543Z",
   "quizzes": [
+    {
+      "id": "k0pu7r1nu",
+      "title": "Science ASAS",
+      "subject": "Science",
+      "level": "SD Kelas 4–6",
+      "description": "",
+      "emoji": "📘",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-14T06:55:45.834Z",
+      "updatedAt": "2026-12-14T07:15:52.114Z",
+      "publishedAt": "2026-12-14T07:18:21.585Z",
+      "spec": {
+        "prompt": "",
+        "count": 40,
+        "types": [
+          "pg",
+          "pgk",
+          "isian"
+        ],
+        "optionCount": 4,
+        "difficulty": "sulit",
+        "language": "en",
+        "explanation": true,
+        "extra": "",
+        "cardCount": 15
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "sjvtnkw5u",
+          "type": "pg",
+          "question": "Four identical ice cubes are placed on different materials at the same room temperature. Which material transfers heat to the ice most efficiently?",
+          "explanation": "Aluminum is a good thermal conductor and transfers heat efficiently.",
+          "difficulty": "sulit",
+          "options": [
+            "Wood",
+            "Plastic foam",
+            "Aluminum",
+            "Cotton"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s8i55uw5u",
+          "type": "pg",
+          "question": "Grass is eaten by grasshoppers, grasshoppers by frogs, and frogs by snakes. If the frog population decreases, which change is most likely to occur first?",
+          "explanation": "Fewer frogs means fewer predators eating grasshoppers.",
+          "difficulty": "sulit",
+          "options": [
+            "The grasshopper population increases",
+            "The snake population increases",
+            "The grass population increases",
+            "The grasshopper population disappears"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "szanj9w5u",
+          "type": "pg",
+          "question": "Which experiment provides the fairest test of how sunlight affects plant growth?",
+          "explanation": "Only the amount of sunlight should be changed while other conditions remain constant.",
+          "difficulty": "sulit",
+          "options": [
+            "Different plant species and sunlight levels",
+            "Identical plants with different water and sunlight levels",
+            "Identical plants with different soil and sunlight levels",
+            "Identical plants with the same soil and water but different sunlight levels"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "szbwvtw5u",
+          "type": "pg",
+          "question": "A sealed flexible balloon becomes smaller inside a refrigerator. What best explains this observation?",
+          "explanation": "Cooling reduces particle movement, allowing the gas to occupy less space.",
+          "difficulty": "sulit",
+          "options": [
+            "The air loses its mass",
+            "The gas particles move more slowly and occupy less space",
+            "The gas particles become larger",
+            "The refrigerator removes oxygen"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "si9yg7w5u",
+          "type": "pg",
+          "question": "An opaque ball is moved closer to a small light source while the screen remains stationary. How does its shadow change?",
+          "explanation": "The ball blocks a wider region of the spreading light when it is closer to the source.",
+          "difficulty": "sulit",
+          "options": [
+            "It becomes smaller",
+            "It disappears",
+            "It becomes larger",
+            "It remains the same size"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sd42m9w5u",
+          "type": "pg",
+          "question": "Which sequence can separate sand and dissolved salt from a mixture of sand, salt, and water?",
+          "explanation": "Filtration removes insoluble sand, while evaporation recovers dissolved salt.",
+          "difficulty": "sulit",
+          "options": [
+            "Filter, then evaporate",
+            "Evaporate, then filter",
+            "Use a magnet, then filter",
+            "Freeze, then stir"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "s4pqanw5u",
+          "type": "pg",
+          "question": "Two identical toy cars roll down identical ramps. One travels onto carpet and the other onto smooth tiles. Why does the car on the tiles travel farther?",
+          "explanation": "Lower resistance allows the car to maintain its motion for a longer distance.",
+          "difficulty": "sulit",
+          "options": [
+            "Gravity is stronger on the tiles",
+            "The tiles increase the car's mass",
+            "The carpet produces energy",
+            "The tiles provide less resistance"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sumbeiw5u",
+          "type": "pg",
+          "question": "Why does a person's breathing rate increase during exercise?",
+          "explanation": "Active muscles need more oxygen and produce more carbon dioxide as they release energy.",
+          "difficulty": "sulit",
+          "options": [
+            "The body needs less energy",
+            "Muscles require more oxygen and produce more carbon dioxide",
+            "The lungs need to absorb water",
+            "The heart stops supplying blood"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sfpycjw5u",
+          "type": "pg",
+          "question": "Two bulbs are connected in a simple series circuit. What happens when one bulb is removed?",
+          "explanation": "Removing one bulb breaks the single path for electric current.",
+          "difficulty": "sulit",
+          "options": [
+            "Both bulbs stop glowing",
+            "The remaining bulb becomes brighter",
+            "The remaining bulb glows normally",
+            "The battery immediately loses all its energy"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "si0humw5u",
+          "type": "pg",
+          "question": "After heavy rainfall, a river carries large amounts of soil downstream. Which process is responsible for transporting the soil?",
+          "explanation": "Erosion involves the removal and transportation of soil or rock particles.",
+          "difficulty": "sulit",
+          "options": [
+            "Condensation",
+            "Deposition",
+            "Erosion",
+            "Evaporation"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sqna8mw5u",
+          "type": "pg",
+          "question": "A metal spoon feels colder than a wooden spoon even though both have the same temperature. Why?",
+          "explanation": "Metal conducts thermal energy more efficiently than wood.",
+          "difficulty": "sulit",
+          "options": [
+            "Wood produces heat",
+            "Metal contains less matter",
+            "Metal has a lower temperature",
+            "Metal transfers heat away from the hand faster"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sakk3gw5u",
+          "type": "pg",
+          "question": "It is daytime in Indonesia while locations on the opposite side of Earth experience nighttime. Which movement explains this difference?",
+          "explanation": "Earth's rotation causes different regions to face toward or away from the Sun.",
+          "difficulty": "sulit",
+          "options": [
+            "The Moon's revolution",
+            "Earth's rotation",
+            "Earth's revolution",
+            "The Sun's revolution around Earth"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sznl05w5u",
+          "type": "pg",
+          "question": "Equal amounts of water are placed in a wide tray and a narrow cup under identical conditions. Why does the water in the tray generally evaporate faster?",
+          "explanation": "A larger exposed surface allows more water particles to escape into the air.",
+          "difficulty": "sulit",
+          "options": [
+            "The water has greater mass",
+            "The water contains fewer particles",
+            "More water surface is exposed to air",
+            "The cup prevents all heat transfer"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "ssrkqmw5u",
+          "type": "pg",
+          "question": "A farmer observes that fewer bees visit plants that depend on insect pollination. Why might fewer fruits develop?",
+          "explanation": "Reduced pollination can prevent successful seed and fruit development.",
+          "difficulty": "sulit",
+          "options": [
+            "Less pollen is transferred between flowers",
+            "Plants absorb too much sunlight",
+            "Roots produce fewer minerals",
+            "Flowers release too much oxygen"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "s4drs9w5u",
+          "type": "pgk",
+          "question": "Which adaptations help a cactus survive in a dry desert? Select all correct answers.",
+          "explanation": "These adaptations allow the cactus to store water and reduce water loss.",
+          "difficulty": "sulit",
+          "options": [
+            "A thick water-storing stem",
+            "Large thin leaves that increase water loss",
+            "A waxy outer covering",
+            "Spines instead of broad leaves"
+          ],
+          "answer": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "ss587lw5u",
+          "type": "pgk",
+          "question": "Water droplets appear outside a glass containing ice water. Which statements correctly explain this observation? Select all correct answers.",
+          "explanation": "Water vapor cools near the glass and condenses into liquid droplets.",
+          "difficulty": "sulit",
+          "options": [
+            "Water passes through the glass",
+            "Water vapor in the surrounding air cools",
+            "Water vapor changes into liquid water",
+            "The droplets form through evaporation on the glass"
+          ],
+          "answer": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "sg97u4w5u",
+          "type": "pgk",
+          "question": "Which changes are likely after a large number of trees are removed from a forest? Select all correct answers.",
+          "explanation": "Trees protect soil, provide habitats, and reduce ground temperatures through shade.",
+          "difficulty": "sulit",
+          "options": [
+            "Increased soil erosion",
+            "Loss of habitats",
+            "All plants immediately stop photosynthesis",
+            "Higher daytime temperatures on exposed ground"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "s1vlb3w5u",
+          "type": "pgk",
+          "question": "A student investigates how water temperature affects the speed at which sugar dissolves. Which conditions should remain constant? Select all correct answers.",
+          "explanation": "Water volume and sugar quantity and type must remain constant to isolate the effect of temperature.",
+          "difficulty": "sulit",
+          "options": [
+            "Water temperature",
+            "Volume of water",
+            "The final dissolving time",
+            "Amount and type of sugar"
+          ],
+          "answer": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "s2nlouw5u",
+          "type": "pgk",
+          "question": "Which energy transformations occur when a solar-powered fan operates? Select all correct answers.",
+          "explanation": "Solar energy becomes electricity, which produces movement, heat, and sound.",
+          "difficulty": "sulit",
+          "options": [
+            "Light energy becomes electrical energy",
+            "Electrical energy becomes mechanical energy",
+            "Energy is created from nothing",
+            "Some energy is transferred as heat and sound"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "skkcddw5u",
+          "type": "pgk",
+          "question": "Which examples demonstrate how simple machines can reduce the force required to perform a task? Select all correct answers.",
+          "explanation": "Inclined planes and levers can reduce the force needed to move objects.",
+          "difficulty": "sulit",
+          "options": [
+            "Lifting a box directly without tools",
+            "Using a ramp to load a truck",
+            "Using a crowbar to lift a heavy lid",
+            "Holding an object without tools"
+          ],
+          "answer": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "s0zz1iw5u",
+          "type": "pgk",
+          "question": "Which processes help a person's body obtain and use energy from food? Select all correct answers.",
+          "explanation": "Digestion, circulation, and respiration work together to supply cells with nutrients and oxygen.",
+          "difficulty": "sulit",
+          "options": [
+            "Digestion breaks food into absorbable nutrients",
+            "Blood transports nutrients to body cells",
+            "The lungs digest carbohydrates",
+            "The respiratory system supplies oxygen"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "sie3bvw5u",
+          "type": "pgk",
+          "question": "A mixture contains iron filings, sand, and water. Which methods can separate its components? Select all correct answers.",
+          "explanation": "Magnetic separation removes iron, while filtration separates insoluble sand from water.",
+          "difficulty": "sulit",
+          "options": [
+            "Use a magnet to remove iron filings",
+            "Evaporate the sand into water vapor",
+            "Filter the remaining sand and water",
+            "Use a magnet to attract water"
+          ],
+          "answer": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "suozk4w5u",
+          "type": "pgk",
+          "question": "Which conditions explain why the Northern Hemisphere experiences summer? Select all correct answers.",
+          "explanation": "Earth's axial tilt causes more direct sunlight and longer daylight hours during summer.",
+          "difficulty": "sulit",
+          "options": [
+            "The hemisphere produces its own heat",
+            "Earth's axis is tilted",
+            "The hemisphere receives more direct sunlight",
+            "The hemisphere experiences longer daylight hours"
+          ],
+          "answer": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "s7r9qnw5u",
+          "type": "pgk",
+          "question": "In a pond, small fish eat algae and large fish eat small fish. Which changes could reduce the food available to large fish? Select all correct answers.",
+          "explanation": "Both changes reduce the number of small fish available as food for large fish.",
+          "difficulty": "sulit",
+          "options": [
+            "Disease kills many small fish",
+            "Small fish reproduce more rapidly",
+            "A decrease in algae causes the small fish population to decline",
+            "More small fish enter the pond"
+          ],
+          "answer": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "spyh24w5u",
+          "type": "pgk",
+          "question": "A stretched rubber band launches a paper object. Which statements correctly describe the energy involved? Select all correct answers.",
+          "explanation": "Stored elastic energy is transformed into movement and may also produce sound.",
+          "difficulty": "sulit",
+          "options": [
+            "The rubber band stores elastic potential energy",
+            "The paper gains kinetic energy",
+            "The rubber band creates energy",
+            "Some energy may be transferred as sound"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "saqhr2w5u",
+          "type": "pgk",
+          "question": "Why can a bicycle with very soft tires be harder to pedal on a flat, hard road? Select all correct answers.",
+          "explanation": "Greater tire deformation increases rolling resistance and requires more effort.",
+          "difficulty": "sulit",
+          "options": [
+            "Gravity becomes stronger",
+            "The tires deform more",
+            "Rolling resistance increases",
+            "The rider becomes heavier"
+          ],
+          "answer": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "svo3kyw5u",
+          "type": "pgk",
+          "question": "Which statements about a vibrating rubber band and sound are correct? Select all correct answers.",
+          "explanation": "Sound comes from vibrations, and higher vibration frequencies produce higher pitches.",
+          "difficulty": "sulit",
+          "options": [
+            "Vibrations produce sound",
+            "Sound travels through a perfect vacuum",
+            "Greater tension can increase pitch",
+            "Faster vibrations produce a higher pitch"
+          ],
+          "answer": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "s1uo39w5u",
+          "type": "isian",
+          "question": "In a food chain consisting of grass, rabbits, and foxes, which organism obtains energy directly from sunlight?",
+          "explanation": "Grass uses sunlight to produce food through photosynthesis.",
+          "difficulty": "sulit",
+          "answer": [
+            "Grass"
+          ]
+        },
+        {
+          "id": "s2se5iw5u",
+          "type": "isian",
+          "question": "An empty container has a mass of 120 grams. With liquid inside, its total mass is 385 grams. What is the liquid's mass in grams?",
+          "explanation": "Subtract the container's mass from the total mass: 385 minus 120 equals 265 grams.",
+          "difficulty": "sulit",
+          "answer": [
+            "265",
+            "265 g",
+            "265 grams"
+          ]
+        },
+        {
+          "id": "s21z9nw5u",
+          "type": "isian",
+          "question": "A wet towel dries outdoors even though the temperature is below the boiling point of water. What process removes water from the towel?",
+          "explanation": "Water particles escape from the liquid surface into the air through evaporation.",
+          "difficulty": "sulit",
+          "answer": [
+            "Evaporation"
+          ]
+        },
+        {
+          "id": "s4k8qkw5u",
+          "type": "isian",
+          "question": "A long sloping board helps a worker move a heavy box onto a raised platform using less force. What type of simple machine is the board?",
+          "explanation": "An inclined plane reduces the required lifting force by increasing the distance traveled.",
+          "difficulty": "sulit",
+          "answer": [
+            "Inclined plane",
+            "Ramp"
+          ]
+        },
+        {
+          "id": "s9kjwzw5u",
+          "type": "isian",
+          "question": "A plant's stomata remain closed for a long period. Which gas needed for photosynthesis will have difficulty entering its leaves?",
+          "explanation": "Carbon dioxide enters leaves through stomata and is used in photosynthesis.",
+          "difficulty": "sulit",
+          "answer": [
+            "Carbon dioxide",
+            "CO2"
+          ]
+        },
+        {
+          "id": "spmnd7w5u",
+          "type": "isian",
+          "question": "Three bulbs have separate paths to a battery. When one bulb is removed, the other two continue glowing. What type of circuit is this?",
+          "explanation": "Each branch of a parallel circuit provides an independent path for current.",
+          "difficulty": "sulit",
+          "answer": [
+            "Parallel circuit",
+            "Parallel"
+          ]
+        },
+        {
+          "id": "s9c2vhw5u",
+          "type": "isian",
+          "question": "A river slows down as it enters a lake, causing transported soil particles to settle. What process is occurring?",
+          "explanation": "Transported particles settle when water loses the energy needed to carry them.",
+          "difficulty": "sulit",
+          "answer": [
+            "Deposition",
+            "Sedimentation"
+          ]
+        },
+        {
+          "id": "sb05omw5u",
+          "type": "isian",
+          "question": "A student travels 600 meters in 4 minutes at a constant speed. What is the speed in meters per minute?",
+          "explanation": "Speed equals distance divided by time: 600 divided by 4 equals 150 meters per minute.",
+          "difficulty": "sulit",
+          "answer": [
+            "150",
+            "150 m/min"
+          ]
+        },
+        {
+          "id": "s5o92lw5u",
+          "type": "isian",
+          "question": "A charged balloon attracts small paper pieces without touching them. What type of force causes this attraction?",
+          "explanation": "Electrostatic forces can attract objects without direct physical contact.",
+          "difficulty": "sulit",
+          "answer": [
+            "Electrostatic force",
+            "Electric force",
+            "Electrical force",
+            "Electrostatic attraction"
+          ]
+        },
+        {
+          "id": "s0651qw5u",
+          "type": "isian",
+          "question": "An iron nail exposed to water and oxygen develops a reddish-brown substance. What is the common name of this substance?",
+          "explanation": "Rust forms when iron reacts with oxygen in the presence of water.",
+          "difficulty": "sulit",
+          "answer": [
+            "Rust"
+          ]
+        },
+        {
+          "id": "spz5xmw5u",
+          "type": "isian",
+          "question": "A vibrating string produces a higher pitch after being tightened. Which property of its vibration has increased?",
+          "explanation": "A higher pitch results from a greater number of vibrations per second.",
+          "difficulty": "sulit",
+          "answer": [
+            "Frequency",
+            "Vibration frequency"
+          ]
+        },
+        {
+          "id": "shzthjw5u",
+          "type": "isian",
+          "question": "An astronaut carries an object from Earth to the Moon. Its weight decreases, but the amount of matter stays unchanged. What property remains constant?",
+          "explanation": "Mass does not depend on the gravitational strength of a location.",
+          "difficulty": "sulit",
+          "answer": [
+            "Mass"
+          ]
+        },
+        {
+          "id": "sgrshaw5u",
+          "type": "isian",
+          "question": "A student gives identical plants different amounts of fertilizer while keeping other growing conditions constant. What is the independent variable?",
+          "explanation": "The independent variable is the factor deliberately changed during the experiment.",
+          "difficulty": "sulit",
+          "answer": [
+            "Fertilizer amount",
+            "Amount of fertilizer",
+            "Fertilizer quantity",
+            "Fertilizer dose"
+          ]
+        }
+      ],
+      "lesson": [],
+      "cards": []
+    },
     {
       "id": "kp48denj3",
       "title": "IPAS ASAS",
