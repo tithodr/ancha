@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T04:44:11.089Z",
+  "updatedAt": "2026-12-14T04:45:49.718Z",
   "quizzes": [
     {
       "id": "kp48denj3",
@@ -9,7 +9,7 @@
       "description": "",
       "emoji": "📘",
       "theme": "lavender",
-      "active": true,
+      "active": false,
       "expiresAt": "",
       "createdAt": "2026-12-14T04:21:29.631Z",
       "updatedAt": "2026-12-14T04:25:04.106Z",
