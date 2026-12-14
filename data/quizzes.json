@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T04:45:55.788Z",
+  "updatedAt": "2026-12-14T06:34:27.371Z",
   "quizzes": [
     {
       "id": "kp48denj3",
@@ -12,8 +12,8 @@
       "active": true,
       "expiresAt": "",
       "createdAt": "2026-12-14T04:21:29.631Z",
-      "updatedAt": "2026-12-14T04:25:04.106Z",
-      "publishedAt": "2026-12-14T04:44:08.613Z",
+      "updatedAt": "2026-12-14T04:52:02.169Z",
+      "publishedAt": "2026-12-14T06:34:24.417Z",
       "spec": {
         "prompt": "IPAS\n💠 Bab 1 \n- alat gerak pada hewan dan manusia beserta fungsinya\n- penyakit organ gerak\n- bentuk tulang manusia\n💠Bab 2\n- alat pernapasan pada hewan dan manusia\n- penyakit pernapasan\n- cara menjaga organ pernapasan\n💠 Bab 3\n- letak geografis dan astronomis Indonesia dan manfaatnya diberbagai bidang\n- kenampakan alam dan buatan\n- peta dan jenisnya\n\n💠 Bab 4\n* sistem pencernaan hewan dan manusia\n* gangguan pencernaan\n* kandungan zat makanan\n💠 Bab 5\n* suku di Indonesia\n* ciri budaya suku di Indonesia\n* keragaman budaya suku bangsa\n💠 Bab 6\n* organ peredaran darah hewan dan manusia beserta fungsinya\n* gangguan organ peredaran darah\n* macam-macam sel darah dan fungsinya\n* macam-macam pembuluh darah dan fungsinya",
         "count": 40,
@@ -80,107 +80,107 @@
       },
       "questions": [
         {
-          "id": "s17592zlq",
+          "id": "s6sydc260",
           "type": "pg",
-          "question": "Seorang peneliti anatomi mengamati struktur kerangka manusia. Ia menemukan jenis tulang yang berbentuk silindris memanjang dengan rongga di bagian tengahnya yang berisi sumsum tulang untuk menopang berat badan saat berdiri dan berjalan. Berdasarkan ciri-cirinya, jenis dan contoh tulang yang diamati tersebut adalah...",
-          "explanation": "Tulang pipa memiliki bentuk silindris memanjang dengan rongga di tengahnya dan berfungsi menopang beban tubuh, seperti tulang paha dan tulang lengan.",
+          "question": "Pak Budi mengalami fraktur (patah tulang) pada tulang paha akibat kecelakaan. Dokter menjelaskan bahwa tulang tersebut memiliki bentuk silindris memanjang dengan rongga di bagian tengahnya yang berisi sumsum. Berdasarkan bentuknya, kelompok tulang berikut yang memiliki karakteristik bentuk yang sama dengan tulang paha adalah ....",
+          "explanation": "Tulang paha, tulang lengan atas, dan tulang betis termasuk kelompok tulang pipa (tulang panjang) yang berbentuk silindris berongga. Tulang rusuk dan dada termasuk tulang pipih, sedangkan tulang belakang termasuk tulang tak beraturan.",
           "difficulty": "sulit",
           "options": [
-            "tulang pipa, contohnya tulang paha dan tulang lengan atas",
-            "tulang pipih, contohnya tulang belikat dan tulang rusuk",
-            "tulang pendek, contohnya ruas tulang pergelangan tangan",
-            "tulang tidak beraturan, contohnya tulang rahang bawah",
-            "tulang sesamoid, contohnya tulang tempurung lutut"
-          ],
-          "answer": 0
-        },
-        {
-          "id": "synutkzlq",
-          "type": "pg",
-          "question": "Saat burung terbang tinggi dan mengepakkan sayapnya secara aktif, rongga dadanya tertekan oleh otot sayap sehingga udara luar sulit masuk secara langsung ke paru-paru. Mekanisme pernapasan yang dilakukan burung untuk mengatasi kondisi tersebut adalah...",
-          "explanation": "Saat mengepakkan sayap, burung tidak dapat menghirup udara luar secara leluasa ke paru-paru, melainkan memanfaatkan udara kaya oksigen dari pundi-pundi udara.",
-          "difficulty": "sulit",
-          "options": [
-            "menghentikan pertukaran gas pernapasan hingga burung kembali hinggap",
-            "menghirup udara luar melalui pori-pori kulit di bawah bulu sayap",
-            "mengalirkan karbon dioksida keluar langsung melalui kantong hawa perut",
-            "mengalirkan oksigen cadangan dari pundi-pundi udara menuju ke paru-paru",
-            "mengembangkan kantong udara di tenggorokan untuk menyerap oksigen"
+            "tulang belikat dan tulang rusuk",
+            "tulang pergelangan tangan dan tulang tempurung lutut",
+            "tulang dahi dan tulang dada",
+            "tulang lengan atas dan tulang betis",
+            "tulang belakang dan tulang baji"
           ],
           "answer": 3
         },
         {
-          "id": "syqv8nzlq",
+          "id": "sevbz5260",
           "type": "pg",
-          "question": "Indonesia terletak di antara Samudra Hindia dan Samudra Pasifik serta diapit oleh Benua Asia dan Benua Australia. Ditinjau dari aspek konektivitas dan ekonomi maritim, dampak positif utama dari letak geografis tersebut bagi Indonesia adalah...",
-          "explanation": "Posisi silang geografis di antara dua benua dan dua samudra menjadikan perairan Indonesia sebagai rute pelayaran strategis perdagangan maritim dunia.",
+          "question": "Seorang siswa menguji kandungan zat pada sepotong bahan makanan. Saat ditetesi cairan Lugol, bahan makanan tersebut berubah warna menjadi biru kehitaman. Namun, saat diuji dengan pereaksi Biuret, warnanya tidak berubah menjadi ungu. Berdasarkan hasil pengujian tersebut, fungsi utama dari zat makanan yang dominan dikandung oleh bahan tersebut bagi tubuh adalah ....",
+          "explanation": "Perubahan warna menjadi biru kehitaman saat ditetesi Lugol menandakan makanan mengandung karbohidrat (amilum), yang berfungsi sebagai sumber energi utama tubuh. Karena tidak bereaksi ungu dengan Biuret, bahan tersebut tidak mengandung protein.",
           "difficulty": "sulit",
           "options": [
-            "terbebas dari bencana gempa tektonik karena diapit oleh lempeng benua",
-            "menjadi jalur persilangan perdagangan dunia yang memicu aktivitas logistik dan pelabuhan internasional",
-            "memiliki tiga zona pembagian waktu yang memperpanjang siklus panen tanaman pangan",
-            "memperoleh penyinaran matahari sepanjang tahun tanpa terpengaruh pola angin muson",
-            "memiliki endapan minyak bumi yang tersebar merata di setiap perairan kepulauan"
+            "menyediakan sumber energi utama bagi tubuh untuk beraktivitas",
+            "membantu regenerasi sel-sel jaringan tubuh yang mengalami kerusakan",
+            "melarutkan cadangan vitamin A, D, E, dan K di dalam usus",
+            "mencegah terjadinya pembekuan darah abnormal di dalam pembuluh",
+            "mempercepat proses penyerapan kalsium pada pembentukan tulang"
           ],
-          "answer": 1
+          "answer": 0
         },
         {
-          "id": "s71kmkzlq",
+          "id": "sqdi2u260",
           "type": "pg",
-          "question": "Sapi tergolong hewan memamah biak (ruminansia) yang memiliki empat ruangan lambung. Makanan berupa rumput yang telah dikunyah secara singkat akan ditelan menuju rumen dan retikulum untuk difermentasi. Proses yang terjadi pada makanan tersebut setelah tahap retikulum adalah...",
-          "explanation": "Pada sistem ruminansia, makanan yang telah difermentasi di rumen dan dibentuk menjadi gumpalan di retikulum akan dimuntahkan kembali ke mulut untuk dikunyah lebih halus.",
+          "question": "Letak Indonesia di antara Benua Asia dan Benua Australia memicu terjadinya angin muson yang berganti arah setiap enam bulan sekali. Pada bulan Oktober hingga April, bertiup angin muson barat dari Benua Asia menuju Benua Australia melewati Samudra Hindia. Dampak positif fenomena ini bagi sektor pertanian di Indonesia adalah ....",
+          "explanation": "Angin muson barat membawa banyak uap air dan menyebabkan musim hujan di Indonesia. Hal ini dimanfaatkan oleh petani sawah tadah hujan untuk mendapatkan suplai air bagi tanaman padi.",
           "difficulty": "sulit",
           "options": [
-            "diserap langsung sari-sarinya di usus halus tanpa melalui lambung lain",
-            "diteruskan menuju abomasum untuk dicerna oleh enzim asam lambung",
-            "dimuntahkan kembali ke dalam rongga mulut untuk dikunyah kedua kalinya",
-            "diendapkan di omasum untuk memisahkan kandungan serat kasar dan air",
-            "dikeluarkan langsung ke usus besar untuk difermentasi tahap akhir"
+            "mempercepat waktu pengeringan hasil panen tembakau dan garam rakyat",
+            "meningkatkan risiko kegagalan panen tanaman padi sawah akibat kekeringan",
+            "mengurangi kelembapan tanah sehingga cocok untuk masa tanam palawija",
+            "menurunkan curah hujan sehingga tanaman perkebunan terbebas dari hama jamur",
+            "memasok air yang melimpah sehingga petani sawah tadah hujan dapat memulai masa tanam padi"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "s4x3ec260",
+          "type": "pg",
+          "question": "Dalam suatu pemeriksaan laboratorium, seorang anak diketahui memiliki kadar hemoglobin dan jumlah eritrosit yang jauh di bawah batas normal. Gejala yang dirasakan meliputi tubuh lesu, pucat, dan mudah pusing saat beraktivitas fisik. Berdasarkan analisis medis tersebut, anak tersebut menderita gangguan peredaran darah yang disebut ....",
+          "explanation": "Eritrosit mengandung hemoglobin yang berfungsi mengikat oksigen untuk diedarkan ke seluruh tubuh. Kekurangan eritrosit dan hemoglobin menyebabkan suplai oksigen menurun drastis sehingga memicu kondisi anemia.",
+          "difficulty": "sulit",
+          "options": [
+            "leukopenia karena tubuh kekurangan sel darah putih pelindung",
+            "hemofilia karena darah mengalami kesulitan dalam membeku",
+            "anemia karena kemampuan darah mengikat dan mengedarkan oksigen menurun",
+            "hipotensi karena terjadi pelebaran pembuluh darah di seluruh organ",
+            "leukimia karena produksi sel darah putih melebihi jumlah wajar"
           ],
           "answer": 2
         },
         {
-          "id": "setu9uzlq",
+          "id": "s0po8h260",
           "type": "pg",
-          "question": "Seorang tenaga medis menangani korban kecelakaan yang mengalami luka pada salah satu pembuluh darahnya. Darah tampak keluar memancar deras dengan warna merah terang. Karakteristik pembuluh darah yang terluka tersebut adalah...",
-          "explanation": "Pembuluh nadi (arteri) membawa darah kaya oksigen bertekanan tinggi dari jantung, sehingga jika robek darah akan memancar deras dan berwarna merah terang.",
+          "question": "Katak dewasa dapat bernapas menggunakan paru-paru dan permukaan kulitnya. Agar pertukaran gas pernapasan dapat berlangsung efektif melalui kulit, katak harus menjaga permukaan kulitnya tetap lembap dan berlendir. Hal tersebut bertujuan untuk ....",
+          "explanation": "Kulit katak dipenuhi pembuluh kapiler darah dan difusi oksigen hanya dapat terjadi jika gas tersebut larut terlebih dahulu dalam lapisan cairan di permukaan kulit yang lembap.",
           "difficulty": "sulit",
           "options": [
-            "pembuluh balik (vena) yang memiliki dinding tipis dan katup di sepanjang pembuluh",
-            "pembuluh nadi (arteri) yang memiliki dinding tebal, elastis, dan tekanan aliran kuat",
-            "pembuluh kapiler yang memiliki dinding selapis sel dan aliran darah sangat lambat",
-            "pembuluh limfa yang memiliki katup banyak dan mengalirkan cairan getah bening",
-            "pembuluh vena pulmonalis yang membawa darah miskin oksigen kembali ke jantung"
+            "menolak masuknya zat beracun dan bakteri ke dalam lapisan dermis kulit",
+            "memudahkan oksigen dari udara larut dan berdifusi ke dalam kapiler darah di bawah kulit",
+            "menstabilkan suhu tubuh katak agar tidak terpengaruh oleh cuaca panas",
+            "mengurangi gesekan saat berenang mengejar mangsa di dalam air keruh",
+            "mencegah cairan tubuh katak menguap keluar secara berlebihan saat di darat"
           ],
           "answer": 1
         },
         {
-          "id": "sqkgbdzlq",
+          "id": "sj69v4260",
           "type": "isian",
-          "question": "Kelainan tulang belakang akibat kebiasaan posisi duduk yang salah sehingga tulang belakang melengkung ke arah belakang secara berlebihan dan tampak membungkuk disebut...",
-          "explanation": "Kifosis adalah kelainan kelengkungan tulang belakang bagian atas yang condong ke belakang secara tidak normal sehingga tubuh tampak bungkuk.",
+          "question": "Kebiasaan posisi duduk yang salah seperti sering menulis dengan posisi tubuh condong miring ke kanan atau ke kiri secara terus-menerus dapat menyebabkan kelainan tulang belakang membengkok ke samping. Kelainan tulang ini disebut ....",
+          "explanation": "Skoliosis adalah kondisi medis di mana tulang belakang melengkung ke arah samping secara tidak normal akibat postur atau kebiasaan buruk.",
           "difficulty": "sulit",
           "answer": [
-            "kifosis",
-            "kyphosis"
+            "skoliosis",
+            "Skoliosis"
           ]
         },
         {
-          "id": "s5ndkdzlq",
+          "id": "sq8qow260",
           "type": "isian",
-          "question": "Belalang dan serangga lainnya menghirup udara dari luar tidak melalui hidung atau mulut, melainkan melalui lubang-lubang pernapasan kecil di sisi tubuhnya yang dinamakan...",
-          "explanation": "Spirakel atau stigma merupakan pori pernapasan eksternal pada tubuh serangga yang terhubung langsung ke pembuluh trakea.",
+          "question": "Ikan lele dan gurami mampu bertahan hidup di perairan yang berlumpur dan miskin kandungan oksigen terlarut karena memiliki lipatan selaput tipis pada insangnya sebagai alat pernapasan tambahan yang disebut ....",
+          "explanation": "Labirin adalah perluasan insang berupa lipatan berongga yang berfungsi menyimpan udara sehingga ikan dapat mengambil oksigen langsung dari atmosfer.",
           "difficulty": "sulit",
           "answer": [
-            "spirakel",
-            "stigma"
+            "labirin",
+            "Labirin"
           ]
         },
         {
-          "id": "suv5m0zlq",
+          "id": "s3rn9e260",
           "type": "isian",
-          "question": "Peta yang hanya menampilkan informasi atau fenomena geosfer tertentu secara spesifik, seperti peta kepadatan penduduk atau peta persebaran hasil tambang, disebut peta...",
-          "explanation": "Peta tematik (khusus) adalah peta yang memuat tema atau objek fenomena geografis tertentu pada suatu wilayah.",
+          "question": "Peta yang dibuat untuk menyajikan informasi atau fenomena tertentu di muka bumi, seperti peta jalur evakuasi bencana, peta kepadatan penduduk, atau peta geologi, digolongkan ke dalam jenis peta ....",
+          "explanation": "Peta tematik (peta khusus) adalah peta yang menggambarkan tema atau informasi khusus sesuai kebutuhan tertentu, berbeda dengan peta umum (topografi).",
           "difficulty": "sulit",
           "answer": [
             "tematik",
@@ -190,157 +190,435 @@
           ]
         },
         {
-          "id": "saet3szlq",
+          "id": "smrkqh260",
           "type": "isian",
-          "question": "Upacara adat pemakaman tradisional bernilai budaya tinggi dari suku Toraja di Sulawesi Selatan yang ditandai dengan persembahan kerbau dan penyimpanan jenazah di dinding tebing batu disebut...",
-          "explanation": "Rambu Solo adalah upacara adat pemakaman suku Toraja sebagai bentuk penghormatan terakhir untuk mengantarkan arwah leluhur ke alam baka.",
+          "question": "Suku Toraja di Sulawesi Selatan memiliki tradisi upacara adat pemakaman jenazah yang diarak menuju makam di tebing tebing batu tinggi. Upacara adat tersebut dinamakan ....",
+          "explanation": "Rambu Solo adalah upacara adat pemakaman suku Toraja sebagai bentuk penghormatan terakhir untuk mengantarkan arwah leluhur menuju alam baka.",
           "difficulty": "sulit",
           "answer": [
+            "Rambu Solo",
+            "Rambu Solo'",
             "rambu solo",
-            "rambu solo'",
-            "rambusolo"
+            "rambu solo'"
           ]
         },
         {
-          "id": "stbkopzlq",
+          "id": "s5wzqv260",
           "type": "isian",
-          "question": "Komponen sel darah manusia yang tidak berinti, berbentuk cakram bikonkaf, dan mengandung hemoglobin untuk mengikat gas oksigen adalah...",
-          "explanation": "Eritrosit atau sel darah merah berbentuk cakram bikonkaf tanpa inti sel serta mengandung hemoglobin pengikat oksigen.",
+          "question": "Pembuluh darah yang memiliki dinding tebal, elastis, bertekanan kuat, serta bertugas mengalirkan darah yang kaya akan gas oksigen keluar meninggalkan bilik kiri jantung menuju ke seluruh tubuh disebut pembuluh ....",
+          "explanation": "Pembuluh arteri (nadi) bertugas mengalirkan darah bertekanan tinggi keluar dari jantung menuju seluruh jaringan tubuh.",
           "difficulty": "sulit",
           "answer": [
-            "eritrosit",
-            "sel darah merah"
+            "arteri",
+            "Arteri",
+            "nadi",
+            "pembuluh nadi"
           ]
         },
         {
-          "id": "s6olu67ve",
+          "id": "spyvwpn9j",
           "type": "pg",
-          "question": "Saat seseorang mengangkat beban ke arah bahu dengan menekuk siku, terjadi kerja sama antara otot bisep dan otot trisep pada lengan atas. Mekanisme kerja otot yang benar agar gerakan menekuk siku tersebut dapat terlaksana adalah...",
-          "explanation": "Otot bisep dan trisep bekerja secara antagonis (berlawanan); ketika siku ditekuk untuk mengangkat beban, otot bisep memendek/berkontraksi sedangkan otot trisep mengendur/berelaksasi.",
+          "question": "Saat burung mengepakkan sayapnya saat terbang di udara, rongga dadanya tertekan sehingga paru-paru tidak dapat mengembang dan mengempis dengan leluasa. Burung mengatasi hambatan tersebut dengan memanfaatkan organ bantu pernapasan berupa...",
+          "explanation": "Pundi-pundi hawa (kantung udara) berfungsi menyimpan cadangan udara dan mengalirkannya ke paru-paru saat burung mengepakkan sayapnya ketika terbang.",
           "difficulty": "sulit",
           "options": [
-            "otot bisep berelaksasi dan otot trisep berkontraksi",
-            "otot bisep berkontraksi dan otot trisep berelaksasi",
-            "otot bisep dan otot trisep berkontraksi secara bersamaan",
-            "otot bisep dan otot trisep berelaksasi secara bersamaan",
-            "otot bisep memanjang sedangkan otot trisep memendek"
-          ],
-          "answer": 1
-        },
-        {
-          "id": "sswhfv7ve",
-          "type": "pg",
-          "question": "Seorang pasien mengeluhkan sesak napas menahun setelah puluhan tahun terpapar asap rokok. Pemeriksaan laboratorium menunjukkan adanya kerusakan pada dinding alveolus yang menyebabkan berkurangnya luas permukaan difusi gas oksigen dan karbon dioksida. Gangguan sistem pernapasan yang dialami pasien tersebut adalah...",
-          "explanation": "Emfisema adalah penyakit kronis pada paru-paru yang ditandai dengan rusaknya dinding kantung udara (alveolus), sehingga luas permukaan bidang pertukaran gas berkurang drastis.",
-          "difficulty": "sulit",
-          "options": [
-            "asma bronkial",
-            "laringitis",
-            "pneumonia",
-            "emfisema",
-            "tuberkulosis"
-          ],
-          "answer": 3
-        },
-        {
-          "id": "ss8ium7ve",
-          "type": "pg",
-          "question": "Indonesia terletak di antara 6° LU – 11° LS dan 95° BT – 141° BT. Keuntungan paling mendasar yang diperoleh Indonesia dalam bidang pertanian dan keanekaragaman hayati akibat posisi garis lintangnya adalah...",
-          "explanation": "Posisi lintang 6° LU – 11° LS menempatkan Indonesia di kawasan iklim tropis yang mendapatkan sinar matahari melimpah sepanjang tahun serta curah hujan tinggi, sangat mendukung pertumbuhan tanaman.",
-          "difficulty": "sulit",
-          "options": [
-            "memiliki tiga pembagian zona waktu yang memudahkan pola distribusi hasil tani",
-            "memperoleh penyinaran matahari sepanjang tahun dengan curah hujan tinggi sehingga masa tanam berlangsung optimal",
-            "terhindar dari bahaya gempa tektonik karena berada tepat di jalur khatulistiwa",
-            "memiliki empat musim pertanian bergantian setiap tiga bulan sekali",
-            "tanah selalu subur secara merata tanpa perlu penambahan unsur hara dan pupuk"
-          ],
-          "answer": 1
-        },
-        {
-          "id": "s07qdg7ve",
-          "type": "pg",
-          "question": "Dalam suatu uji laboratorium, sampel makanan yang dihaluskan ditetesi larutan biuret dan menghasilkan perubahan warna menjadi ungu pekat. Berdasarkan data tersebut, zat gizi utama dalam makanan dan enzim di lambung yang bertugas menguraikannya secara kimiawi berturut-turut adalah...",
-          "explanation": "Reaksi positif larutan biuret menghasilkan warna ungu yang menandakan adanya protein, dan di dalam lambung protein dicerna secara kimiawi menjadi pepton oleh enzim pepsin.",
-          "difficulty": "sulit",
-          "options": [
-            "karbohidrat dan enzim ptialin",
-            "lemak dan enzim lipase lambung",
-            "protein dan enzim pepsin",
-            "glukosa dan enzim amilase",
-            "asam amino dan enzim renin"
+            "kantung empedu yang membantu menyaring udara bersih secara bertahap",
+            "selaput trakea yang mengikat oksigen langsung dari peredaran darah",
+            "pundi-pundi hawa yang mengalirkan cadangan udara menuju ke paru-paru",
+            "lipatan labirin yang mengalirkan oksigen secara mandiri ke jantung",
+            "alveolus bercabang banyak yang menyerap oksigen tanpa hembusan udara"
           ],
           "answer": 2
         },
         {
-          "id": "sfm08z7ve",
+          "id": "sgyvewn9j",
           "type": "pg",
-          "question": "Peredaran darah pada ikan memiliki jalur sirkulasi khusus di mana darah dari seluruh tubuh yang miskin oksigen dipompa keluar dari bilik jantung langsung menuju insang untuk pertukaran gas, kemudian langsung dialirkan ke seluruh tubuh tanpa kembali ke jantung terlebih dahulu. Sistem peredaran darah semacam ini diklasifikasikan sebagai...",
-          "explanation": "Ikan memiliki peredaran darah tertutup tunggal karena darah selalu mengalir di dalam pembuluh dan hanya melewati jantung satu kali dalam satu putaran peredaran darah lengkap.",
+          "question": "Berdasarkan letak bujurnya, Indonesia terbagi menjadi tiga zona waktu. Kota Sabang berada di zona Waktu Indonesia Barat (WIB), sedangkan Kota Merauke berada di zona Waktu Indonesia Timur (WIT). Jika sebuah telekonferensi disiarkan secara langsung dari Merauke pada pukul 10.00 WIT, siswa di Sabang dapat mengikuti siaran langsung tersebut secara bersamaan pada pukul...",
+          "explanation": "Selisih waktu antara WIT (GMT+9) dan WIB (GMT+7) adalah 2 jam lebih lambat di wilayah barat, sehingga pukul 10.00 WIT sama dengan pukul 08.00 WIB.",
           "difficulty": "sulit",
           "options": [
-            "peredaran darah terbuka tunggal",
-            "peredaran darah tertutup ganda",
-            "peredaran darah terbuka ganda",
-            "peredaran darah campuran",
-            "peredaran darah tertutup tunggal"
+            "08.00 WIB",
+            "09.00 WIB",
+            "10.00 WIB",
+            "11.00 WIB",
+            "12.00 WIB"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "svrgocn9j",
+          "type": "pg",
+          "question": "Pada sistem pencernaan hewan ruminansia seperti sapi, makanan yang sudah ditelan akan masuk ke rumen dan retikulum, lalu dimuntahkan kembali ke mulut untuk dikunyah ulang saat beristirahat. Setelah ditelan kedua kalinya, makanan masuk ke bagian lambung yang berfungsi menyerap kelebihan air sebelum diteruskan ke lambung sebenarnya (abomasum). Bagian lambung tersebut adalah...",
+          "explanation": "Omasum berfungsi membantu penghalusan makanan secara mekanik dan menyerap kelebihan air sebelum bolus masuk ke abomasum.",
+          "difficulty": "sulit",
+          "options": [
+            "rumen",
+            "retikulum",
+            "duodenum",
+            "omasum",
+            "ileum"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "ssn0g6n9j",
+          "type": "pg",
+          "question": "Masyarakat adat suku Baduy Dalam di Banten melarang penggunaan kendaraan bermotor, listrik, serta zat kimia buatan di dalam wilayahnya demi menjaga kelestarian alam dan aturan leluhur. Ditinjau dari aspek sosial-ekologis, nilai utama dari kearifan lokal tersebut adalah...",
+          "explanation": "Kearifan lokal suku Baduy bertujuan menjaga keselarasan hidup dengan alam sehingga kelestarian lingkungan dan ekosistem tetap terjaga dari pencemaran.",
+          "difficulty": "sulit",
+          "options": [
+            "menolak perkembangan zaman karena ketidaksiapan ekonomi warga",
+            "menjaga keseimbangan ekosistem dan mencegah degradasi lingkungan",
+            "memutus hubungan sosial dengan masyarakat luar secara sepihak",
+            "mempertahankan kepemilikan wilayah adat dari campur tangan hukum negara",
+            "mencegah hasil bumi dikonsumsi oleh masyarakat dari suku lain"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sg5r9vn9j",
+          "type": "pg",
+          "question": "Seorang tenaga medis menganalisis sampel pembuluh darah yang mengalirkan darah segar langsung dari organ paru-paru menuju ke serambi kiri jantung. Ciri kandungan gas dan nama pembuluh darah yang tepat adalah...",
+          "explanation": "Vena pulmonalis adalah satu-satunya pembuluh vena yang membawa darah kaya oksigen dari paru-paru menuju ke serambi kiri jantung.",
+          "difficulty": "sulit",
+          "options": [
+            "banyak mengandung karbon dioksida dan dialirkan melalui arteri pulmonalis",
+            "banyak mengandung karbon dioksida dan dialirkan melalui vena kava",
+            "banyak mengandung karbon monoksida dan dialirkan melalui aorta",
+            "banyak mengandung zat sisa metabolisme dan dialirkan melalui pembuluh kapiler",
+            "banyak mengandung oksigen dan dialirkan melalui vena pulmonalis"
           ],
           "answer": 4
         },
         {
-          "id": "s739kr7ve",
+          "id": "s6uu5cn9j",
           "type": "isian",
-          "question": "Tulang belikat, tulang dada, dan tulang-tulang penyusun tempurung kepala memiliki bentuk lempengan pipih yang berfungsi melindungi organ vital. Berdasarkan bentuknya, kelompok tulang tersebut dinamakan tulang...",
-          "explanation": "Berdasarkan bentuk fisiknya, tulang manusia dibagi menjadi tulang pipa, tulang pipih, tulang pendek, dan tulang tidak beraturan; tulang tengkorak dan belikat tergolong tulang pipih.",
+          "question": "Penyakit penurunan massa dan kepadatan tulang yang menyebabkan struktur tulang keropos dan mudah patah akibat kekurangan kalsium serta pengaruh usia lanjut disebut...",
+          "explanation": "Osteoporosis adalah kondisi rapuh atau keroposnya tulang akibat penurunan kepadatan mineral tulang secara bertahap.",
           "difficulty": "sulit",
           "answer": [
-            "pipih",
-            "tulang pipih"
+            "osteoporosis",
+            "Osteoporosis"
           ]
         },
         {
-          "id": "snomj17ve",
+          "id": "satwq8n9j",
           "type": "isian",
-          "question": "Suku bangsa asli di Indonesia yang mendiami provinsi Sumatera Barat dan terkenal menganut sistem kekerabatan matrilineal (menarik garis keturunan dari pihak ibu) adalah suku...",
-          "explanation": "Suku Minangkabau di Sumatera Barat menerapkan sistem kekerabatan matrilineal, di mana harta pusaka dan garis keturunan diwariskan melalui garis ibu.",
+          "question": "Gangguan saluran pernapasan kronis yang ditandai dengan penyempitan dan pembengkakan saluran bronkus, sering kambuh akibat alergi udara dingin atau debu, serta menghasilkan bunyi napas mengi adalah...",
+          "explanation": "Asma merupakan penyakit penyempitan saluran napas akibat reaksi hipersensitivitas/alergi terhadap pemicu tertentu.",
           "difficulty": "sulit",
           "answer": [
-            "Minangkabau",
-            "Minang",
-            "suku Minangkabau"
+            "asma",
+            "Asma"
           ]
         },
         {
-          "id": "sm6qwv7ve",
+          "id": "s2oln1n9j",
           "type": "isian",
-          "question": "Gangguan pencernaan akibat usus besar menyerap air secara berlebihan sehingga feses menjadi keras, kering, dan penderita mengalami kesulitan saat buang air besar dinamakan...",
-          "explanation": "Konstipasi atau sembelit terjadi saat gerakan usus melambat dan usus besar menyerap terlalu banyak air dari sisa makanan, menyebabkan feses menjadi keras dan padat.",
+          "question": "Unsur peta yang menyatakan angka perbandingan antara jarak pada peta dengan jarak sebenarnya di permukaan bumi disebut...",
+          "explanation": "Skala peta adalah rasio atau perbandingan matematis antara ukuran pada lembar peta dengan kondisi nyata di lapangan.",
           "difficulty": "sulit",
           "answer": [
-            "konstipasi",
-            "sembelit"
+            "skala",
+            "skala peta",
+            "Skala",
+            "Skala peta"
           ]
         },
         {
-          "id": "s8bsbc7ve",
+          "id": "sa5dzkn9j",
           "type": "isian",
-          "question": "Kelainan genetika pada sistem peredaran darah yang menyebabkan darah penderita sulit membeku saat terluka akibat kekurangan faktor pembeku darah dinamakan...",
-          "explanation": "Hemofilia adalah penyakit keturunan di mana tubuh mengalami kekurangan protein tertentu yang berperan dalam proses pembekuan darah normal.",
+          "question": "Pada uji laboratorium makanan, bahan makanan yang ditetesi larutan Biuret menunjukkan perubahan warna menjadi ungu. Hal ini membuktikan bahwa bahan makanan tersebut mengandung zat...",
+          "explanation": "Reagen Biuret bereaksi dengan ikatan peptida membentuk warna ungu sebagai indikator keberadaan protein.",
           "difficulty": "sulit",
           "answer": [
-            "hemofilia",
-            "hemofili"
+            "protein",
+            "zat protein",
+            "Protein"
           ]
         },
         {
-          "id": "sfq8g97ve",
+          "id": "sfgog1n9j",
           "type": "isian",
-          "question": "Garis khayal horizontal pada peta atau globe yang sejajar dengan garis khatulistiwa dan digunakan sebagai dasar pembagian zona iklim matahari di bumi dinamakan garis...",
-          "explanation": "Garis lintang adalah garis khayal mendatar yang membagi bumi menjadi belahan utara dan selatan serta menentukan perbedaan intensitas sinar matahari atau zona iklim.",
+          "question": "Ruang jantung pada manusia yang memiliki dinding otot paling tebal dan bertekanan paling kuat karena berfungsi memompa darah bersih ke seluruh tubuh adalah...",
+          "explanation": "Bilik kiri (ventrikel kiri) memiliki otot paling tebal karena harus memompa darah kaya oksigen melawan resistensi sirkulasi sistemik ke seluruh penjuru tubuh.",
           "difficulty": "sulit",
           "answer": [
-            "lintang",
-            "garis lintang"
+            "bilik kiri",
+            "ventrikel kiri",
+            "Bilik kiri",
+            "Ventrikel kiri"
+          ]
+        },
+        {
+          "id": "sqntyu47s",
+          "type": "pg",
+          "question": "Ruas-ruas tulang belakang manusia memiliki bentuk yang rumit dan tidak beraturan, berbeda dari tulang pipa maupun tulang pipih. Berdasarkan bentuk dan strukturnya, tulang tersebut memiliki fungsi utama untuk...",
+          "explanation": "Ruas tulang belakang termasuk jenis tulang tidak beraturan yang bertugas menopang postur tubuh tegak dan membentuk saluran pelindung bagi saraf tulang belakang.",
+          "difficulty": "sulit",
+          "options": [
+            "memperluas area perlekatan otot rangka untuk ayunan langkah kaki",
+            "menopang berat tubuh sekaligus melindungi sumsum tulang belakang",
+            "menghasilkan sel-sel darah merah dalam jumlah terbanyak melalui saluran havers",
+            "memberikan fleksibilitas penuh agar tubuh dapat berputar ke segala arah secara bebas",
+            "meredam benturan langsung dari luar terhadap organ vital paru-paru dan jantung"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s2t97w47s",
+          "type": "pg",
+          "question": "Seorang pekerja pabrik semen mengalami batuk kronis dan sesak napas menahun. Pemeriksaan rontgen menunjukkan adanya kerusakan parah dan hilangnya elastisitas pada kantong-kantong alveolus, sehingga pertukaran oksigen dan karbon dioksida sangat terhambat. Gangguan pernapasan ini dikenal sebagai...",
+          "explanation": "Emfisema adalah penyakit saluran pernapasan kronis yang ditandai dengan rusaknya dinding alveolus sehingga luas bidang pertukaran gas berkurang drastis.",
+          "difficulty": "sulit",
+          "options": [
+            "bronkitis",
+            "faringitis",
+            "emfisema",
+            "laringitis",
+            "pleuritis"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s8bic947s",
+          "type": "pg",
+          "question": "Secara astronomis, Indonesia terletak di antara 6°LU–11°LS dan 95°BT–141°BT. Keuntungan fisik dan ekologis bagi wilayah Indonesia akibat dilalui oleh garis lintang 0° (khatulistiwa) adalah...",
+          "explanation": "Garis lintang khatulistiwa membuat efek Coriolis mendekati nol sehingga siklon tropis tidak melintasi daratan Indonesia, sekaligus menciptakan iklim tropis basah dengan hutan hujan yang sangat kaya.",
+          "difficulty": "sulit",
+          "options": [
+            "terbebas dari embusan angin siklon tropis yang merusak serta memiliki hutan hujan tropis yang lebat",
+            "memiliki potensi jalur pelayaran internasional paling ramai yang menghubungkan dua samudra",
+            "memiliki pembagian waktu menjadi tiga zona berbeda yang mempermudah perdagangan",
+            "mengalami pergantian empat musim secara teratur sehingga cocok untuk tanaman subtropis",
+            "terhindar dari potensi gempa bumi tektonik karena berada jauh dari cincin api Pasifik"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sq5oa847s",
+          "type": "pg",
+          "question": "Di dalam lambung, sel-sel dinding lambung memproduksi asam klorida (HCl). Jika lambung mengalami kelainan sehingga sekresi HCl menurun drastis, dampak langsung yang terjadi terhadap proses pencernaan kimiawi adalah...",
+          "explanation": "Asam klorida (HCl) berfungsi menciptakan suasana asam untuk mengubah pepsinogen menjadi pepsin aktif; tanpa HCl yang cukup, pemecahan protein menjadi pepton terganggu.",
+          "difficulty": "sulit",
+          "options": [
+            "pencernaan lemak terhenti karena garam empedu kehilangan fungsinya",
+            "penyerapan sari makanan di usus halus terhenti secara menyeluruh",
+            "amilase pankreas tidak aktif sehingga karbohidrat tidak dapat diurai",
+            "pepsin tidak aktif sehingga protein sulit diubah menjadi molekul pepton",
+            "bakteri menguntungkan di usus besar mati sehingga sisa makanan membusuk cepat"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sl329y47s",
+          "type": "pg",
+          "question": "Saat tubuh mengalami luka terbuka dan terkena infeksi bakteri, sel darah tertentu akan merespons dengan cara keluar menembus dinding pembuluh kapiler (diapedesis) untuk menelan dan menghancurkan patogen melalui fagositosis. Sel darah yang dimaksud adalah...",
+          "explanation": "Leukosit (sel darah putih) memiliki sifat diapedesis dan fagositosis untuk melawan serta memusnahkan kuman penyakit yang masuk ke dalam tubuh.",
+          "difficulty": "sulit",
+          "options": [
+            "eritrosit",
+            "trombosit",
+            "plasma darah",
+            "fibrinogen",
+            "leukosit"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "sm4xo447s",
+          "type": "isian",
+          "question": "Kelainan bentuk tulang belakang yang melengkung secara berlebihan ke arah depan pada daerah pinggang sehingga posisi perut terdorong ke depan dan bokong menonjol ke belakang disebut...",
+          "explanation": "Lordosis merupakan kelainan tulang belakang yang melengkung ke depan secara berlebihan pada bagian lumbal (pinggang).",
+          "difficulty": "sulit",
+          "answer": [
+            "lordosis",
+            "Lordosis"
+          ]
+        },
+        {
+          "id": "s7zzhg47s",
+          "type": "isian",
+          "question": "Pori-pori atau celah kecil yang berderet di sepanjang sisi kiri dan kanan tubuh serangga sebagai pintu masuk dan keluarnya udara pernapasan disebut...",
+          "explanation": "Spirakel (stigma) adalah lubang luar tempat sirkulasi udara pada sistem trakea serangga.",
+          "difficulty": "sulit",
+          "answer": [
+            "spirakel",
+            "stigma",
+            "Spirakel",
+            "Stigma"
+          ]
+        },
+        {
+          "id": "sqxd6n47s",
+          "type": "isian",
+          "question": "Saat melakukan uji makanan sederhana, bahan makanan yang dioleskan pada kertas buram meninggalkan noda transparan dan tidak mengering kembali. Percobaan tersebut membuktikan keberadaan kandungan zat...",
+          "explanation": "Bahan makanan yang mengandung lemak atau minyak akan meninggalkan bekas transparan permanen pada kertas buram.",
+          "difficulty": "sulit",
+          "answer": [
+            "lemak",
+            "Lemak",
+            "minyak",
+            "lipid"
+          ]
+        },
+        {
+          "id": "s0oost47s",
+          "type": "isian",
+          "question": "Tradisi lompat batu setinggi lebih dari dua meter (Fahombo) sebagai simbol kedewasaan dan keberanian pemuda merupakan kebudayaan khas dari masyarakat Suku...",
+          "explanation": "Tradisi Fahombo atau lompat batu merupakan budaya adat khas suku Nias di Sumatra Utara.",
+          "difficulty": "sulit",
+          "answer": [
+            "Nias",
+            "nias",
+            "Suku Nias"
+          ]
+        },
+        {
+          "id": "srrhgg47s",
+          "type": "isian",
+          "question": "Katup jantung yang membatasi serambi kiri dan bilik kiri serta berfungsi mencegah aliran balik darah beroksigen tinggi ke serambi disebut katup...",
+          "explanation": "Katup bikuspidalis (katup mitral) memiliki dua daun katup dan menjaga agar darah dari bilik kiri tidak kembali ke serambi kiri saat bilik berkontraksi.",
+          "difficulty": "sulit",
+          "answer": [
+            "bikuspidalis",
+            "mitral",
+            "katup bikuspidalis",
+            "katup mitral",
+            "bikuspid"
+          ]
+        },
+        {
+          "id": "s5uh67wu5",
+          "type": "pg",
+          "question": "Seorang pesepak bola terkena benturan keras di bagian dadanya saat berebut bola, namun organ vital jantung dan paru-parunya terlindungi dengan baik karena diselubungi oleh tulang berbentuk lempengan pipih yang kokoh. Kelompok tulang manusia berikut yang seluruhnya memiliki bentuk tulang pipih adalah ....",
+          "explanation": "Tulang dada (sternum), tulang rusuk (kostae), dan tulang belikat (skapula) berbentuk pipih atau lempengan yang berfungsi melindungi organ dalam tubuh serta tempat pelekatan otot.",
+          "difficulty": "sulit",
+          "options": [
+            "tulang dada, tulang rusuk, dan tulang belikat",
+            "tulang paha, tulang lengan atas, dan tulang rusuk",
+            "tulang hasta, tulang pengumpil, dan tulang dada",
+            "tulang kering, tulang tempurung lutut, dan tulang belikat",
+            "tulang pergelangan tangan, tulang betis, dan tulang rusuk"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sjcgq3wu5",
+          "type": "pg",
+          "question": "Pemerintah membangun Waduk Jatiluhur di Jawa Barat dengan membendung aliran Sungai Citarum. Pembangunan kenampakan buatan berskala besar ini memiliki fungsi strategis terpadu dalam menunjang ketahanan pangan dan kedaulatan energi nasional, yaitu dimanfaatkan sebagai ....",
+          "explanation": "Waduk buatan berfungsi ganda secara terpadu mengairi area persawahan pertanian (irigasi) dan memutar turbin pembangkit listrik tenaga air (PLTA).",
+          "difficulty": "sedang",
+          "options": [
+            "pusat penambangan pasir sungai dan objek wisata bahari modern",
+            "irigasi teknis lahan persawahan dan pembangkit listrik tenaga air",
+            "fasilitas pengolahan limbah industri cair dan jalur kapal barang internasional",
+            "pelabuhan peti kemas antarpulau dan area budidaya ikan laut bebas",
+            "tempat penampungan endapan lumpur hulu dan pembatas batas wilayah provinsi"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sshzllwu5",
+          "type": "pg",
+          "question": "Saat seseorang melakukan teknik pernapasan perut secara mendalam pada fase menarik napas (inspirasi), peristiwa mekanis yang terjadi di dalam rongga tubuhnya adalah ....",
+          "explanation": "Pada inspirasi pernapasan perut, diafragma berkontraksi menjadi datar sehingga rongga dada membesar, tekanan udara di paru-paru menurun, dan udara luar mengalir masuk.",
+          "difficulty": "sulit",
+          "options": [
+            "otot diafragma berelaksasi melengkung ke atas, rongga dada menyempit, dan udara keluar",
+            "otot antartulang rusuk mengendur ke bawah, volume rongga dada mengecil, dan tekanan udara naik",
+            "otot diafragma berkontraksi mendatar, volume rongga dada membesar, dan udara luar masuk",
+            "otot dinding perut menekan diafragma ke atas, rongga dada tidak berubah, dan udara masuk",
+            "otot antartulang rusuk berkontraksi ke dalam, rongga dada membesar, dan udara tertahan"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "shyr6awu5",
+          "type": "pg",
+          "question": "Saluran pencernaan hewan ruminansia seperti sapi terdiri atas empat ruang lambung. Ruang lambung yang disebut sebagai 'perut sejati' karena memiliki dinding berkelenjar yang menyekresikan asam lambung dan enzim pencernaan untuk mencerna makanan secara kimiawi seperti halnya lambung manusia adalah ....",
+          "explanation": "Abomasum merupakan lambung sejati pada hewan ruminansia tempat berlangsungnya pencernaan kimiawi oleh enzim pencernaan dan asam klorida (HCl).",
+          "difficulty": "sulit",
+          "options": [
+            "rumen",
+            "retikulum",
+            "omasum",
+            "abomasum",
+            "kolon"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "sau71qwu5",
+          "type": "pg",
+          "question": "Masyarakat suku Dani di Lembah Baliem, Papua, membangun rumah adat tradisional yang disebut Honai. Rumah tersebut didesain berbentuk silinder dengan atap kerucut dari jerami/ilalang tebal serta sengaja dibuat tanpa jendela. Bentuk arsitektur rumah adat tersebut merupakan wujud adaptasi budaya yang bertujuan untuk ....",
+          "explanation": "Dinding bundar tanpa jendela dan atap jerami tebal pada rumah Honai dirancang untuk menahan hawa dingin ekstrem di dataran tinggi pegunungan Papua agar bagian dalam rumah tetap hangat.",
+          "difficulty": "sedang",
+          "options": [
+            "mempermudah jalur penyelamatan saat terjadi bencana gelombang pasang laut",
+            "menolak terik radiasi sinar matahari di wilayah pesisir pantai tropis",
+            "memerangkap panas agar suhu di dalam rumah tetap hangat dari dinginnya pegunungan",
+            "memperlancar sirkulasi terpaan angin kencang di daerah lembah berawa",
+            "memudahkan pengawasan terhadap kawanan hewan buruan di padang rumput sabana"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s6ix4gwu5",
+          "type": "isian",
+          "question": "Kelainan pertumbuhan tulang pada anak-anak yang ditandai dengan tulang melunak, rapuh, serta bentuk kaki melengkung menyerupai huruf O atau X akibat kekurangan asupan vitamin D dan kalsium disebut ....",
+          "explanation": "Rakitis adalah penyakit kelainan pertumbuhan tulang pada masa kanak-kanak akibat kekurangan vitamin D, kalsium, atau fosfor.",
+          "difficulty": "sedang",
+          "answer": [
+            "rakitis",
+            "rakhitis",
+            "rickets"
+          ]
+        },
+        {
+          "id": "src63swu5",
+          "type": "isian",
+          "question": "Paru-paru manusia terbungkus dan terlindung dari gesekan dengan dinding dada saat bernapas oleh selaput berlapis ganda yang disebut ....",
+          "explanation": "Pleura merupakan kantung selaput tipis rangkap dua yang membungkus paru-paru dan menghasilkan cairan pelumas untuk mencegah gesekan saat bernapas.",
+          "difficulty": "sulit",
+          "answer": [
+            "pleura",
+            "selaput pleura"
+          ]
+        },
+        {
+          "id": "st0lyzwu5",
+          "type": "isian",
+          "question": "Jenis peta yang menggambarkan relief tinggi rendahnya permukaan bumi dengan menggunakan garis-garis kontur yang menghubungkan tempat-tempat berketinggian sama dinamakan peta ....",
+          "explanation": "Peta topografi menggambarkan bentuk relief permukaan bumi secara rinci melalui bentangan garis-garis kontur ketinggian.",
+          "difficulty": "sedang",
+          "answer": [
+            "topografi",
+            "peta topografi"
+          ]
+        },
+        {
+          "id": "s1wkzgwu5",
+          "type": "isian",
+          "question": "Fragmen atau kepingan sel darah berukuran kecil tanpa inti sel yang mudah pecah ketika menyentuh permukaan kasar dan berfungsi memicu proses pembekuan darah saat tubuh terluka disebut ....",
+          "explanation": "Trombosit (keping darah) bertugas mengaktifkan mekanisme pembekuan darah untuk menghentikan pendarahan saat terjadi luka.",
+          "difficulty": "sedang",
+          "answer": [
+            "trombosit",
+            "keping darah"
+          ]
+        },
+        {
+          "id": "s75yuswu5",
+          "type": "isian",
+          "question": "Gangguan sistem pencernaan berupa peradangan atau infeksi pada saluran umbai cacing yang menimbulkan rasa sakit menusuk di perut bagian kanan bawah disebut ....",
+          "explanation": "Apendisitis adalah peradangan yang terjadi pada apendiks (umbai cacing) yang kerap menimbulkan nyeri hebat di perut kanan bawah.",
+          "difficulty": "sedang",
+          "answer": [
+            "apendisitis",
+            "usus buntu",
+            "radang usus buntu",
+            "appendicitis"
           ]
         }
       ],
