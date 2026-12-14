@@ -1,6 +1,352 @@
 {
-  "updatedAt": "2026-12-13T12:47:00.182Z",
+  "updatedAt": "2026-12-14T04:44:11.089Z",
   "quizzes": [
+    {
+      "id": "kp48denj3",
+      "title": "IPAS ASAS",
+      "subject": "IPAS",
+      "level": "SD Kelas 4–6",
+      "description": "",
+      "emoji": "📘",
+      "theme": "lavender",
+      "active": true,
+      "expiresAt": "",
+      "createdAt": "2026-12-14T04:21:29.631Z",
+      "updatedAt": "2026-12-14T04:25:04.106Z",
+      "publishedAt": "2026-12-14T04:44:08.613Z",
+      "spec": {
+        "prompt": "IPAS\n💠 Bab 1 \n- alat gerak pada hewan dan manusia beserta fungsinya\n- penyakit organ gerak\n- bentuk tulang manusia\n💠Bab 2\n- alat pernapasan pada hewan dan manusia\n- penyakit pernapasan\n- cara menjaga organ pernapasan\n💠 Bab 3\n- letak geografis dan astronomis Indonesia dan manfaatnya diberbagai bidang\n- kenampakan alam dan buatan\n- peta dan jenisnya\n\n💠 Bab 4\n* sistem pencernaan hewan dan manusia\n* gangguan pencernaan\n* kandungan zat makanan\n💠 Bab 5\n* suku di Indonesia\n* ciri budaya suku di Indonesia\n* keragaman budaya suku bangsa\n💠 Bab 6\n* organ peredaran darah hewan dan manusia beserta fungsinya\n* gangguan organ peredaran darah\n* macam-macam sel darah dan fungsinya\n* macam-macam pembuluh darah dan fungsinya",
+        "count": 40,
+        "types": [
+          "pg",
+          "isian"
+        ],
+        "optionCount": 5,
+        "difficulty": "sulit",
+        "language": "id",
+        "explanation": true,
+        "extra": "",
+        "cardCount": 15
+      },
+      "scoring": {
+        "pointsCorrect": 10,
+        "pointsWrong": 0,
+        "timerMode": "none",
+        "timerPerQuestion": 30,
+        "timerTotal": 10,
+        "speedBonus": false,
+        "speedBonusMax": 5,
+        "streakBonus": false,
+        "streakBonusPoints": 2,
+        "passingScore": 70,
+        "feedback": "instant",
+        "shuffleQuestions": true,
+        "shuffleOptions": true,
+        "showExplanation": true
+      },
+      "reward": {
+        "enabled": true,
+        "confetti": true,
+        "tiers": [
+          {
+            "min": 90,
+            "emoji": "🏆",
+            "title": "Luar biasa!",
+            "message": "Kamu benar-benar menguasai materi ini.",
+            "code": ""
+          },
+          {
+            "min": 75,
+            "emoji": "🌟",
+            "title": "Hebat!",
+            "message": "Sedikit lagi menuju sempurna.",
+            "code": ""
+          },
+          {
+            "min": 50,
+            "emoji": "🌱",
+            "title": "Terus tumbuh",
+            "message": "Pelajari lagi soal yang masih salah, ya.",
+            "code": ""
+          },
+          {
+            "min": 0,
+            "emoji": "💪",
+            "title": "Ayo coba lagi",
+            "message": "Setiap latihan bikin kamu makin kuat.",
+            "code": ""
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "s17592zlq",
+          "type": "pg",
+          "question": "Seorang peneliti anatomi mengamati struktur kerangka manusia. Ia menemukan jenis tulang yang berbentuk silindris memanjang dengan rongga di bagian tengahnya yang berisi sumsum tulang untuk menopang berat badan saat berdiri dan berjalan. Berdasarkan ciri-cirinya, jenis dan contoh tulang yang diamati tersebut adalah...",
+          "explanation": "Tulang pipa memiliki bentuk silindris memanjang dengan rongga di tengahnya dan berfungsi menopang beban tubuh, seperti tulang paha dan tulang lengan.",
+          "difficulty": "sulit",
+          "options": [
+            "tulang pipa, contohnya tulang paha dan tulang lengan atas",
+            "tulang pipih, contohnya tulang belikat dan tulang rusuk",
+            "tulang pendek, contohnya ruas tulang pergelangan tangan",
+            "tulang tidak beraturan, contohnya tulang rahang bawah",
+            "tulang sesamoid, contohnya tulang tempurung lutut"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "synutkzlq",
+          "type": "pg",
+          "question": "Saat burung terbang tinggi dan mengepakkan sayapnya secara aktif, rongga dadanya tertekan oleh otot sayap sehingga udara luar sulit masuk secara langsung ke paru-paru. Mekanisme pernapasan yang dilakukan burung untuk mengatasi kondisi tersebut adalah...",
+          "explanation": "Saat mengepakkan sayap, burung tidak dapat menghirup udara luar secara leluasa ke paru-paru, melainkan memanfaatkan udara kaya oksigen dari pundi-pundi udara.",
+          "difficulty": "sulit",
+          "options": [
+            "menghentikan pertukaran gas pernapasan hingga burung kembali hinggap",
+            "menghirup udara luar melalui pori-pori kulit di bawah bulu sayap",
+            "mengalirkan karbon dioksida keluar langsung melalui kantong hawa perut",
+            "mengalirkan oksigen cadangan dari pundi-pundi udara menuju ke paru-paru",
+            "mengembangkan kantong udara di tenggorokan untuk menyerap oksigen"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "syqv8nzlq",
+          "type": "pg",
+          "question": "Indonesia terletak di antara Samudra Hindia dan Samudra Pasifik serta diapit oleh Benua Asia dan Benua Australia. Ditinjau dari aspek konektivitas dan ekonomi maritim, dampak positif utama dari letak geografis tersebut bagi Indonesia adalah...",
+          "explanation": "Posisi silang geografis di antara dua benua dan dua samudra menjadikan perairan Indonesia sebagai rute pelayaran strategis perdagangan maritim dunia.",
+          "difficulty": "sulit",
+          "options": [
+            "terbebas dari bencana gempa tektonik karena diapit oleh lempeng benua",
+            "menjadi jalur persilangan perdagangan dunia yang memicu aktivitas logistik dan pelabuhan internasional",
+            "memiliki tiga zona pembagian waktu yang memperpanjang siklus panen tanaman pangan",
+            "memperoleh penyinaran matahari sepanjang tahun tanpa terpengaruh pola angin muson",
+            "memiliki endapan minyak bumi yang tersebar merata di setiap perairan kepulauan"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s71kmkzlq",
+          "type": "pg",
+          "question": "Sapi tergolong hewan memamah biak (ruminansia) yang memiliki empat ruangan lambung. Makanan berupa rumput yang telah dikunyah secara singkat akan ditelan menuju rumen dan retikulum untuk difermentasi. Proses yang terjadi pada makanan tersebut setelah tahap retikulum adalah...",
+          "explanation": "Pada sistem ruminansia, makanan yang telah difermentasi di rumen dan dibentuk menjadi gumpalan di retikulum akan dimuntahkan kembali ke mulut untuk dikunyah lebih halus.",
+          "difficulty": "sulit",
+          "options": [
+            "diserap langsung sari-sarinya di usus halus tanpa melalui lambung lain",
+            "diteruskan menuju abomasum untuk dicerna oleh enzim asam lambung",
+            "dimuntahkan kembali ke dalam rongga mulut untuk dikunyah kedua kalinya",
+            "diendapkan di omasum untuk memisahkan kandungan serat kasar dan air",
+            "dikeluarkan langsung ke usus besar untuk difermentasi tahap akhir"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "setu9uzlq",
+          "type": "pg",
+          "question": "Seorang tenaga medis menangani korban kecelakaan yang mengalami luka pada salah satu pembuluh darahnya. Darah tampak keluar memancar deras dengan warna merah terang. Karakteristik pembuluh darah yang terluka tersebut adalah...",
+          "explanation": "Pembuluh nadi (arteri) membawa darah kaya oksigen bertekanan tinggi dari jantung, sehingga jika robek darah akan memancar deras dan berwarna merah terang.",
+          "difficulty": "sulit",
+          "options": [
+            "pembuluh balik (vena) yang memiliki dinding tipis dan katup di sepanjang pembuluh",
+            "pembuluh nadi (arteri) yang memiliki dinding tebal, elastis, dan tekanan aliran kuat",
+            "pembuluh kapiler yang memiliki dinding selapis sel dan aliran darah sangat lambat",
+            "pembuluh limfa yang memiliki katup banyak dan mengalirkan cairan getah bening",
+            "pembuluh vena pulmonalis yang membawa darah miskin oksigen kembali ke jantung"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sqkgbdzlq",
+          "type": "isian",
+          "question": "Kelainan tulang belakang akibat kebiasaan posisi duduk yang salah sehingga tulang belakang melengkung ke arah belakang secara berlebihan dan tampak membungkuk disebut...",
+          "explanation": "Kifosis adalah kelainan kelengkungan tulang belakang bagian atas yang condong ke belakang secara tidak normal sehingga tubuh tampak bungkuk.",
+          "difficulty": "sulit",
+          "answer": [
+            "kifosis",
+            "kyphosis"
+          ]
+        },
+        {
+          "id": "s5ndkdzlq",
+          "type": "isian",
+          "question": "Belalang dan serangga lainnya menghirup udara dari luar tidak melalui hidung atau mulut, melainkan melalui lubang-lubang pernapasan kecil di sisi tubuhnya yang dinamakan...",
+          "explanation": "Spirakel atau stigma merupakan pori pernapasan eksternal pada tubuh serangga yang terhubung langsung ke pembuluh trakea.",
+          "difficulty": "sulit",
+          "answer": [
+            "spirakel",
+            "stigma"
+          ]
+        },
+        {
+          "id": "suv5m0zlq",
+          "type": "isian",
+          "question": "Peta yang hanya menampilkan informasi atau fenomena geosfer tertentu secara spesifik, seperti peta kepadatan penduduk atau peta persebaran hasil tambang, disebut peta...",
+          "explanation": "Peta tematik (khusus) adalah peta yang memuat tema atau objek fenomena geografis tertentu pada suatu wilayah.",
+          "difficulty": "sulit",
+          "answer": [
+            "tematik",
+            "peta tematik",
+            "khusus",
+            "peta khusus"
+          ]
+        },
+        {
+          "id": "saet3szlq",
+          "type": "isian",
+          "question": "Upacara adat pemakaman tradisional bernilai budaya tinggi dari suku Toraja di Sulawesi Selatan yang ditandai dengan persembahan kerbau dan penyimpanan jenazah di dinding tebing batu disebut...",
+          "explanation": "Rambu Solo adalah upacara adat pemakaman suku Toraja sebagai bentuk penghormatan terakhir untuk mengantarkan arwah leluhur ke alam baka.",
+          "difficulty": "sulit",
+          "answer": [
+            "rambu solo",
+            "rambu solo'",
+            "rambusolo"
+          ]
+        },
+        {
+          "id": "stbkopzlq",
+          "type": "isian",
+          "question": "Komponen sel darah manusia yang tidak berinti, berbentuk cakram bikonkaf, dan mengandung hemoglobin untuk mengikat gas oksigen adalah...",
+          "explanation": "Eritrosit atau sel darah merah berbentuk cakram bikonkaf tanpa inti sel serta mengandung hemoglobin pengikat oksigen.",
+          "difficulty": "sulit",
+          "answer": [
+            "eritrosit",
+            "sel darah merah"
+          ]
+        },
+        {
+          "id": "s6olu67ve",
+          "type": "pg",
+          "question": "Saat seseorang mengangkat beban ke arah bahu dengan menekuk siku, terjadi kerja sama antara otot bisep dan otot trisep pada lengan atas. Mekanisme kerja otot yang benar agar gerakan menekuk siku tersebut dapat terlaksana adalah...",
+          "explanation": "Otot bisep dan trisep bekerja secara antagonis (berlawanan); ketika siku ditekuk untuk mengangkat beban, otot bisep memendek/berkontraksi sedangkan otot trisep mengendur/berelaksasi.",
+          "difficulty": "sulit",
+          "options": [
+            "otot bisep berelaksasi dan otot trisep berkontraksi",
+            "otot bisep berkontraksi dan otot trisep berelaksasi",
+            "otot bisep dan otot trisep berkontraksi secara bersamaan",
+            "otot bisep dan otot trisep berelaksasi secara bersamaan",
+            "otot bisep memanjang sedangkan otot trisep memendek"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sswhfv7ve",
+          "type": "pg",
+          "question": "Seorang pasien mengeluhkan sesak napas menahun setelah puluhan tahun terpapar asap rokok. Pemeriksaan laboratorium menunjukkan adanya kerusakan pada dinding alveolus yang menyebabkan berkurangnya luas permukaan difusi gas oksigen dan karbon dioksida. Gangguan sistem pernapasan yang dialami pasien tersebut adalah...",
+          "explanation": "Emfisema adalah penyakit kronis pada paru-paru yang ditandai dengan rusaknya dinding kantung udara (alveolus), sehingga luas permukaan bidang pertukaran gas berkurang drastis.",
+          "difficulty": "sulit",
+          "options": [
+            "asma bronkial",
+            "laringitis",
+            "pneumonia",
+            "emfisema",
+            "tuberkulosis"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "ss8ium7ve",
+          "type": "pg",
+          "question": "Indonesia terletak di antara 6° LU – 11° LS dan 95° BT – 141° BT. Keuntungan paling mendasar yang diperoleh Indonesia dalam bidang pertanian dan keanekaragaman hayati akibat posisi garis lintangnya adalah...",
+          "explanation": "Posisi lintang 6° LU – 11° LS menempatkan Indonesia di kawasan iklim tropis yang mendapatkan sinar matahari melimpah sepanjang tahun serta curah hujan tinggi, sangat mendukung pertumbuhan tanaman.",
+          "difficulty": "sulit",
+          "options": [
+            "memiliki tiga pembagian zona waktu yang memudahkan pola distribusi hasil tani",
+            "memperoleh penyinaran matahari sepanjang tahun dengan curah hujan tinggi sehingga masa tanam berlangsung optimal",
+            "terhindar dari bahaya gempa tektonik karena berada tepat di jalur khatulistiwa",
+            "memiliki empat musim pertanian bergantian setiap tiga bulan sekali",
+            "tanah selalu subur secara merata tanpa perlu penambahan unsur hara dan pupuk"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s07qdg7ve",
+          "type": "pg",
+          "question": "Dalam suatu uji laboratorium, sampel makanan yang dihaluskan ditetesi larutan biuret dan menghasilkan perubahan warna menjadi ungu pekat. Berdasarkan data tersebut, zat gizi utama dalam makanan dan enzim di lambung yang bertugas menguraikannya secara kimiawi berturut-turut adalah...",
+          "explanation": "Reaksi positif larutan biuret menghasilkan warna ungu yang menandakan adanya protein, dan di dalam lambung protein dicerna secara kimiawi menjadi pepton oleh enzim pepsin.",
+          "difficulty": "sulit",
+          "options": [
+            "karbohidrat dan enzim ptialin",
+            "lemak dan enzim lipase lambung",
+            "protein dan enzim pepsin",
+            "glukosa dan enzim amilase",
+            "asam amino dan enzim renin"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "sfm08z7ve",
+          "type": "pg",
+          "question": "Peredaran darah pada ikan memiliki jalur sirkulasi khusus di mana darah dari seluruh tubuh yang miskin oksigen dipompa keluar dari bilik jantung langsung menuju insang untuk pertukaran gas, kemudian langsung dialirkan ke seluruh tubuh tanpa kembali ke jantung terlebih dahulu. Sistem peredaran darah semacam ini diklasifikasikan sebagai...",
+          "explanation": "Ikan memiliki peredaran darah tertutup tunggal karena darah selalu mengalir di dalam pembuluh dan hanya melewati jantung satu kali dalam satu putaran peredaran darah lengkap.",
+          "difficulty": "sulit",
+          "options": [
+            "peredaran darah terbuka tunggal",
+            "peredaran darah tertutup ganda",
+            "peredaran darah terbuka ganda",
+            "peredaran darah campuran",
+            "peredaran darah tertutup tunggal"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "s739kr7ve",
+          "type": "isian",
+          "question": "Tulang belikat, tulang dada, dan tulang-tulang penyusun tempurung kepala memiliki bentuk lempengan pipih yang berfungsi melindungi organ vital. Berdasarkan bentuknya, kelompok tulang tersebut dinamakan tulang...",
+          "explanation": "Berdasarkan bentuk fisiknya, tulang manusia dibagi menjadi tulang pipa, tulang pipih, tulang pendek, dan tulang tidak beraturan; tulang tengkorak dan belikat tergolong tulang pipih.",
+          "difficulty": "sulit",
+          "answer": [
+            "pipih",
+            "tulang pipih"
+          ]
+        },
+        {
+          "id": "snomj17ve",
+          "type": "isian",
+          "question": "Suku bangsa asli di Indonesia yang mendiami provinsi Sumatera Barat dan terkenal menganut sistem kekerabatan matrilineal (menarik garis keturunan dari pihak ibu) adalah suku...",
+          "explanation": "Suku Minangkabau di Sumatera Barat menerapkan sistem kekerabatan matrilineal, di mana harta pusaka dan garis keturunan diwariskan melalui garis ibu.",
+          "difficulty": "sulit",
+          "answer": [
+            "Minangkabau",
+            "Minang",
+            "suku Minangkabau"
+          ]
+        },
+        {
+          "id": "sm6qwv7ve",
+          "type": "isian",
+          "question": "Gangguan pencernaan akibat usus besar menyerap air secara berlebihan sehingga feses menjadi keras, kering, dan penderita mengalami kesulitan saat buang air besar dinamakan...",
+          "explanation": "Konstipasi atau sembelit terjadi saat gerakan usus melambat dan usus besar menyerap terlalu banyak air dari sisa makanan, menyebabkan feses menjadi keras dan padat.",
+          "difficulty": "sulit",
+          "answer": [
+            "konstipasi",
+            "sembelit"
+          ]
+        },
+        {
+          "id": "s8bsbc7ve",
+          "type": "isian",
+          "question": "Kelainan genetika pada sistem peredaran darah yang menyebabkan darah penderita sulit membeku saat terluka akibat kekurangan faktor pembeku darah dinamakan...",
+          "explanation": "Hemofilia adalah penyakit keturunan di mana tubuh mengalami kekurangan protein tertentu yang berperan dalam proses pembekuan darah normal.",
+          "difficulty": "sulit",
+          "answer": [
+            "hemofilia",
+            "hemofili"
+          ]
+        },
+        {
+          "id": "sfq8g97ve",
+          "type": "isian",
+          "question": "Garis khayal horizontal pada peta atau globe yang sejajar dengan garis khatulistiwa dan digunakan sebagai dasar pembagian zona iklim matahari di bumi dinamakan garis...",
+          "explanation": "Garis lintang adalah garis khayal mendatar yang membagi bumi menjadi belahan utara dan selatan serta menentukan perbedaan intensitas sinar matahari atau zona iklim.",
+          "difficulty": "sulit",
+          "answer": [
+            "lintang",
+            "garis lintang"
+          ]
+        }
+      ],
+      "lesson": [],
+      "cards": []
+    },
     {
       "id": "kiw8wpxji",
       "title": "Indonesia 2 ASAS",
