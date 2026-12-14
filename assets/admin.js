@@ -9,8 +9,10 @@
   /* ================= pengaturan ================= */
   const PROVIDERS = {
     claude: { name: 'Claude', by: 'Anthropic', model: 'claude-sonnet-5-5', models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'], keyUrl: 'https://console.anthropic.com/settings/keys', keyHint: 'sk-ant-…' },
-    gemini: { name: 'Gemini', by: 'Google', model: 'gemini-flash-latest', models: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-pro'], keyUrl: 'https://aistudio.google.com/apikey', keyHint: 'AIza…' },
-    openai: { name: 'ChatGPT', by: 'OpenAI', model: 'gpt-5-mini', models: ['gpt-5-mini', 'gpt-5', 'gpt-4.1-mini'], keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'sk-…' }
+    gemini: { name: 'Gemini', by: 'Google · ada kuota gratis', model: 'gemini-flash-latest', models: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-pro'], keyUrl: 'https://aistudio.google.com/apikey', keyHint: 'AIza…' },
+    openai: { name: 'ChatGPT', by: 'OpenAI', model: 'gpt-5-mini', models: ['gpt-5-mini', 'gpt-5', 'gpt-4.1-mini'], keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'sk-…' },
+    openrouter: { name: 'OpenRouter', by: 'Model gratis', model: 'openrouter/free', models: ['openrouter/free'], keyUrl: 'https://openrouter.ai/settings/keys', keyHint: 'sk-or-…' },
+    manual: { name: 'Salin-tempel', by: 'Gratis · tanpa API key', model: '', models: [], manual: true }
   };
   function guessRepo() {
     const h = location.hostname;
@@ -27,12 +29,13 @@
     return {
       provider: PROVIDERS[s.provider] ? s.provider : 'claude',
       models: { ...models, ...(s.models || {}) },
-      keys: { claude: '', gemini: '', openai: '', ...(s.keys || {}) },
+      keys: { claude: '', gemini: '', openai: '', openrouter: '', ...(s.keys || {}) },
       gh: { owner: g.owner, repo: g.repo, branch: 'main', path: 'data/quizzes.json', token: '', ...(s.gh || {}) }
     };
   }
   let ST = loadSettings();
   const saveSettings = () => LS.set('ancha.settings', ST);
+  const aiReady = () => ST.provider === 'manual' || !!(ST.keys[ST.provider] || '').trim();
 
   /* ================= data editor ================= */
   const blankSpec = () => ({ prompt: '', count: 10, types: ['pg'], optionCount: 4, difficulty: 'campuran', language: 'id', explanation: true, extra: '', cardCount: 15 });
@@ -124,7 +127,7 @@
   function viewEditor() {
     const sp = E.spec, sc = E.scoring, rw = E.reward;
     const pv = PROVIDERS[ST.provider];
-    const hasKey = !!ST.keys[ST.provider];
+    const hasKey = aiReady();
     const needOpts = sp.types.includes('pg') || sp.types.includes('pgk');
     const n = E.questions.length;
     return `
@@ -163,7 +166,7 @@
           <textarea class="textarea" style="margin-top:10px;min-height:80px" data-k="spec.extra" placeholder="mis. Gunakan nama tokoh Indonesia, hindari soal hitungan, sertakan satuan.">${esc(sp.extra)}</textarea></details>
         <div class="gen-bar">
           <button class="btn btn-primary btn-lg" data-act="generate" ${hasKey ? '' : 'disabled'}>${icon('sparkle')}<span id="genLabel">${n ? 'Buat soal lagi' : `Buat ${A.clamp(+sp.count || 10, 1, 50)} soal otomatis`}</span></button>
-          <div class="small muted">${hasKey ? `Mesin: <b style="color:var(--ink)">${pv.name}</b> · ${esc(ST.models[ST.provider])} · <button class="link-btn small" data-act="tab" data-v="settings">ganti</button>` : ''}</div>
+          <div class="small muted">${hasKey ? `Mesin: <b style="color:var(--ink)">${pv.name}</b> · ${pv.manual ? 'gratis' : esc(ST.models[ST.provider])} · <button class="link-btn small" data-act="tab" data-v="settings">ganti</button>` : ''}</div>
         </div>
         ${hasKey ? '' : `<div class="notice warn"><div>Masukkan API key AI dulu supaya soal bisa dibuat otomatis. <button class="link-btn" data-act="tab" data-v="settings">Buka Pengaturan →</button></div></div>`}
       </div>
@@ -239,7 +242,7 @@
   /* ---------- materi & flashcard ---------- */
   const TOOL_OPTS = [['', 'Tanpa peraga'], ...Object.entries(A.TOOLS).map(([k, t]) => [k, t.emoji + ' ' + t.name])];
   function studyHTML() {
-    const hasKey = !!ST.keys[ST.provider];
+    const hasKey = aiReady();
     const L = E.lesson, C = E.cards;
     return `<section class="card sec rise" id="lsec" style="animation-delay:100ms">
       <div class="sec-head"><span class="sec-num">4</span><div class="grow"><h2>Materi & flashcard</h2><p>Opsional. Dibuat dari kisi-kisi yang sama, tampil sebelum latihan soal.</p></div></div>
@@ -458,13 +461,18 @@ ${ex.join(',\n')}
     const raw = msg ? ` (${String(msg).slice(0, 160)})` : '';
     if (status === 401 || status === 403) return 'API key ditolak. Periksa kembali key di Pengaturan.' + raw;
     if (status === 404) return `Model "${ST.models[ST.provider]}" tidak ditemukan. Ganti nama model di Pengaturan.` + raw;
+    if (status === 429 && ST.provider === 'openrouter') return 'Kuota gratis OpenRouter hari ini habis. Coba lagi besok (reset 07.00 WIB) atau pakai mode Salin-tempel.' + raw;
+    if (status === 429 && ST.provider === 'gemini') return 'Kuota gratis Gemini tercapai. Tunggu 1 menit, atau coba lagi setelah 15.00 WIB saat kuota harian direset. Bisa juga pakai mode Salin-tempel.' + raw;
+    if (status === 402) return 'Saldo akun AI habis. Pilih OpenRouter (model gratis) atau Salin-tempel di Pengaturan.' + raw;
     if (status === 429) return 'Batas pemakaian/kuota AI tercapai. Tunggu sebentar atau cek saldo akun AI.' + raw;
     if (status >= 500) return 'Server AI sedang sibuk. Coba lagi sebentar lagi.' + raw;
     return 'Permintaan ke AI gagal' + raw;
   }
 
   async function callAI(system, user, signal) {
-    const p = ST.provider, key = (ST.keys[p] || '').trim(), model = (ST.models[p] || PROVIDERS[p].model).trim();
+    const p = ST.provider;
+    if (p === 'manual') return manualAI(system, user, signal);
+    const key = (ST.keys[p] || '').trim(), model = (ST.models[p] || PROVIDERS[p].model).trim();
     if (!key) throw new Error('API key belum diisi di Pengaturan.');
     let res;
     try {
@@ -478,6 +486,12 @@ ${ex.join(',\n')}
         res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST', signal, headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9, maxOutputTokens: 16384 } })
+        });
+      } else if (p === 'openrouter') {
+        res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST', signal,
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key, 'HTTP-Referer': location.origin, 'X-Title': 'Ancha' },
+          body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] })
         });
       } else {
         res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -497,6 +511,45 @@ ${ex.join(',\n')}
     else text = (((data.choices || [])[0] || {}).message || {}).content || '';
     if (!text) throw new Error('AI tidak mengirim jawaban. Coba lagi.');
     return text;
+  }
+
+  /* mode salin-tempel: pakai chat AI gratis (Gemini/ChatGPT/Claude) tanpa API key */
+  function manualAI(system, user, signal) {
+    const prompt = `${system}\n\n${user}`;
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const abort = () => { if (done) return; done = true; const e = new Error('Dibatalkan'); e.name = 'AbortError'; reject(e); };
+      if (signal && signal.aborted) return abort();
+      const s = A.openSheet(`<h3 style="margin-bottom:4px">Mode salin-tempel (gratis)</h3>
+        <p class="muted small" style="margin-bottom:14px">Pakai chat AI gratis seperti biasa. Tidak perlu API key.</p>
+        <div class="stack">
+          <div><b class="small">1. Salin perintah</b>
+            <textarea class="textarea" readonly style="min-height:80px;font-size:13px;margin-top:6px">${esc(prompt)}</textarea>
+            <button class="btn btn-dark btn-sm" style="margin-top:8px" data-m="copy">${icon('copy', 'sm')} Salin perintah</button></div>
+          <div><b class="small">2. Tempel di salah satu chat AI, lalu kirim</b>
+            <div class="row gap flexwrap" style="margin-top:8px">
+              <a class="btn btn-soft btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a>
+              <a class="btn btn-soft btn-sm" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a>
+              <a class="btn btn-soft btn-sm" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a></div></div>
+          <div><b class="small">3. Salin seluruh jawaban AI, tempel di sini</b>
+            <textarea class="textarea" id="mReply" style="min-height:120px;font-size:13px;margin-top:6px" placeholder="Jawaban AI biasanya diawali tanda {"></textarea></div>
+          <div class="row gap"><button class="btn btn-soft grow" data-m="cancel">Batal</button><button class="btn btn-primary grow" data-m="ok">Pakai jawaban ini</button></div>
+        </div>`, { onClose: abort });
+      s.parentElement.style.zIndex = 160;
+      s.addEventListener('click', async e => {
+        const b = e.target.closest('[data-m]'); if (!b) return;
+        const m = b.dataset.m;
+        if (m === 'copy') { await A.copyText(prompt); toast('Perintah tersalin. Tempel di chat AI.', 'ok'); }
+        if (m === 'cancel') { A.closeSheet(); abort(); }
+        if (m === 'ok') {
+          const t = $('#mReply', s).value.trim();
+          if (!t) { toast('Tempel jawaban AI dulu', 'error'); return; }
+          try { parseJSON(t); } catch (er) { toast('Jawaban belum terbaca. Pastikan seluruh jawaban AI ikut tersalin.', 'error'); return; }
+          done = true; A.closeSheet(); resolve(t);
+        }
+      });
+      if (signal) signal.addEventListener('abort', () => { A.closeSheet(); abort(); }, { once: true });
+    });
   }
 
   function parseJSON(t) {
@@ -539,7 +592,7 @@ ${ex.join(',\n')}
     const sp = E.spec;
     if (!sp.prompt.trim() && !E.subject.trim()) { toast('Isi topik atau kisi-kisi dulu, ya', 'error'); $('[data-k="spec.prompt"]')?.focus(); return; }
     if (!sp.types.length) { toast('Pilih minimal satu jenis jawaban', 'error'); return; }
-    if (!ST.keys[ST.provider]) { toast('Masukkan API key dulu di Pengaturan', 'error'); return goTab('settings'); }
+    if (!aiReady()) { toast('Masukkan API key dulu di Pengaturan', 'error'); return goTab('settings'); }
     const n = A.clamp(parseInt(sp.count, 10) || 10, 1, 50); sp.count = n;
     const plan = planTypes(sp.types, n);
     const existing = mode === 'append' ? E.questions.map(q => q.question) : [];
@@ -548,8 +601,9 @@ ${ex.join(',\n')}
     showLoader(0, n);
     let err = null;
     try {
-      for (let i = 0; i < n; i += BATCH) {
-        const slice = plan.slice(i, i + BATCH);
+      const bs = ST.provider === 'manual' ? 50 : BATCH;
+      for (let i = 0; i < n; i += bs) {
+        const slice = plan.slice(i, i + bs);
         const got = await generateBatch(sp, countTypes(slice), [...existing, ...out.map(q => q.question)], U.ctrl.signal);
         out.push(...got.slice(0, slice.length));
         showLoader(out.length, n);
@@ -622,7 +676,7 @@ FORMAT OUTPUT:
   }
   function needAI() {
     if (!E.spec.prompt.trim() && !E.subject.trim()) { toast('Isi topik atau kisi-kisi dulu, ya', 'error'); $('[data-k="spec.prompt"]')?.focus(); return false; }
-    if (!ST.keys[ST.provider]) { toast('Masukkan API key dulu di Pengaturan', 'error'); goTab('settings'); return false; }
+    if (!aiReady()) { toast('Masukkan API key dulu di Pengaturan', 'error'); goTab('settings'); return false; }
     return true;
   }
   async function generateLesson() {
@@ -683,7 +737,7 @@ FORMAT OUTPUT:
 
   async function regenOne(id) {
     const q = qById(id); if (!q) return;
-    if (!ST.keys[ST.provider]) { toast('Masukkan API key dulu di Pengaturan', 'error'); return; }
+    if (!aiReady()) { toast('Masukkan API key dulu di Pengaturan', 'error'); return; }
     U.busyQ = id; refreshQList();
     try {
       const got = await generateBatch(E.spec, { [q.type]: 1 }, E.questions.map(x => x.question), undefined, 'Buat soal pengganti yang benar-benar baru dan berbeda dari soal yang sudah ada.');
@@ -1250,12 +1304,14 @@ FORMAT OUTPUT:
       <div class="sec-head"><span class="sec-num">${icon('sparkle')}</span><div><h2>Mesin AI pembuat soal</h2><p>Pilih layanan AI dan masukkan API key milikmu.</p></div></div>
       <div class="stack">
         <div class="provider-cards">${Object.entries(PROVIDERS).map(([k, v]) => `<button data-act="provider" data-v="${k}" class="${k === p ? 'on' : ''}"><b>${v.name}</b><span>${v.by}</span></button>`).join('')}</div>
+        <div class="notice"><div><b>Pilihan gratis:</b> <b>Salin-tempel</b> (pakai chat Gemini/ChatGPT/Claude biasa, tanpa API key), <b>OpenRouter</b> (model gratis, daftar tanpa kartu, sekitar 50 permintaan/hari), atau <b>Gemini</b> (kuota gratis harian dari Google AI Studio).</div></div>
+        ${pv.manual ? `<div class="notice"><div>Saat menekan <b>Buat soal</b>, CMS menampilkan perintah untuk disalin. Tempel di chat AI gratis, kirim, lalu salin jawabannya kembali ke CMS. Untuk 1–50 soal cukup satu kali salin-tempel.</div></div>` : `
         <div class="grid2">
           <label class="field"><span class="lbl">Model</span><input class="input" list="models" data-s="models.${p}" value="${esc(ST.models[p])}"><datalist id="models">${pv.models.map(m => `<option value="${m}">`).join('')}</datalist><p class="help">Bawaan: ${pv.model}. Ganti jika layanan merilis model baru.</p></label>
           <label class="field"><span class="lbl">API key ${pv.name}</span><div class="row gap"><input class="input" type="password" autocomplete="off" data-s="keys.${p}" id="keyInput" value="${esc(ST.keys[p])}" placeholder="${pv.keyHint}"><button class="btn btn-soft btn-icon" data-act="peek" data-for="keyInput" aria-label="Tampilkan">${icon('eye', 'sm')}</button></div>
             <p class="help"><a href="${pv.keyUrl}" target="_blank" rel="noopener">Dapatkan API key ${pv.name} ↗</a></p></label>
         </div>
-        <div class="row gap flexwrap"><button class="btn btn-dark btn-sm" data-act="test-ai">Tes koneksi AI</button><span class="small" id="aiTest"></span></div>
+        <div class="row gap flexwrap"><button class="btn btn-dark btn-sm" data-act="test-ai">Tes koneksi AI</button><span class="small" id="aiTest"></span></div>`}
         <div class="notice"><div>API key hanya disimpan di browser perangkat ini dan tidak pernah ikut diterbitkan ke portal.</div></div>
       </div>
     </section>
@@ -1293,7 +1349,8 @@ FORMAT OUTPUT:
   }
 
   async function testAI() {
-    const out = $('#aiTest'); out.innerHTML = '<span class="spinner" style="width:14px;height:14px"></span> Menguji…'; out.style.color = '';
+    const out = $('#aiTest');
+    if (ST.provider === 'manual') { out.textContent = 'Mode salin-tempel tidak perlu tes koneksi.'; return; } out.innerHTML = '<span class="spinner" style="width:14px;height:14px"></span> Menguji…'; out.style.color = '';
     try {
       const t = await callAI('Jawab hanya dengan JSON valid.', 'Balas persis: {"ok":true}');
       parseJSON(t);
